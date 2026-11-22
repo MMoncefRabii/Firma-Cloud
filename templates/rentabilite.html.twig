@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rentabilité Firma</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+        }
+        .logo {
+            width: 200px;
+            height: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #FFD700;
+            color: white;
+        }
+        .profit-positive {
+            color: #28a745;
+        }
+        .profit-negative {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="{{ logoSrc }}" alt="Firma Logo" class="logo">
+        <h1 style="color: #008000;">Rentabilité par Mois</h1>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Mois</th>
+                <th>Total des Revenus</th>
+                <th>Total des Dépenses</th>
+                <th>Rentabilité</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mois, data in rentabilites %}
+                <tr>
+                    <td>{{ mois }}</td>
+                    <td>{{ data.revenus }} DT</td>
+                    <td>{{ data.depenses }} DT</td>
+                    <td class="{{ data.rentabilite > 0 ? 'profit-positive' : 'profit-negative' }}">
+                        {{ data.rentabilite }} DT
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+      <h2 style="color: #008000;">La meilleure rentabilité est : {{ rentabiliteMax }} DT qui correspond au {{ meilleurMois}}</h2>
+
+</body>
+</html>

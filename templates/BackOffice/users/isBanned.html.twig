@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Compte Bloqué - Mundo Sostenible</title>
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+		<style>:root
+		{
+			--primary-green: #2E7D32;
+			--secondary-green: #4CAF50;
+			--hover-green: #1B5E20;
+			--sky-blue: #87CEEB;
+			--light-green: #E8F5E9;
+			--text-dark: #212121;
+			--error-red: #D32F2F;
+			--border-radius: 12px;
+		}
+		body {
+			background: linear-gradient(180deg, var(--sky-blue) 0%, var(--light-green) 100%);
+            color: var(--text-dark);
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			color: #2c3e50;
+			overflow-x: hidden;
+			margin: 0;
+			padding: 0;
+		}
+
+		.locked-container {
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			position: relative;
+			overflow: hidden;
+			padding: 20px;
+		}
+
+		.locked-content {
+			text-align: center;
+			width: 100%;
+			max-width: 800px;
+			padding: 3rem;
+			background-color: rgba(255, 255, 255, 0.95);
+			border-radius: 15px;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+			position: relative;
+			z-index: 10;
+			transition: all 0.3s ease;
+		}
+
+		.locked-content:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+		}
+
+		.locked-icon {
+			font-size: 5rem;
+			color: #e74c3c;
+			margin-bottom: 1.5rem;
+			animation: pulse-red 2s infinite alternate;
+			position: relative;
+			display: inline-block;
+		}
+
+		@keyframes pulse-red {
+			0% {
+				transform: scale(1);
+				text-shadow: 0 0 10px rgba(231, 76, 60, 0.2);
+			}
+			100% {
+				transform: scale(1.1);
+				text-shadow: 0 0 20px rgba(231, 76, 60, 0.6);
+			}
+		}
+
+		.locked-title {
+			font-size: 2.5rem;
+			font-weight: 700;
+			color: #e74c3c;
+			margin-bottom: 1.5rem;
+			position: relative;
+			display: inline-block;
+		}
+
+		.locked-title::after {
+			content: '';
+			position: absolute;
+			bottom: -10px;
+			left: 10%;
+			width: 80%;
+			height: 3px;
+			background: linear-gradient(to right, transparent, #e74c3c, transparent);
+		}
+
+		.soil-border {
+			height: 30px;
+			background: linear-gradient(to bottom, #8B4513 0%, #A0522D 100%);
+			border-radius: 0 0 15px 15px;
+			margin-top: 30px;
+			position: relative;
+		}
+
+		.withered-plant {
+			position: absolute;
+			bottom: 30px;
+			left: 50%;
+			transform: translateX(-50%);
+			width: 100px;
+			height: 150px;
+			transition: all 0.5s ease;
+		}
+
+		.locked-content:hover .withered-plant {
+			transform: translateX(-50%) translateY(-5px);
+		}
+
+		.stem {
+			position: absolute;
+			bottom: 0;
+			left: 50%;
+			width: 8px;
+			height: 80px;
+			background-color: #a0522d;
+			transform: translateX(-50%) rotate(5deg);
+		}
+
+		.withered-leaf {
+			position: absolute;
+			width: 40px;
+			height: 20px;
+			background-color: #cd853f;
+			border-radius: 50%;
+			transform-origin: 0 50%;
+			transition: all 0.3s ease;
+		}
+
+		.withered-leaf:nth-child(2) {
+			transform: rotate(65deg) rotateX(60deg);
+			bottom: 60px;
+			left: 35px;
+		}
+
+		.withered-leaf:nth-child(3) {
+			transform: rotate(-65deg) rotateX(60deg);
+			bottom: 40px;
+			left: 15px;
+		}
+
+		.cloud {
+			position: absolute;
+			border-radius: 50%;
+			background-color: rgba(255, 255, 255, 0.9);
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+			animation: float 20s infinite ease-in-out;
+		}
+
+		.cloud-1 {
+			width: 150px;
+			height: 80px;
+			top: 15%;
+			left: 10%;
+			animation-delay: 0s;
+			filter: brightness(0.9);
+		}
+
+		.cloud-2 {
+			width: 180px;
+			height: 100px;
+			top: 10%;
+			right: 15%;
+			animation-delay: -10s;
+			filter: brightness(0.85);
+		}
+
+		@keyframes float {
+			0,
+			100% {
+				transform: translateY(0);
+			}
+			50% {
+				transform: translateY(-20px);
+			}
+		}
+
+		.rain-container {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			pointer-events: none;
+			overflow: hidden;
+		}
+
+		.raindrop {
+			position: absolute;
+			width: 2px;
+			height: 15px;
+			background-color: rgba(135, 206, 235, 0.7);
+			border-radius: 5px;
+			filter: drop-shadow(0 0 2px rgba(135, 206, 235, 0.8));
+			animation: rain-animation 2s linear infinite;
+		}
+
+		@keyframes rain-animation {
+			0% {
+				transform: translateY(-100px);
+				opacity: 0;
+			}
+			10% {
+				opacity: 1;
+			}
+			90% {
+				opacity: 1;
+			}
+			100% {
+				transform: translateY(calc(100vh + 100px));
+				opacity: 0;
+			}
+		}
+
+		.btn-outline-danger {
+			color: #e74c3c;
+			border-color: #e74c3c;
+			padding: 12px 30px;
+			border-radius: 30px;
+			font-weight: 600;
+			transition: all 0.3s;
+			position: relative;
+			overflow: hidden;
+			z-index: 1;
+			margin-right: 15px;
+		}
+
+		.btn-outline-danger:hover {
+			color: white;
+			background-color: #e74c3c;
+			transform: translateY(-3px);
+			box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3);
+		}
+
+		.btn-green {
+			background-color: #3cb371;
+			color: white;
+			border: none;
+			padding: 12px 30px;
+			border-radius: 30px;
+			font-weight: 600;
+			transition: all 0.3s;
+			position: relative;
+			overflow: hidden;
+			z-index: 1;
+			box-shadow: 0 4px 15px rgba(60, 179, 113, 0.2);
+		}
+
+		.btn-green:before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 0;
+			height: 100%;
+			background-color: #2e8b57;
+			transition: all 0.3s;
+			z-index: -1;
+			border-radius: 30px;
+		}
+
+		.btn-green:hover {
+			color: white;
+			transform: translateY(-5px);
+			box-shadow: 0 10px 20px rgba(60, 179, 113, 0.3);
+		}
+
+		.btn-green:hover:before {
+			width: 100%;
+		}
+
+		.contact-box {
+			background-color: rgba(52, 73, 94, 0.1);
+			border-left: 4px solid #34495e;
+			padding: 20px;
+			margin-top: 30px;
+			border-radius: 0 8px 8px 0;
+			transition: all 0.3s ease;
+			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+			text-align: left;
+		}
+
+		.contact-box:hover {
+			transform: translateX(5px);
+			background-color: rgba(52, 73, 94, 0.15);
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+		}
+
+		.contact-info {
+			display: flex;
+			margin-top: 15px;
+			align-items: center;
+		}
+
+		.contact-icon {
+			font-size: 1.5rem;
+			margin-right: 15px;
+			color: #34495e;
+		}
+
+		.locked-message {
+			font-size: 1.2rem;
+			color: #5a6268;
+			margin-bottom: 2rem;
+		}
+
+		.grey-sky {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(to bottom, #95a5a6, #bdc3c7);
+			z-index: -1;
+		}
+
+		.lightning {
+			position: absolute;
+			top: 20%;
+			left: 25%;
+			width: 3px;
+			height: 150px;
+			background-color: #f1c40f;
+			clip-path: polygon(0 0, 100% 0, 80% 40%, 100% 40%, 40% 100%, 60% 60%, 0 60%);
+			opacity: 0;
+			filter: drop-shadow(0 0 10px rgba(241, 196, 15, 0.8));
+			animation: lightning 7s infinite;
+		}
+
+		@keyframes lightning {
+			0,
+			95%,
+			100% {
+				opacity: 0;
+			}
+			96%,
+			99% {
+				opacity: 1;
+			}
+		}
+
+		@media(max-width: 768px) {
+			.locked-title {
+				font-size: 2rem;
+			}
+
+			.locked-content {
+				padding: 2rem;
+			}
+
+			.btn-group {
+				flex-direction: column;
+			}
+
+			.btn-outline-danger,
+			.btn-green {
+				margin-bottom: 10px;
+				margin-right: 0;
+			}
+		}
+	</style>
+</head>
+<body>
+	<div class="locked-container">
+		<div class="grey-sky"></div>
+
+		<div class="cloud cloud-1"></div>
+		<div class="cloud cloud-2"></div>
+
+		<div class="lightning"></div>
+		<div class="lightning" style="left: 70%; animation-delay: 3.5s;"></div>
+
+		<div class="rain-container" id="rain-container"></div>
+
+		<div class="locked-content">
+			<i class="fa-solid fa-lock locked-icon"></i>
+			<h1 class="locked-title">Compte Bloqué</h1>
+			<p class="locked-message mb-4">Oups ! Votre compte a été temporairement suspendu. Comme une plante qui a besoin d'attention, votre compte nécessite l'intervention de l'administrateur pour être réactivé.</p>
+
+			<div class="d-flex justify-content-center flex-wrap btn-group">
+				<a href="mailto:admin@gmail.com" class="btn btn-outline-danger mb-3 mb-md-0">
+					<i class="fa-solid fa-envelope me-2"></i>Contacter l'administrateur
+				</a>
+				<a href="/user/login" class="btn btn-green">
+					<i class="fa-solid fa-home me-2"></i>Page d'accueil
+				</a>
+			</div>
+
+			<div class="contact-box">
+				<h5>
+					<i class="fa-solid fa-headset me-2"></i>Comment débloquer votre compte :</h5>
+				<p>Pour résoudre ce problème, veuillez contacter notre équipe d'assistance par l'un des moyens suivants :</p>
+
+				<div class="contact-info">
+					<i class="fa-solid fa-envelope contact-icon"></i>
+					<div>
+						<strong>Email :</strong><br>
+						support@mundosostenible.com
+					</div>
+				</div>
+
+				<div class="contact-info">
+					<i class="fa-solid fa-phone contact-icon"></i>
+					<div>
+						<strong>Téléphone :</strong><br>
+						+33 1 23 45 67 89
+					</div>
+				</div>
+			</div>
+
+			<div class="soil-border"></div>
+
+			<div class="withered-plant">
+				<div class="stem"></div>
+				<div class="withered-leaf"></div>
+				<div class="withered-leaf"></div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// Función mejorada para crear gotas de lluvia
+function createRainEffect() {
+const rainContainer = document.getElementById('rain-container');
+const containerWidth = window.innerWidth;
+const raindropsCount = Math.floor(containerWidth / 15);
+// Más gotas, ambiente más triste
+
+// Limpiar contenedor existente
+rainContainer.innerHTML = '';
+
+// Crear nuevas gotas
+for (let i = 0; i < raindropsCount; i++) {
+const raindrop = document.createElement('div');
+raindrop.className = 'raindrop';
+
+// Posición aleatoria horizontal
+const xPos = Math.random() * containerWidth;
+
+// Propiedades aleatorias para hacer más natural
+const size = Math.random() * 3 + 1; // Tamaño variable
+const duration = Math.random() * 1.5 + 1; // Duración variable
+const delay = Math.random() * 5; // Retraso variable
+const opacity = Math.random() * 0.3 + 0.7; // Opacidad variable
+
+raindrop.style.left = `${xPos}px`;
+raindrop.style.height = `${
+size * 10
+}px`;
+raindrop.style.width = `${size}px`;
+raindrop.style.animationDuration = `${duration}s`;
+raindrop.style.animationDelay = `${delay}s`;
+raindrop.style.opacity = opacity;
+
+rainContainer.appendChild(raindrop);
+}
+}
+
+// Crear efecto de lluvia al cargar la página
+createRainEffect();
+
+// Recrear efecto de lluvia al cambiar el tamaño de la ventana
+	</script>
+</body></html>

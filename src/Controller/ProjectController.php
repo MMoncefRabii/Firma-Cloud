@@ -1,0 +1,337 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Enum\State;
+use App\Entity\Project;
+use App\Form\ProjectType;
+use App\Repository\ProjectRepository;
+use App\Repository\TaskRepository;
+use DateTime;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+use Symfony\Component\Validator\Validation;
+use Symfony\Component\Validator\Constraints as Assert;
+
+use Psr\Log\LoggerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\JsonResponse;
+
+
+
+#[Route('/project')]
+final class ProjectController extends AbstractController
+{
+    #[Route(name: 'app_project_index', methods: ['GET'])]
+    public function index(ProjectRepository $projectRepository): Response
+    {
+        return $this->render('project/index.html.twig', [
+            'projects' => $projectRepository->findAll(),
+        ]);
+    }
+
+
+    #[Route("/projects-completed-over-time", name:"projects_completed_over_time")]
+    public function getProjectsCompleted(EntityManagerInterface $em)
+    {
+        // Query to get all completed projects (assuming "completed" status)
+        $projects = $em->getRepository(Project::class)->findBy(['state' => State::COMPLETE], ['endDate' => 'ASC']);
+
+        // Prepare data for Chart.js: count projects per date
+        $completionData = [];
+        $completedProjects = 0;
+
+        foreach ($projects as $project) {
+            // Get the completion date
+            $completionDate = $project->getEndDate()->format('Y-m-d');
+
+            // Count completed projects for each date
+            if (!isset($completionData[$completionDate])) {
+                $completionData[$completionDate] = 0;
+            }
+            $completionData[$completionDate]++;
+        }
+
+        // Aggregate the data (cumulative projects completed)
+        $cumulativeData = [];
+        $totalCompleted = 0;
+        foreach ($completionData as $date => $count) {
+            $totalCompleted += $count;
+            $cumulativeData[] = [
+                'date' => $date,
+                'completed' => $totalCompleted
+            ];
+        }
+
+        return new JsonResponse($cumulativeData);
+    }
+    
+    #[Route("/project-completion", name:"project_completion")]
+    public function getProjectCompletion(EntityManagerInterface $em)
+    {
+        $projects = $em->getRepository(Project::class)->findBy([], ['endDate' => 'ASC']);
+
+        // Prepare data for Chart.js
+        $completionData = [];
+        foreach ($projects as $project) {
+            $completionData[] = [
+                'date' => $project->getCompletionDate()->format('Y-m-d'), // Format as needed
+                'completion' => $project->getCompletionPercentage(), // 0 - 100% completion
+            ];
+        }
+
+        // Return the data as JSON
+        return new JsonResponse($completionData);
+    }
+
+    #[Route('/project/{id}/progress', name: 'project_progress')]
+    public function projectProgress(Project $project, TaskRepository $taskRepository): JsonResponse
+    {
+        $tasks = $taskRepository->findBy(['project' => $project]);
+
+        $progressData = [];
+        $totalTasks = count($tasks);
+        $completedCount = 0;
+
+        foreach ($tasks as $task) {
+            if ($task->getState() === State::COMPLETE)
+            {
+                $completedCount++;
+            }
+
+            // Store progress percentage at this task's completion time
+            if ($task->getEndDate()) {
+                $progressData[] = [
+                    'date' => $task->getEndDate()->format('Y-m-d'),
+                    'completion' => 100 - round(($completedCount / $totalTasks) * 100, 2),
+                ];
+            }
+        }
+
+        return new JsonResponse($progressData);
+    }
+
+   #[Route('/new', name: 'app_project_new', methods: ['GET', 'POST'])]
+public function new(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger,Security $security): Response
+{
+    $user = $security->getUser();
+
+    if (!$user) {
+        return $this->json(['error' => 'You must be logged in to create a project.'], 403);
+    }
+
+    $data = json_decode($request->getContent(), true);
+
+    if ($data === null) {
+        $logger->info("data is null");
+        return new JsonResponse(['error' => 'Invalid JSON data'], 400);
+    }
+
+    // Validation constraints
+    $constraints = new Assert\Collection([
+        'name' => [
+            new Assert\NotBlank(['message' => 'Task name cannot be blank.']),
+            new Assert\Length([
+                'min' => 5,
+                'max' => 128,
+                'minMessage' => 'Task name must be at least {{ limit }} characters long.',
+                'maxMessage' => 'Task name cannot exceed {{ limit }} characters.',
+            ]),
+        ],
+        'description' => [
+            new Assert\Length([
+                'max' => 1024, 
+                'maxMessage' => 'Description must be at most {{ limit }} characters long.', 
+            ]),
+        ],
+        'deadline' => [
+            new Assert\NotBlank(['message' => 'Deadline is required.']),
+            new Assert\Date(['message' => 'Invalid deadline date format.']), 
+        ],
+        'budget' => [
+            new Assert\NotBlank(['message' => 'Budget cannot be empty.']),
+            new Assert\Type(['type' => 'numeric', 'message' => 'Budget must be a valid number.']),
+            new Assert\Positive(['message' => 'Budget must be greater than 0.']),
+        ],
+    ], extraFieldsMessage: 'Unexpected field: "{{ field }}"');
+
+    $logger->info('Validating data ...');
+
+    $validator = Validation::createValidator();
+    $violations = $validator->validate($data, $constraints);
+
+    if (count($violations) > 0) {
+        $logger->info('Data contains violations');
+        $errors = [];
+
+        foreach ($violations as $violation) {
+            $errors[] = $violation->getMessage();
+            $logger->info($violation->getMessage());
+        }
+
+        return $this->json(['error' => $errors], Response::HTTP_BAD_REQUEST);
+    }
+
+    $logger->info('Data is valid');
+
+    // Create and populate the project
+    $project = new Project();
+    $project->setName($data['name']);
+    $project->setDescription($data['description']);
+    $project->setBudget((float) $data['budget']);
+    $project->setStartDate(new \DateTime());
+    $project->setDeadline(new \DateTime($data['deadline']));
+    $project->setState(State::PENDING);
+    $project->setUser($user); // 👈 associate user here
+
+    $entityManager->persist($project);
+    $entityManager->flush();
+
+    return $this->json([
+        'success' => true,
+        'message' => 'Project added successfully.',
+    ]);
+}
+
+
+    #[Route('/{id}', name: 'app_project_show', methods: ['GET'])]
+    public function show(Project $project): Response
+    {
+        return $this->render('project/show.html.twig', [
+            'project' => $project,
+        ]);
+    }
+
+    #[Route('/{id}/edit_modal', name: 'app_project_modal_edit', methods: ['GET'])]
+    public function edit_modal(Project $project): Response
+    {
+        return $this->render('BackOffice/Activites/project_edit_modal.html.twig', [
+            'project' => $project,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_project_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Project $project, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
+    {
+        $data = json_decode($request->getContent(), true);
+
+        if($data == null)
+        {
+            $logger->info("data is null");
+            return new JsonResponse(['error' => 'Invalid JSON data'], 400);
+        }
+        
+        // Validation constraints
+        $constraints = new Assert\Collection([
+            'name' => [
+                new Assert\NotBlank(['message' => 'Task name cannot be blank.']),
+                new Assert\Length([
+                    'min' => 5,
+                    'max' => 128,
+                    'minMessage' => 'Task name must be at least {{ limit }} characters long.',
+                    'maxMessage' => 'Task name cannot exceed {{ limit }} characters.',
+                ]),
+            ],
+            'description' => [
+                new Assert\Length([
+                    'max' => 1024, 
+                    'maxMessage' => 'Description must be at most {{ limit }} characters long.', 
+                ]),
+            ],
+            'deadline' => [
+                new Assert\NotBlank(['message' => 'deadline is required.']),
+                new Assert\Date(['message' => 'Invalid deadline date format.']), 
+            ],
+            'budget' => [
+                new Assert\NotBlank(['message' => 'Budget cannot be empty.']),
+                new Assert\Type(['type' => 'numeric', 'message' => 'Budget must be a valid number.']),
+                new Assert\Positive(['message' => 'Budget must be greater than 0.']),
+            ],
+        ], extraFieldsMessage: 'Unexpected field: "{{ field }}"');
+
+        $logger->info('Validating data ...');
+        // Validate the data
+        $validator = Validation::createValidator();
+        $violations = $validator->validate($data, $constraints);
+        
+        if (count($violations) > 0) {
+            $logger->info('Data contains violations');
+            // Handle validation errors
+            $errors = [];
+            foreach ($violations as $violation) {
+                $errors[] = $violation->getMessage();
+                $logger->info($violation->getMessage());
+            }
+            $this->addFlash('error', implode(', ', $errors));
+            
+            return $this->json(['error' => 'Invalid data'], Response::HTTP_BAD_REQUEST);
+        } 
+        
+        else 
+        {
+            $logger->info('Data is valid');
+            // Process valid data
+            if ($request->isMethod('POST')) 
+            {
+
+                $project->setName($data['name']);
+                $project->setDescription($data['description']);
+                $project->setBudget((float) $data['budget']);
+                $project->setDeadline(new DateTime($data['deadline']));
+
+                $entityManager->flush();
+
+                return $this->json([
+                    'success' => true,
+                    'message' => 'Project updated successfully.',
+                ]);
+
+
+            }
+
+            
+        }
+
+        return $this->json([
+            'success' => false,
+            'message' => 'Problem updating project.',
+        ]);
+    }
+
+    #[Route('/{id}/delete_modal', name: 'app_project_delete_modal', methods: ['GET'])]
+    public function delete_modal(Project $project, LoggerInterface $logger): Response
+    {
+        $logger->info("getting delete modal ...");
+
+        return $this->render('BackOffice/Activites/project_delete_modal.html.twig', [
+            'project' => $project,
+        ]);
+    }
+
+    #[Route('/{id}', name: 'app_project_delete', methods: ['POST'])]
+    public function delete(Request $request, Project $project, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$project->getId(), $request->getPayload()->getString('_token'))) {
+            $entityManager->remove($project);
+            $entityManager->flush();
+
+            $logger->info("project removed ...");
+            
+            return $this->json([
+                'success' => true,
+                'message' => 'Project deleted successfully.',
+            ]);
+        }
+
+        $logger->info("problem with token ...");
+
+        return $this->json([
+            'success' => false,
+            'message' => 'Problem occured while deleting project.',
+        ]);
+    }
+}

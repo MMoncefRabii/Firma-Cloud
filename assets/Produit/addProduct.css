@@ -1,0 +1,92 @@
+body {
+    background-color: #f8f9fa;
+  }
+  .form-container {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 30px auto;
+    max-width: 800px;
+  }
+  .form-header {
+    background-color: #547D54;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    border-radius: 10px 10px 0 0;
+  }
+  .section-title {
+    color: #547D54;
+    margin-bottom: 15px;
+    font-weight: bold;
+  }
+  .btn-primary {
+    background-color: #547D54;
+    border-color: #547D54;
+  }
+  .btn-primary:hover {
+    background-color: #6be46b;
+    border-color: #6be46b;
+  }
+
+ /* Style des alertes modernes (type Facebook) */
+.alert {
+  padding: 12px 20px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Couleur et fond pour les alertes d'erreur */
+.alert-danger mt-2 {
+  background-color: #fff3f3;
+  border: 1px solid #ffd1d1;
+  color: #ff4d4d;
+}
+
+/* Couleur et fond pour les alertes de succès */
+.alert-success {
+  background-color: #f0fff4;
+  border: 1px solid #c6f6d5;
+  color: #48bb78;
+}
+
+/* Icône dans les alertes */
+.alert .icon {
+  margin-right: 10px;
+  font-size: 18px;
+}
+
+/* Bouton de fermeture */
+.alert .close {
+  margin-left: auto;
+  cursor: pointer;
+  font-size: 16px;
+  color: inherit;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.alert .close:hover {
+  opacity: 1;
+}
+
+/* Animation d'apparition */
+@keyframes slideIn {
+  from {
+      transform: translateY(-10px);
+      opacity: 0;
+  }
+  to {
+      transform: translateY(0);
+      opacity: 1;
+  }
+}
+ 

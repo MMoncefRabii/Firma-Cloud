@@ -1,0 +1,253 @@
+:root {
+  --primary-color: #2563eb;
+  --primary-hover: #1d4ed8;
+  --danger-color: #dc2626;
+  --danger-hover: #b91c1c;
+  --success-color: #16a34a;
+  --warning-color: #ca8a04;
+  --text-dark: #1f2937;
+  --text-light: #6b7280;
+  --border-color: #e5e7eb;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --transition: all 0.2s ease-in-out;
+}
+
+/* Modal Styles */
+.premium-modal .modal-content {
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--border-color);
+  padding: 1.5rem;
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+/* Form Styles */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  color: var(--text-dark);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.form-control {
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  transition: var(--transition);
+}
+
+.form-control:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+.input-group-text {
+  background-color: #f9fafb;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+/* Password Strength */
+.password-strength {
+  margin-top: 0.75rem;
+}
+
+.password-strength-bar {
+  background-color: var(--border-color);
+  border-radius: var(--radius-sm);
+  height: 4px;
+  overflow: hidden;
+}
+
+.strength-progress {
+  height: 100%;
+  transition: var(--transition);
+  width: 0;
+}
+
+.strength-progress.weak { background-color: var(--danger-color); }
+.strength-progress.medium { background-color: var(--warning-color); }
+.strength-progress.strong { background-color: var(--success-color); }
+
+.strength-label {
+  color: var(--text-light);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: inline-block;
+}
+
+/* Password Criteria */
+.password-criteria {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.criteria-item {
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.criteria-item.valid {
+  color: var(--success-color);
+}
+
+.criteria-item i {
+  font-size: 0.75rem;
+}
+
+/* Buttons */
+.btn {
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border: none;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background-color: var(--danger-color);
+  border: none;
+}
+
+.btn-danger:hover {
+  background-color: var(--danger-hover);
+  transform: translateY(-1px);
+}
+
+.action-buttons {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+/* Delete Confirmation */
+.delete-confirmation {
+  background-color: #fef2f2;
+  border: 1.5px solid var(--danger-color);
+  border-radius: var(--radius-lg);
+  margin-top: 2rem;
+  padding: 1.5rem;
+  display: none;
+}
+
+.delete-confirmation.show {
+  display: block;
+  animation: slideIn 0.3s ease-out;
+}
+
+.confirmation-content {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.confirmation-icon {
+  color: var(--danger-color);
+  font-size: 1.5rem;
+}
+
+.confirmation-text h4 {
+  color: var(--danger-color);
+  margin-bottom: 0.5rem;
+}
+
+.confirmation-text p {
+  color: var(--text-light);
+  margin: 0;
+}
+
+.confirmation-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+/* Notifications */
+.alert-notification {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  padding: 1rem 1.5rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-lg);
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  z-index: 1060;
+}
+
+.alert-notification.show {
+  transform: translateX(0);
+}
+
+.alert-success {
+  background-color: var(--success-color);
+  color: white;
+}
+
+.alert-warning {
+  background-color: var(--warning-color);
+  color: white;
+}
+
+/* Animations */
+@keyframes slideIn {
+  from {
+      opacity: 0;
+      transform: translateY(-1rem);
+  }
+  to {
+      opacity: 1;
+      transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+  .modal-body {
+      padding: 1.5rem;
+  }
+  
+  .action-buttons {
+      grid-template-columns: 1fr;
+  }
+  
+  .alert-notification {
+      left: 1rem;
+      right: 1rem;
+      transform: translateY(-120%);
+  }
+  
+  .alert-notification.show {
+      transform: translateY(0);
+  }
+}

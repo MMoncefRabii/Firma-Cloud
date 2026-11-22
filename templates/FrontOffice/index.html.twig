@@ -1,0 +1,800 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+<body class="index-page">
+
+ 
+
+  <main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section light-background">
+
+      <div class="container">
+        <div class="row gy-4 justify-content-center justify-content-lg-between">
+          <div class="col-lg-5 order-2 order-lg-1 d-flex flex-column justify-content-center">
+            <h1 data-aos="fade-up">Cultivez l’avenir, <br>Gérez l’essentiel !</h1>
+            <p data-aos="fade-up" data-aos-delay="100">Une plateforme agricole intelligente et durable</p>
+            <div class="d-flex" data-aos="fade-up" data-aos-delay="200">
+              <a href="#book-a-table" class="btn-get-started">Nouveau Projet</a>
+              <a href="https://www.youtube.com/watch?v=Y7f98aduVJ8" class="glightbox btn-watch-video d-flex align-items-center"><i class="bi bi-play-circle"></i><span>Tutoriel</span></a>
+            </div>
+          </div>
+          <div class="col-lg-5 order-1 order-lg-2 hero-img" data-aos="zoom-out">
+            <img src="{{ asset('assets/img/farm.jpg') }}" class="img-fluid animated" alt="">
+          </div>
+        </div>
+      </div>
+
+    </section><!-- /Hero Section -->
+
+    <!-- About Section -->
+    <section id="about" class="about section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>à propos<br></h2>
+        <p><span>à propos </span> <span class="description-title">de Firma</span></p>
+      </div><!-- End Section Title -->
+
+      <div class="container">
+
+        <div class="row gy-4">
+          <div class="col-lg-7" data-aos="fade-up" data-aos-delay="100">
+            <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid mb-4" alt="">
+            <div class="book-a-table">
+              <h3>Contactez nous</h3>
+              <p>+216 24 509 700</p>
+            </div>
+          </div>
+          <div class="col-lg-5" data-aos="fade-up" data-aos-delay="250">
+            <div class="content ps-0 ps-lg-5">
+            
+              <p>
+                Firma est une plateforme agricole intelligente et durable, 
+                conçue pour accompagner les agriculteurs dans
+              </p>
+              <ul>
+                <li><i class="bi bi-check-circle-fill"></i> <span>La gestion des ressources et de la production.</span></li>
+                <li><i class="bi bi-check-circle-fill"></i> <span>La gestion des projets et des activités.</span></li>
+                <li><i class="bi bi-check-circle-fill"></i> <span>La gestion des revenus et des dépenses.</span></li>
+                <li><i class="bi bi-check-circle-fill"></i> <span>La gestion de l'infrastructure.</span></li>
+              </ul>
+              <p> 
+                Grâce à des outils innovants, Firma optimise l’achat et la vente de produits agricoles tout en facilitant 
+                la gestion des ventes, de la production et du plan d’affaires.
+              </p>
+              <p>
+                Notre mission est de moderniser l’agriculture en offrant une solution intuitive, sécurisée et évolutive qui répond aux défis actuels du secteur. En intégrant la technologie au service de l’agriculture, nous aidons les exploitations à gagner en productivité, en rentabilité et en durabilité.
+              </p>
+
+              <div class="position-relative mt-4">
+                <img src="{{ asset ('assets/img/about-2.jpg') }}" class="img-fluid" alt="">
+                <a href="https://www.youtube.com/watch?v=Y7f98aduVJ8" class="glightbox pulsating-play-btn"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section><!-- /About Section -->
+
+    <!-- Why Us Section -->
+    <section id="why-us" class="why-us section light-background">
+
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="why-box">
+              <h3>Pourquoi choisir Firma</h3>
+              <p>
+                Firma est la solution idéale pour une gestion agricole 
+                intelligente, sécurisée et évolutive. 
+                Grâce à son interface ergonomique et accessible depuis 
+                n’importe quel appareil, elle facilite la gestion des ressources, 
+                des infrastructures et des ventes tout en garantissant la 
+                sécurité des données. Adaptée aux besoins de toutes les 
+                exploitations, Firma accompagne les agriculteurs dans leur croissance
+                en leur offrant un outil fiable, performant et engagé pour une 
+                 agriculture durable.
+              </p>
+              <div class="text-center">
+                <a href="#" class="more-btn"><span>Voir Détails</span> <i class="bi bi-chevron-right"></i></a>
+              </div>
+            </div>
+          </div><!-- End Why Box -->
+
+          <div class="col-lg-8 d-flex align-items-stretch">
+            <div class="row gy-4" data-aos="fade-up" data-aos-delay="200">
+
+              <div class="col-xl-4" data-aos="fade-up" data-aos-delay="400">
+                <div class="icon-box d-flex flex-column justify-content-center align-items-center">
+                  <i class="bi bi-inboxes"></i>
+                  <h4>Engagement pour une agriculture durable</h4>
+                  <p>En optimisant l’utilisation des ressources et en facilitant la planification, Firma contribue à une agriculture plus responsable et efficace.</p>
+                </div>
+              </div><!-- End Icon Box -->
+
+              <div class="col-xl-4">
+                <div class="icon-box d-flex flex-column justify-content-center align-items-center">
+                  <i class="bi bi-clipboard-data"></i>
+                  <h4>Gestion centralisée et optimisée</h4>
+                  <p>Firma regroupe en une seule plateforme tous les outils nécessaires pour gérer vos ressources, infrastructures, projets et ventes agricoles.</p>
+                </div>
+              </div><!-- End Icon Box -->
+
+              <div class="col-xl-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="icon-box d-flex flex-column justify-content-center align-items-center">
+                  <i class="bi bi-gem"></i>
+                  <h4>Sécurité et fiabilité</h4>
+                  <p>Vos données sont protégées grâce à des normes de sécurité avancées, garantissant une gestion sereine et sécurisée de votre exploitation.</p>
+                </div>
+              </div><!-- End Icon Box -->
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section><!-- /Why Us Section -->
+
+    <!-- Stats Section -->
+    <section id="stats" class="stats section dark-background">
+
+      <img src="{{asset ('assets/img/stats-bg.jpg')}}" alt="" data-aos="fade-in">
+
+      <div class="container position-relative" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-3 col-md-6">
+            <div class="stats-item text-center w-100 h-100">
+              <span data-purecounter-start="0" data-purecounter-end="232" data-purecounter-duration="1" class="purecounter"></span>
+              <p>Agriculteurs</p>
+            </div>
+          </div><!-- End Stats Item -->
+
+          <div class="col-lg-3 col-md-6">
+            <div class="stats-item text-center w-100 h-100">
+              <span data-purecounter-start="0" data-purecounter-end="521" data-purecounter-duration="1" class="purecounter"></span>
+              <p>Projets</p>
+            </div>
+          </div><!-- End Stats Item -->
+
+          <div class="col-lg-3 col-md-6">
+            <div class="stats-item text-center w-100 h-100">
+              <span data-purecounter-start="0" data-purecounter-end="1453" data-purecounter-duration="1" class="purecounter"></span>
+              <p>Heures de support</p>
+            </div>
+          </div><!-- End Stats Item -->
+
+          <div class="col-lg-3 col-md-6">
+            <div class="stats-item text-center w-100 h-100">
+              <span data-purecounter-start="0" data-purecounter-end="32" data-purecounter-duration="1" class="purecounter"></span>
+              <p>Fournisseurs</p>
+            </div>
+          </div><!-- End Stats Item -->
+
+        </div>
+
+      </div>
+
+    </section><!-- /Stats Section -->
+
+    <!-- Menu Section -->
+    <section id="menu" class="menu section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Nos services</h2>
+        <p><span>Explorez</span> <span class="description-title">nos services</span></p>
+      </div><!-- End Section Title -->
+
+      <div class="container">
+
+        <ul class="nav nav-tabs d-flex justify-content-center" data-aos="fade-up" data-aos-delay="100">
+
+          <li class="nav-item">
+            <a class="nav-link active show" data-bs-toggle="tab" data-bs-target="#menu-starters">
+              <h4>Projets</h4>
+            </a>
+          </li><!-- End tab nav item -->
+
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#menu-breakfast">
+              <h4>Ressources</h4>
+            </a><!-- End tab nav item -->
+
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#menu-lunch">
+              <h4>Infrastructure</h4>
+            </a>
+          </li><!-- End tab nav item -->
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#menu-dinner">
+              <h4>Finance</h4>
+            </a>
+          </li><!-- End tab nav item -->
+
+        </ul>
+
+        <div class="tab-content" data-aos="fade-up" data-aos-delay="200">
+
+          <div class="tab-pane fade active show" id="menu-starters">
+
+            <div class="tab-header text-center">
+              <p>Gestion</p>
+              <h3>Projets & Activités</h3>
+            </div>
+
+            <div class="row gy-5">
+
+              <div class="col-lg-4 menu-item">
+                <a href=" {{asset ('assets/img/services/projet.jpg') }}" class="glightbox"><img src="{{ asset('assets/img/services/projet.jpg')}}" class="menu-img img-fluid" alt=""></a>
+                <h4>Pilotez vos projets agricoles en toute simplicité et transformez vos idées en succès concrets grâce à notre plateforme intuitive.</h4>
+                <p class="price">
+                  Commencer >
+                </p>
+              </div><!-- Menu Item -->
+
+            </div>
+          </div><!-- End Starter Menu Content -->
+
+          <div class="tab-pane fade" id="menu-breakfast">
+
+            <div class="tab-header text-center">
+              <p>Gestion</p>
+              <h3>Ressources & Production</h3>
+            </div>
+
+            <div class="row gy-5">
+
+              <div class="col-lg-4 menu-item">
+                <a href="{{asset ('assets/img/services/ressource.jpg') }}" class="glightbox"><img src="{{ asset('assets/img/services/ressource.jpg')}}" class="menu-img img-fluid" alt=""></a>
+                <h4>Optimisez votre production avec une gestion intelligente de vos cultures et élevages pour un rendement durable et efficace.</h4>
+                <p class="price">
+                  Commencer >
+                </p>
+              </div><!-- Menu Item -->
+
+
+            </div>
+          </div><!-- End Breakfast Menu Content -->
+
+          <div class="tab-pane fade" id="menu-lunch">
+
+            <div class="tab-header text-center">
+              <p>Gestion</p>
+              <h3>Infrastructure & Maintenance</h3>
+            </div>
+
+            <div class="row gy-5">
+
+              <div class="col-lg-4 menu-item">
+                <a href="{{asset ('assets/img/services/equipement.jpg') }}" class="glightbox"><img src="{{asset('assets/img/services/equipement.jpg')}}" class="menu-img img-fluid" alt=""></a>
+                <h4>Assurez la pérennité de vos installations avec un suivi précis et une maintenance optimisée de votre exploitation.</h4>
+                <p class="price">
+                  Commencer >
+                </p>
+              </div><!-- Menu Item -->
+
+            </div>
+          </div><!-- End Lunch Menu Content -->
+
+          <div class="tab-pane fade" id="menu-dinner">
+
+            <div class="tab-header text-center">
+              <p>Gestion</p>
+              <h3>Revenus & dépenses</h3>
+            </div>
+
+            <div class="row gy-5">
+
+              <div class="col-lg-4 menu-item">
+                <a href=" {{ asset ('assets/img/services/finance.jpg') }}" class="glightbox"><img src="{{asset('assets/img/services/finance.jpg')}}" class="menu-img img-fluid" alt=""></a>
+                <h4>Maîtrisez vos finances agricoles avec des outils intelligents pour suivre vos profits, contrôler vos coûts et maximiser vos gains.</h4>
+                <p class="price">
+                  Commencer >
+                </p>
+              </div><!-- Menu Item -->
+
+            </div>
+          </div><!-- End Dinner Menu Content -->
+
+        </div>
+
+      </div>
+
+    </section><!-- /Menu Section -->
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials section light-background">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Témoignage</h2>
+        <p>Ils nous ont fait confiance, <span class="description-title">voici leurs retours !</span></p>
+      </div><!-- End Section Title -->
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": {
+                "delay": 5000
+              },
+              "slidesPerView": "auto",
+              "pagination": {
+                "el": ".swiper-pagination",
+                "type": "bullets",
+                "clickable": true
+              }
+            }
+          </script>
+          <div class="swiper-wrapper">
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <div class="row gy-4 justify-content-center">
+                  <div class="col-lg-6">
+                    <div class="testimonial-content">
+                      <p>
+                        <i class="bi bi-quote quote-icon-left"></i>
+                        <span>Firma m’a permis de mieux gérer mes ressources et d’optimiser mes ventes. L’interface est intuitive et m’aide au quotidien à suivre ma production.</span>
+                        <i class="bi bi-quote quote-icon-right"></i>
+                      </p>
+                      <h3>Fatma </h3>
+                      <h4>Agricultrice bio</h4>
+                      <div class="stars">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-2 text-center">
+                    <img src="{{ asset('assets/img/testimonials/women-1.jpg') }}" class="img-fluid testimonial-img" alt="">
+                  </div>
+                </div>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <div class="row gy-4 justify-content-center">
+                  <div class="col-lg-6">
+                    <div class="testimonial-content">
+                      <p>
+                        <i class="bi bi-quote quote-icon-left"></i>
+                        <span>Grâce à Firma, nous avons une meilleure visibilité sur nos projets agricoles et une gestion simplifiée de notre infrastructure. Un outil indispensable !</span>
+                        <i class="bi bi-quote quote-icon-right"></i>
+                      </p>
+                      <h3>Faouzia</h3>
+                      <h4>Responsable d’une coopérative</h4>
+                      <div class="stars">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-2 text-center">
+                    <img src="{{ asset ('assets/img/testimonials/women-2.jpg') }}" class="img-fluid testimonial-img" alt="">
+                  </div>
+                </div>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <div class="row gy-4 justify-content-center">
+                  <div class="col-lg-6">
+                    <div class="testimonial-content">
+                      <p>
+                        <i class="bi bi-quote quote-icon-left"></i>
+                        <span>Je peux désormais suivre mes stocks et mes ventes en temps réel, ce qui m’aide à prendre de meilleures décisions. Firma est une vraie révolution pour mon exploitation.</span>
+                        <i class="bi bi-quote quote-icon-right"></i>
+                      </p>
+                      <h3>Mohamed</h3>
+                      <h4>Producteur de fruits et légumes</h4>
+                      <div class="stars">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-2 text-center">
+                    <img src="{{ asset('assets/img/testimonials/men-1.jpg') }}" class="img-fluid testimonial-img" alt="">
+                  </div>
+                </div>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <div class="row gy-4 justify-content-center">
+                  <div class="col-lg-6">
+                    <div class="testimonial-content">
+                      <p>
+                        <i class="bi bi-quote quote-icon-left"></i>
+                        <span>Firma m’aide à structurer mon plan d’affaires et à mieux organiser mes projets. C’est une solution complète qui m’accompagne dans le développement de mon activité.</span>
+                        <i class="bi bi-quote quote-icon-right"></i>
+                      </p>
+                      <h3>Moncef</h3>
+                      <h4>Entrepreneur en agriculture durable</h4>
+                      <div class="stars">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-2 text-center">
+                    <img src=" {{ asset('assets/img/testimonials/men-2.jpg') }}" class="img-fluid testimonial-img" alt="">
+                  </div>
+                </div>
+              </div>
+            </div><!-- End testimonial item -->
+
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+
+      </div>
+
+    </section><!-- /Testimonials Section -->
+
+    <!-- Events Section -->
+    <section id="events" class="events section">
+
+      <div class="container-fluid" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": {
+                "delay": 5000
+              },
+              "slidesPerView": "auto",
+              "pagination": {
+                "el": ".swiper-pagination",
+                "type": "bullets",
+                "clickable": true
+              },
+              "breakpoints": {
+                "320": {
+                  "slidesPerView": 1,
+                  "spaceBetween": 40
+                },
+                "1200": {
+                  "slidesPerView": 3,
+                  "spaceBetween": 1
+                }
+              }
+            }
+          </script>
+          <div class="swiper-wrapper">
+
+            <div class="swiper-slide event-item d-flex flex-column justify-content-end" style="background-image: url({{ asset ('assets/img/projets/datte.jpg')}})">
+              <h3>Culture et commercialisation des dattes</h3>
+              <div class="price align-self-start">84,4 millions DT</div>
+              <p class="description">
+                Exploitation d'une palmeraie pour la production et la vente de dattes de qualité.              </p>
+            </div><!-- End Event item -->
+
+            <div class="swiper-slide event-item d-flex flex-column justify-content-end" style="background-image: url({{ asset('assets/img/projets/olive.jpg')}})">
+              <h3>Exploitation oléicole et production d’huile d’olive </h3>
+              <div class="price align-self-start">5,16 milliards DT</div>
+              <p class="description">
+                Gestion d'une oliveraie pour la production et la commercialisation d'huile d'olive extra vierge.              </p>
+            </div><!-- End Event item -->
+
+            <div class="swiper-slide event-item d-flex flex-column justify-content-end" style="background-image: url({{asset('assets/img/projets/poule.jpg')}})">
+              <h3>Élevage de poulets de chair ou de pondeuses</h3>
+              <div class="price align-self-start">1,9 milliards DT</div>
+              <p class="description">
+                Élevage intensif ou extensif de poulets pour la production de viande ou d'œufs destinés à la vente.              </p>
+            </div><!-- End Event item -->
+
+            <div class="swiper-slide event-item d-flex flex-column justify-content-end" style="background-image: url({{asset('assets/img/projets/vache.jpg')}})">
+              <h3>Ferme laitière et production de produits dérivés</h3>
+              <div class="price align-self-start">1,4 milliards DT</div>
+              <p class="description">
+                Élevage de vaches laitières pour la production de lait et sa transformation en produits dérivés tels que fromages et yaourts.              </p>
+            </div><!-- End Event item -->
+
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+
+      </div>
+
+    </section><!-- /Events Section -->
+
+    <!-- Chefs Section -->
+    <section id="chefs" class="chefs section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>crée par</h2>
+        <p><span class="description-title">Byte Shifters<br></span></p>
+      </div><!-- End Section Title -->
+
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-4 d-flex align-items-stretch" data-aos="fade-up" data-aos-delay="100">
+            <div class="team-member">
+              <div class="member-img">
+                <img src="{{ asset ('assets/img/membres/membres-1.png')}}" class="img-fluid" alt="">
+                <div class="social">
+                  <a href=""><i class="bi bi-twitter-x"></i></a>
+                  <a href=""><i class="bi bi-facebook"></i></a>
+                  <a href=""><i class="bi bi-instagram"></i></a>
+                  <a href=""><i class="bi bi-linkedin"></i></a>
+                </div>
+              </div>
+              <div class="member-info">
+                <h4>Lina Mhiri</h4>
+                <span>CIO</span>
+                <p>Chief Infrastructure Officer</p>
+              </div>
+            </div>
+          </div><!-- End Chef Team Member -->
+
+          <div class="col-lg-4 d-flex align-items-stretch" data-aos="fade-up" data-aos-delay="200">
+            <div class="team-member">
+              <div class="member-img">
+                <img src="{{ asset ('assets/img/membres/chefs-1.jpg') }}" class="img-fluid" alt="">
+                <div class="social">
+                  <a href=""><i class="bi bi-twitter-x"></i></a>
+                  <a href=""><i class="bi bi-facebook"></i></a>
+                  <a href=""><i class="bi bi-instagram"></i></a>
+                  <a href=""><i class="bi bi-linkedin"></i></a>
+                </div>
+              </div>
+              <div class="member-info">
+                <h4>Moncef Rabii Mallekh</h4>
+                <span>CEO</span>
+                <p>Chief Executive Officer</p>
+              </div>
+            </div>
+          </div><!-- End Chef Team Member -->
+
+          <div class="col-lg-4 d-flex align-items-stretch" data-aos="fade-up" data-aos-delay="300">
+            <div class="team-member">
+              <div class="member-img">
+                <img src="{{ asset ('assets/img/membres/membres-2.png')}}" class="img-fluid" alt="">
+                <div class="social">
+                  <a href=""><i class="bi bi-twitter-x"></i></a>
+                  <a href=""><i class="bi bi-facebook"></i></a>
+                  <a href=""><i class="bi bi-instagram"></i></a>
+                  <a href=""><i class="bi bi-linkedin"></i></a>
+                </div>
+              </div>
+              <div class="member-info">
+                <h4>Ines Moalla</h4>
+                <span>CFO</span>
+                <p>Chief Financial Officer</p>
+              </div>
+            </div>
+          </div><!-- End Chef Team Member -->
+
+          <div class="col-lg-4 d-flex align-items-stretch" data-aos="fade-up" data-aos-delay="300">
+            <div class="team-member">
+              <div class="member-img">
+                <img src="{{ asset('assets/img/membres/membres-3.png') }}" class="img-fluid" alt="">
+                <div class="social">
+                  <a href=""><i class="bi bi-twitter-x"></i></a>
+                  <a href=""><i class="bi bi-facebook"></i></a>
+                  <a href=""><i class="bi bi-instagram"></i></a>
+                  <a href=""><i class="bi bi-linkedin"></i></a>
+                </div>
+              </div>
+              <div class="member-info">
+                <h4>Adrian Salvador Ekomo</h4>
+                <span>CTO</span>
+                <p>Chief Technology Officer</p>
+              </div>
+            </div>
+          </div><!-- End Chef Team Member -->          <div class="col-lg-4 d-flex align-items-stretch" data-aos="fade-up" data-aos-delay="300">
+            <div class="team-member">
+              <div class="member-img">
+                <img src="{{ asset ('assets/img/membres/chefs-1.jpg')}}" class="img-fluid" alt="">
+                <div class="social">
+                  <a href=""><i class="bi bi-twitter-x"></i></a>
+                  <a href=""><i class="bi bi-facebook"></i></a>
+                  <a href=""><i class="bi bi-instagram"></i></a>
+                  <a href=""><i class="bi bi-linkedin"></i></a>
+                </div>
+              </div>
+              <div class="member-info">
+                <h4>Ranim Ajlani</h4>
+                <span>CRO</span>
+                <p>Chief Revenue Officer</p>
+              </div>
+            </div>
+          </div><!-- End Chef Team Member -->          <div class="col-lg-4 d-flex align-items-stretch" data-aos="fade-up" data-aos-delay="300">
+            <div class="team-member">
+              <div class="member-img">
+              
+                <img src="{{ asset ('assets/img/membres/chefs-1.jpg')}}" class="img-fluid" alt="">
+                <div class="social">
+                  <a href=""><i class="bi bi-twitter-x"></i></a>
+                  <a href=""><i class="bi bi-facebook"></i></a>
+                  <a href=""><i class="bi bi-instagram"></i></a>
+                  <a href=""><i class="bi bi-linkedin"></i></a>
+                </div>
+              </div>
+              <div class="member-info">
+                <h4>Med Amine Ben Mhamed</h4>
+                <span>CPO</span>
+                <p>Chief Project Officer</p>
+              </div>
+            </div>
+          </div><!-- End Chef Team Member -->
+
+        </div>
+
+      </div>
+
+    </section><!-- /Chefs Section -->
+
+
+    
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="gallery section light-background">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>e-firma</h2>
+        <p><span>Consultez</span> <span class="description-title">notre espace de vente</span></p>
+      </div><!-- End Section Title -->
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": {
+                "delay": 5000
+              },
+              "slidesPerView": "auto",
+              "centeredSlides": true,
+              "pagination": {
+                "el": ".swiper-pagination",
+                "type": "bullets",
+                "clickable": true
+              },
+              "breakpoints": {
+                "320": {
+                  "slidesPerView": 1,
+                  "spaceBetween": 0
+                },
+                "768": {
+                  "slidesPerView": 3,
+                  "spaceBetween": 20
+                },
+                "1200": {
+                  "slidesPerView": 5,
+                  "spaceBetween": 20
+                }
+              }
+            }
+          </script>
+          <div class="swiper-wrapper align-items-center">
+          
+            <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery" href="{{asset ('assets/img/produit/produit-1.jpg')}}"><img src="{{asset ('assets/img/produit/produit-1.jpg')}}" class="img-fluid" alt=""></a></div>
+            <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery" href="{{asset ('assets/img/produit/produit-2.jpg')}}"><img src="{{asset ('assets/img/produit/produit-2.jpg')}}" class="img-fluid" alt=""></a></div>
+            <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery" href="{{ asset('assets/img/produit/produit-3.jpg')}}"><img src="{{ asset('assets/img/produit/produit-3.jpg')}}" class="img-fluid" alt=""></a></div>
+            <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery" href="{{ asset ('assets/img/produit/produit-4.jpg')}}"><img src="{{ asset ('assets/img/produit/produit-4.jpg')}}" class="img-fluid" alt=""></a></div>
+            <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery" href="{{ asset ('assets/img/produit/produit-5.jpg')}}"><img src="{{ asset ('assets/img/produit/produit-5.jpg')}}" class="img-fluid" alt=""></a></div>
+            <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery" href="{{ asset ('assets/img/produit/produit-6.jpg')}}"><img src="{{ asset ('assets/img/produit/produit-6.jpg')}}" class="img-fluid" alt=""></a></div>
+            <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery" href="{{ asset ('assets/img/produit/produit-7.jpg') }}"><img src="{{ asset ('assets/img/produit/produit-7.jpg') }}" class="img-fluid" alt=""></a></div>
+            <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery" href="{{asset ('assets/img/produit/produit-8.jpg')}}"><img src="{{asset ('assets/img/produit/produit-8.jpg')}}" class="img-fluid" alt=""></a></div>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+
+      </div>
+
+    </section><!-- /Gallery Section -->
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Contact</h2>
+        <p><span>Besoin d'aide?</span> <span class="description-title">Contactez nous</span></p>
+      </div><!-- End Section Title -->
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="mb-5">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3190.6339167943056!2d10.189273699999987!3d36.899105100000014!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12e2cb75abbb1733%3A0x557a99cdf6c13b7b!2sESPRIT%20Ecole%20Sup%C3%A9rieure%20Priv%C3%A9e%20d&#39;Ing%C3%A9nierie%20et%20de%20Technologies!5e0!3m2!1sfr!2stn!4v1738602296407!5m2!1sfr!2stn" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>        </div><!-- End Google Maps -->
+
+        <div class="row gy-4">
+
+          <div class="col-md-6">
+            <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="200">
+              <i class="icon bi bi-geo-alt flex-shrink-0"></i>
+              <div>
+                <h3>Adresse</h3>
+                <p>1, 2 rue André Ampère </p>
+                <p>2083 Pôle Technologique El Ghazala</p>
+              </div>
+            </div>
+          </div><!-- End Info Item -->
+
+          <div class="col-md-6">
+            <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="300">
+              <i class="icon bi bi-telephone flex-shrink-0"></i>
+              <div>
+                <h3>Téléphone</h3>
+                <p>+216 29 670 180</p>
+              </div>
+            </div>
+          </div><!-- End Info Item -->
+
+          <div class="col-md-6">
+            <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="400">
+              <i class="icon bi bi-envelope flex-shrink-0"></i>
+              <div>
+                <h3>Email</h3>
+                <p>firma@byteshifters.com</p>
+              </div>
+            </div>
+          </div><!-- End Info Item -->
+
+        </div>
+
+        <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="600">
+          <div class="row gy-4">
+
+            <div class="col-md-6">
+              <input type="text" name="name" class="form-control" placeholder="Votre nom" required="">
+            </div>
+
+            <div class="col-md-6 ">
+              <input type="email" class="form-control" name="email" placeholder="Votre Email" required="">
+            </div>
+
+            <div class="col-md-12">
+              <input type="text" class="form-control" name="subject" placeholder="Objet" required="">
+            </div>
+
+            <div class="col-md-12">
+              <textarea class="form-control" name="message" rows="6" placeholder="Message" required=""></textarea>
+            </div>
+
+            <div class="col-md-12 text-center">
+              <div class="loading">Chargement</div>
+              <div class="error-message"></div>
+              <div class="sent-message">Messannge envoyé, Merci!</div>
+
+              <button type="submit">Envoyer</button>
+            </div>
+
+          </div>
+        </form><!-- End Contact Form -->
+
+      </div>
+
+    </section><!-- /Contact Section -->
+
+  </main>
+
+
+
+
+{% endblock %}

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Compte Archivé</title>
+		<style>:root
+		{
+			--color-earth: #3d5a40;
+			--color-leaf: #588157;
+			--color-sprout: #a3b18a;
+			--color-water: #457b9d;
+			--color-soil: #e9edc9;
+			--color-stone: #6b9080;
+		}
+
+		@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700 &display=swap');
+
+		body {
+			font-family: 'Poppins', sans-serif;
+		}
+
+		.eco-container {
+			min-height: 100vh;
+			background-color: #f8f9fa;
+			background-image: url("data:image/svg+xml, %3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%233d5a40' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+			padding: 4rem 0;
+		}
+
+		.eco-card {
+			border-radius: 16px;
+			background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+			box-shadow: 0 8px 32px rgba(46, 125, 50, 0.1);
+			overflow: hidden;
+			border: none;
+			position: relative;
+			transition: all 0.3s ease;
+		}
+
+		.eco-card:hover {
+			box-shadow: 0 12px 40px rgba(46, 125, 50, 0.15);
+		}
+
+		.card-border::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 6px;
+			background: linear-gradient(90deg, var(--color-sprout) 0%, var(--color-leaf) 100%);
+		}
+
+		.eco-header {
+			padding: 3rem 2rem 2rem;
+			text-align: center;
+			position: relative;
+			background: linear-gradient(180deg, rgba(232, 245, 233, 0.3) 0%, rgba(255, 255, 255, 0) 100%);
+		}
+
+		.eco-icon {
+			width: 100px;
+			height: 100px;
+			margin: 0 auto 1.5rem;
+			background: linear-gradient(135deg, var(--color-leaf) 0%, var(--color-earth) 100%);
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-size: 2.5rem;
+			box-shadow: 0 8px 24px rgba(93, 64, 55, 0.15);
+			transition: transform 0.3s ease;
+			position: relative;
+		}
+
+		.eco-icon::after {
+			content: '';
+			position: absolute;
+			top: -5px;
+			left: -5px;
+			right: -5px;
+			bottom: -5px;
+			border-radius: 50%;
+			border: 2px dashed rgba(255, 255, 255, 0.4);
+			animation: rotate 20s linear infinite;
+		}
+
+		@keyframes rotate {
+			from {
+				transform: rotate(0deg);
+			}
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		.eco-icon:hover {
+			transform: rotate(15deg) scale(1.05);
+		}
+
+		.eco-title {
+			color: var(--color-earth);
+			font-weight: 700;
+			font-size: 1.75rem;
+			margin-bottom: 0.5rem;
+		}
+
+		.eco-subtitle {
+			color: var(--color-stone);
+			font-weight: 500;
+			font-size: 1.1rem;
+		}
+
+		.eco-body {
+			padding: 2rem 2.5rem;
+		}
+
+		.eco-button {
+			border-radius: 10px;
+			padding: 1rem 1.5rem;
+			font-weight: 600;
+			text-transform: none;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			position: relative;
+			overflow: hidden;
+			text-decoration: none;
+		}
+
+		.btn-eco-primary {
+			background: linear-gradient(135deg, var(--color-leaf) 0%, var(--color-earth) 100%);
+			color: white;
+			border: none;
+		}
+
+		.btn-eco-primary:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 16px rgba(46, 125, 50, 0.2);
+		}
+
+		.btn-eco-primary::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+			transition: all 0.6s ease;
+		}
+
+		.btn-eco-primary:hover::before {
+			left: 100%;
+		}
+
+		.btn-eco-secondary {
+			background: rgba(232, 245, 233, 0.5);
+			color: var(--color-leaf);
+			border: 2px solid var(--color-sprout);
+		}
+
+		.btn-eco-secondary:hover {
+			background: var(--color-sprout);
+			color: white;
+			transform: translateY(-2px);
+			box-shadow: 0 6px 12px rgba(163, 177, 138, 0.2);
+		}
+
+		.eco-icon-button {
+			font-size: 1.25rem;
+		}
+
+		.eco-divider {
+			height: 1px;
+			background: linear-gradient(90deg, transparent 0%, var(--color-sprout) 50%, transparent 100%);
+			margin: 2.5rem 0;
+		}
+
+		.eco-footer {
+			padding: 1.5rem 2rem;
+			background: rgba(233, 237, 201, 0.3);
+			border-top: 1px solid rgba(220, 237, 200, 0.5);
+		}
+
+		.eco-message {
+			background: rgba(232, 245, 233, 0.3);
+			border-left: 4px solid var(--color-leaf);
+			padding: 1.25rem;
+			border-radius: 10px;
+			display: flex;
+			gap: 1rem;
+			align-items: center;
+			transition: all 0.3s ease;
+		}
+
+		.eco-message:hover {
+			background: rgba(232, 245, 233, 0.5);
+			transform: translateX(5px);
+		}
+
+		.eco-message i {
+			color: var(--color-leaf);
+			font-size: 1.5rem;
+		}
+
+		.eco-badge {
+			background: var(--color-water);
+			color: white;
+			width: 24px;
+			height: 24px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			position: absolute;
+			top: -8px;
+			right: -8px;
+			font-size: 0.75rem;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+			animation: pulse 2s infinite;
+		}
+
+		@keyframes pulse {
+			0% {
+				transform: scale(1);
+			}
+			50% {
+				transform: scale(1.1);
+			}
+			100% {
+				transform: scale(1);
+			}
+		}
+
+		.eco-stats-card {
+			background: rgba(233, 237, 201, 0.3);
+			border: 1px solid rgba(220, 237, 200, 0.5);
+			border-radius: 12px;
+			transition: all 0.3s ease;
+		}
+
+		.eco-stats-card:hover {
+			transform: translateY(-5px);
+			background: rgba(233, 237, 201, 0.5);
+			box-shadow: 0 6px 12px rgba(46, 125, 50, 0.1);
+		}
+
+		.stat-icon {
+			width: 60px;
+			height: 60px;
+			margin: 0 auto 0.75rem;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 50%;
+			color: white;
+			font-size: 1.5rem;
+			transition: transform 0.3s ease;
+		}
+
+		.eco-stats-card:hover .stat-icon {
+			transform: rotate(15deg);
+		}
+
+		.certification-icon {
+			background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+		}
+
+		.weather-icon {
+			background: linear-gradient(135deg, #29B6F6 0%, #0288D1 100%);
+		}
+
+		.footer-logo {
+			opacity: 0.6;
+			transition: all 0.3s ease;
+		}
+
+		.footer-logo:hover {
+			opacity: 1;
+			transform: rotate(15deg);
+		}
+
+		.fadeIn {
+			animation: fadeIn 0.8s ease forwards;
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(20px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@media(max-width: 768px) {
+			.eco-container {
+				padding: 2rem 1rem;
+			}
+
+			.eco-body {
+				padding: 1.5rem;
+			}
+
+			.eco-title {
+				font-size: 1.5rem;
+			}
+		}
+
+		/* Modal Styles */
+		.modal {
+			display: none;
+			position: fixed;
+			z-index: 1;
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			overflow: auto;
+			background-color: rgb(0, 0, 0);
+			background-color: rgba(0, 0, 0, 0.4);
+		}
+
+		.modal-content {
+			background-color: #fefefe;
+			margin: 15% auto;
+			padding: 20px;
+			border: 1px solid #888;
+			width: 80%;
+			border-radius: 12px;
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+		}
+
+		.close {
+			color: #aaa;
+			float: right;
+			font-size: 28px;
+			font-weight: bold;
+		}
+
+		.close:hover,
+		.close:focus {
+			color: black;
+			text-decoration: none;
+			cursor: pointer;
+		}
+
+		.modal-table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 20px;
+		}
+
+		.modal-table th,
+		.modal-table td {
+			border: 1px solid #ddd;
+			padding: 8px;
+		}
+
+		.modal-table th {
+			background-color: var(--color-leaf);
+			color: white;
+		}
+	</style>
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+	<div class="eco-container d-flex align-items-center justify-content-center">
+		<div class="container">
+			<div class="row justify-content-center">
+				<div class="col-md-10 col-lg-8">
+					<div class="eco-card card-border position-relative fadeIn">
+						<div class="eco-header">
+							<div class="eco-icon">
+								<i class="fas fa-seedling"></i>
+							</div>
+							<h1 class="eco-title">Compte Archivé</h1>
+							<p class="eco-subtitle">Portail Agricole Durable</p>
+						</div>
+
+						<div class="eco-body">
+							<div class="eco-message mb-4">
+								<i class="fas fa-leaf"></i>
+								<div>
+									<strong>Important :</strong>
+									Votre compte est en cours de vérification.
+									<br>Accès limité à la plateforme pendant cette période.
+								</div>
+							</div>
+
+							<div class="d-grid gap-3">
+								<a href="#" class="eco-button btn-eco-primary" id="profileButton">
+									<i class="fas fa-plant-wilt eco-icon-button"></i>
+									<span>Voir le profil</span>
+								</a>
+							</div>
+
+							<div class="eco-divider my-4"></div>
+
+							<div class="row g-3">
+								<div class="col-md-6">
+									<div class="eco-stats-card p-3 text-center">
+										<div class="stat-icon certification-icon mb-2">
+											<i class="fas fa-certificate"></i>
+										</div>
+										<h5 class="mb-1">Certification Bio</h5>
+										<p class="small text-muted mb-0">Valide jusqu'au 31/12/2025</p>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="eco-stats-card p-3 text-center">
+										<div class="stat-icon weather-icon mb-2">
+											<i class="fas fa-cloud-sun-rain"></i>
+										</div>
+										<h5 class="mb-1">Alertes Climat</h5>
+										<p class="small text-muted mb-0">Système actif</p>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="eco-footer text-center">
+							<p class="small mb-0">
+								Questions ?
+								<a href="mailto:adminLina@firma.com" class="text-decoration-none" style="color: var(--color-leaf);">Contactez notre équipe</a>
+								<br>
+								<i class="fas fa-seedling footer-logo text-muted mt-2"></i>
+							</p>
+						</div>
+					</div>
+
+					<div class="text-center mt-4 fadeIn" style="animation-delay: 0.3s;">
+						<p class="small text-muted">
+							<i class="fas fa-shield-alt me-1"></i>
+							Sécurisé par Firma - Cultivons l'Avenir
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Modal Structure -->
+	<div id="profileModal" class="modal">
+		<div class="modal-content">
+			<span class="close">&times;</span>
+			<h2>Détails du Compte</h2>
+			<table class="modal-table">
+				<tr>
+					<th>Nom</th>
+					<td>Magrey</td>
+				</tr>
+				<tr>
+					<th>Email</th>
+					<td>larrymclarens@gmail.com</td>
+				</tr>
+				<tr>
+					<th>Téléphone</th>
+					<td>+216 56 181 520</td>
+				</tr>
+				<tr>
+					<th>Adresse</th>
+					<td>Residence el amen, Ariana</td>
+				</tr>
+				<tr>
+					<th>Date de Naissance</th>
+					<td>02/03/2005</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () { // Add animation class to card
+setTimeout(function () {
+document.querySelector('.eco-card').classList.add('fadeIn');
+}, 100);
+
+// Add hover effect for buttons
+const buttons = document.querySelectorAll('.eco-button');
+buttons.forEach(button => {
+button.addEventListener('mouseenter', function () {
+this.style.transform = 'translateY(-2px)';
+});
+button.addEventListener('mouseleave', function () {
+this.style.transform = 'translateY(0)';
+});
+});
+
+// Get the modal
+const modal = document.getElementById("profileModal");
+
+// Get the button that opens the modal
+const btn = document.getElementById("profileButton");
+
+// Get the <span> element that closes the modal
+const span = document.getElementsByClassName("close")[0];
+
+// When the user clicks the button, open the modal
+btn.onclick = function () {
+modal.style.display = "block";
+}
+
+// When the user clicks on <span> (x), close the modal
+span.onclick = function () {
+modal.style.display = "none";
+}
+
+// When the user clicks anywhere outside of the modal, close it
+window.onclick = function (event) {
+if (event.target == modal) {
+modal.style.display = "none";
+}
+}
+});
+	</script>
+</body></html>

@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement Réussi{% endblock %}
+
+{% block body %}
+<div class="container text-center mt-5">
+    <h1 class="text-success">Paiement Réussi !</h1>
+    <p>Merci pour votre paiement. Votre réservation a été confirmée.</p>
+
+    <!-- Display reservation details -->
+    <h3>Détails de la réservation:</h3>
+    <p><strong>ID Réservation:</strong> {{ reservation.id }}</p>
+  
+
+    <!-- Provide options to download the receipt or return to reservations -->
+    <a href="{{ path('app_reservations_recu', {'id': reservation.id}) }}" class="btn btn-primary">Télécharger le reçu</a>
+    <a href="{{ path('app_reservations_index') }}" class="btn btn-secondary">Retour aux réservations</a>
+</div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Operation{% endblock %}
+
+{% block stylesheets %}
+    <!-- third party css -->
+    <link href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}" rel="stylesheet" type="text/css" />
+{% endblock %}
+
+{% block body %}
+    <div class="px-3">
+        <!-- Start Content-->
+        <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h4 class="page-title mb-0">Opérations</h4>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="d-none d-lg-block">
+                            <ol class="breadcrumb m-0 float-end">
+                                <li class="breadcrumb-item">
+                                    <a href="javascript: void(0);">Gestion</a>
+                                </li>
+                                <li class="breadcrumb-item active">Opérations</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="header-title">Opérations</h4>
+                            <a href="{{ path('app_collaborateur_front', { type: 'Investisseur' }) }}" style="color: #28a745; font-size: 1rem; text-decoration: underline;">
+                                Liste des investisseurs
+                            </a>
+                            </br>
+                            <a href="{{ path('app_operation_new') }}" class="text-success">
+                                <i class="mdi mdi-plus-circle-outline"></i>
+                            </a>
+
+                            <table id="tableOpérations" class="table dt-responsive nowrap w-100">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Moyen Opération</th>
+                                        <th>Statut Opération</th>
+                                        <th>Description Opération</th>
+                                        <th>Dépense</th>
+                                        <th>Revenu</th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for operation in operations %}
+                                    <tr>
+                                        <td>{{ operation.id }}</td>
+                                        <td>{{ operation.moyen }}</td>
+                                        <td>{{ operation.statut }}</td>
+                                        <td>{{ operation.description }}</td>
+                                        <td>
+                                            {% if operation.idDepense is not null %}
+                                            <p>{{ operation.idDepense.getTypeDepense() }}</p>
+                                            <p>{{ operation.idDepense.getMontantDepense() }}DT</p>
+                                            <p>{{ operation.idDepense.getDateDepense()|date('Y-m-d') }}</p>
+                                            {% else %}
+                                            <p>-</p>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if operation.idRevenu is not null %}
+                                            <p>{{ operation.idRevenu.getTypeRevenu() }}</p>
+                                            <p>{{ operation.idRevenu.getMontantRevenu() }}DT</p>
+                                            <p>{{ operation.idRevenu.getDateRevenu()|date('Y-m-d') }}</p>
+                                            {% else %}
+                                            <p>-</p>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ path('app_operation_show', {'id': operation.id}) }}" class="text-primary">
+                                                <i class="mdi mdi-eye"></i>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="{{ path('app_operation_edit', { 'id': operation.id }) }}" class="text-info">
+                                                <i class="mdi mdi-pencil"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create a new row for the statistics and payment charts side by side -->
+            <div class="row">
+                <!-- Statistics of Operations -->
+                <div class="col-lg-6">
+                    <div class="card" dir="ltr">
+                        <div class="card-body">
+                            <h4 class="header-title mb-3">Statistiques des opérations</h4>
+                            <div class="text-center">
+                                <p class="text-muted font-size-15 mb-0">
+                                    <span class="mx-2"><i class="mdi mdi-checkbox-blank-circle text-success"></i> Revenus</span>
+                                    <span class="mx-2"><i class="mdi mdi-checkbox-blank-circle text-warning"></i> Dépenses</span>
+                                </p>
+                            </div>
+                            <div id="morris-bar-stacked" style="height: 350px" class="morris-chart" data-colors="#4a81d4,#4fc6e1,#e3eaef"></div>
+                        </div>
+                    </div>
+                </div>
+
+               
+            <!-- end row -->
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var data = [
+            {% for operation in operations %}
+            {
+                date: "{{ operation.getDateOperation()|date('Y-m-d') }}",
+                revenus: {{ operation.idRevenu ? operation.idRevenu.getMontantRevenu() : 0 }},
+                depenses: {{ operation.idDepense ? operation.idDepense.getMontantDepense() : 0 }}
+            },
+            {% endfor %}
+        ];
+
+        new Morris.Bar({
+            element: 'morris-bar-stacked',
+            data: data,
+            xkey: 'date',
+            ykeys: ['revenus', 'depenses'],
+            labels: ['Revenus', 'Dépenses'],
+            stacked: true,
+            barColors: ['#28a745', '#FFD700'], // Vert = revenus, Rouge = dépenses
+            hideHover: 'auto',
+            resize: true
+        });
+    });
+</script>
+
+
+{{ parent() }}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.2.7/raphael.min.js"></script>
+<script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+<script src="{{ asset('assets/js/app.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+<script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+<script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+<script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+
+<script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+
+<script>
+$(document).ready(function() {
+    $('#tableOpérations').DataTable();
+});
+</script>
+{% endblock %}

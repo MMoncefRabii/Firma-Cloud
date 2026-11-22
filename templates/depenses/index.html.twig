@@ -1,0 +1,166 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Depenses index{% endblock %}
+{% block stylesheets %}
+    <!-- third party css -->
+    <link
+      href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <!-- third party css end -->
+
+{% endblock %}
+
+{% block body %}
+
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Dépenses</h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Dépenses</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Dépenses</h4>
+                    <!-- lien vers front-->
+                    <a href="{{ path('app_collaborateur_front', { type: 'Investisseur' }) }}"
+                      style="color: #28a745; font-size: 1rem; text-decoration: underline;">
+                       Liste des investisseurs</a>
+                      </br>
+                      <a href="{{ path('app_finance_pdf') }}" class="btn btn-success">
+                          <i class="fas fa-file-pdf"></i> Exporter en PDF
+                      </a>
+                      <a href="{{ path('app_api_rentabilite_agri') }}" class="btn btn-success">
+                          <i class="fas fa-money-bill-alt"></i> Voir Rentabilité
+                      </a>
+                      </br>
+
+     <a href="{{ path('app_depenses_new') }}" class="text-success">
+                     <i class="mdi mdi-plus-circle-outline"></i>
+                     </a>
+
+                    <table id="tableDépenses" class="table dt-responsive nowrap w-100">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Type Depense</th>
+                                <th>Date Depense</th>
+                                <th>Description Depense</th>
+                                <th>Montant Depense</th>
+                                <th></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for depense in depenses %}
+                            <tr>
+                                <td>{{ depense.id }}</td>
+                                <td>{{ depense.typeDepense }}</td>
+                                <td>{{ depense.dateDepense ? depense.dateDepense|date('Y-m-d') : '' }}</td>
+                                <td>{{ depense.descriptionDepense }}</td>
+                                <td>{{ depense.montantDepense }}DT</td>
+                                <td>
+                                <a href="{{ path('app_depenses_show', {'id': depense.id}) }}" class="text-primary">
+                                <i class="mdi mdi-eye"></i>
+                               </a>
+                               </td>
+                                  <td>
+                                   <a href="{{ path('app_depenses_edit', { 'id': depense.id }) }}" class="text-info">
+                                   <i class="mdi mdi-pencil"></i>
+                                   </a>
+                                   </td>
+                                   
+                            </tr>
+                        
+                       
+                        {% endfor %}
+                        </tbody>
+                    </table>
+
+   
+ </div>
+                  <!-- end card body-->
+                </div>
+                <!-- end card -->
+              </div>
+              <!-- end col-->
+            </div>
+            <!-- end row-->
+
+            
+
+
+           
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+   
+
+    <!-- third party js -->
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+    
+    <!-- third party js ends -->
+
+    <!-- Datatables js -->
+    <script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+        {# Script DataTables placé à la fin pour que le DOM soit chargé #}
+    <script>
+    $(document).ready(function() {
+        $('#tableDépenses').DataTable();
+    });
+    </script>
+{% endblock %}

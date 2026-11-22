@@ -1,0 +1,113 @@
+{{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+
+<div class="mb-3">
+    {{ form_label(form.nomEmploye, 'Nom', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.nomEmploye, { 
+        'attr': {'class': form.nomEmploye.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Ziedi'} 
+    }) }}
+    {% if form.nomEmploye.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.nomEmploye) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.prenomEmploye, 'Prénom', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.prenomEmploye, { 
+        'attr': {'class': form.prenomEmploye.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Mey'} 
+    }) }}
+    {% if form.prenomEmploye.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.prenomEmploye) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+{{ form_label(form.sexeEmploye, 'Sexe', { 'label_attr': {'class': 'form-label'} }) }}
+{{ form_widget(form.sexeEmploye, { 
+    'attr': {'class': form.sexeEmploye.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Homme'} 
+}) }}
+{% if form.sexeEmploye.vars.errors|length > 0 %}
+    <div class="invalid-feedback">
+    {{ form_errors(form.sexeEmploye) }}
+    </div>
+{% endif %}
+</div>
+
+<!-- Champ d'upload d'image -->
+<div class="col-md-12">
+    {{ form_label(form.image, 'Image du produit :') }}
+    {{ form_widget(form.image, {'attr': {'class': 'form-control'}}) }}
+    {% if form.image.vars.errors|length > 0 %}
+        <div class="alert alert-danger mt-2">
+            {{ form_errors(form.image) }}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Aperçu de l'image -->
+<div class="col-md-12">
+    <img id="previewImage" src="#" alt="Aperçu de l'image" class="img-thumbnail d-none" style="max-width: 200px; max-height: 200px;">
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.dateNaissanceEmploye, 'Date Naissance', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.dateNaissanceEmploye, { 
+        'attr': {'class': form.dateNaissanceEmploye.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'YYYY-MM-DD', 'type': 'date'} 
+    }) }}
+    {% if form.dateNaissanceEmploye.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.dateNaissanceEmploye) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.dateEmbauche, 'Date Embauche', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.dateEmbauche, { 
+        'attr': {'class': form.dateEmbauche.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'YYYY-MM-DD', 'type': 'date'} 
+    }) }}
+    {% if form.dateEmbauche.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.dateEmbauche) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.salaire, 'Salaire (DT)', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.salaire, { 
+        'attr': {'class': form.salaire.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': '600'} 
+    }) }}
+    {% if form.salaire.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.salaire) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.fonction, 'Fonction', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.fonction, { 
+        'attr': {'class': form.fonction.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Éleveur'} 
+    }) }}
+    {% if form.fonction.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.fonction) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="d-flex flex-column align-items-end gap-2">
+<button class="btn btn-primary" type="submit">
+    Enregistrer
+    <span class="btn-label-right">
+        <i class="bx bx-check-circle"></i>
+        </span>
+    
+</button>
+</div>
+
+{{ form_end(form) }}

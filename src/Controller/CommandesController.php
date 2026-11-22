@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\User;
+use App\Entity\Produit;
+use App\Entity\Commande;
+use App\Form\CommandesType;
+use App\Entity\CommandeProduit;
+use App\Service\NotificationService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+
+final class CommandesController extends AbstractController
+{
+    #[Route('/commander', name: 'app_commander', methods: ['POST'])]
+    public function commander(Request $request, SessionInterface $session, EntityManagerInterface $entityManager, NotificationService $notificationService): Response
+    {
+        // Récupérer le panier depuis la session
+        $panier = $session->get('panier', []);
+
+        // Vérifier si le panier est vide
+        if (empty($panier)) {
+            return new JsonResponse(['success' => false, 'message' => 'Le panier est vide.'], 400);
+        }
+
+         // Récupérer le mode de paiement depuis la requête
+    $data = json_decode($request->getContent(), true);
+    $modePaiement = $data['modePaiement'] ?? 'livraison'; // Par défaut, 'livraison'
+
+        // Créer une nouvelle commande
+        $commande = new Commande();
+        $commande->setEtatCommande('En cours');
+        $commande->setDateCommande(new \DateTime());
+        $commande->setAdresseCommande('Adresse par défaut');
+        $commande->setModePaiement($modePaiement); // Ajouter le mode de paiement
+
+
+        // Simuler un utilisateur pour la commande
+        $user = $entityManager->getRepository(User::class)->find(1); // Remplacez 1 par l'ID d'un utilisateur existant
+        if (!$user) {
+            return new JsonResponse(['success' => false, 'message' => 'Aucun utilisateur trouvé.'], 404);
+        }
+        $commande->setIdAcheteur($user); // Associer l'utilisateur simulé
+
+        // Calculer le total de la commande
+        $total = 0;
+        foreach ($panier as $id => $item) {
+            $produit = $entityManager->getRepository(Produit::class)->find($id);
+            if ($produit) {
+                $prixProduit = $produit->getPrixUnitaire();
+                $quantite = $item['quantite'];
+                $prixTotal = $prixProduit * $quantite;
+
+                // Vérifier si la quantité demandée est disponible
+        if ($quantite > $produit->getQuantiteProduit()) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Quantité non disponible pour le produit ' . $produit->getNomProduit()
+            ], 400);
+        }
+
+                // Ajouter les produits à la commande
+                $commandeProduit = new CommandeProduit();
+                $commandeProduit->setIdProduit($produit);
+                $commandeProduit->setQuantiteCommandeProduit($quantite);
+                $commandeProduit->setPrixCommandeProduit($prixTotal); // Set the price
+                $commandeProduit->setIdCommande($commande);
+
+                // Persistez explicitement chaque CommandeProduit
+                $entityManager->persist($commandeProduit);
+
+                $commande->addCommandeProduit($commandeProduit);
+
+                // Mettre à jour la quantité du produit
+                $produit->setQuantiteProduit($produit->getQuantiteProduit() - $quantite);
+                $entityManager->persist($produit);
+
+                // Si la quantité atteint 0, envoyer une notification au vendeur
+                if ($produit->getQuantiteProduit() == 0) {
+                    $notificationService->notifyVendeurStockEpuise($produit);                    // Vous pouvez également envoyer un email ou une notification au vendeur ici
+                }
+            }
+        }
+
+        // Enregistrer la commande dans la base de données
+        $entityManager->persist($commande);
+        $entityManager->flush();
+
+        // Vider le panier après la commande
+        $session->set('panier', []);
+
+        // Retourner une réponse JSON
+        return new JsonResponse(['success' => true, 'message' => 'Commande enregistrée avec succès !']);
+    }
+
+
+
+    #[Route('/check-auth', name: 'app_check_auth', methods: ['GET'])]
+    public function checkAuth(): JsonResponse
+    {
+        return new JsonResponse(['authenticated' => true]); // Toujours retourner true pour les tests
+    }
+
+    #[Route('/commandes/delete/{id}', name: 'app_commandes_delete', methods: ['DELETE'])]
+    public function delete(Request $request, $id, EntityManagerInterface $entityManager): Response
+    {
+        $commande = $entityManager->getRepository(Commande::class)->find($id);
+
+        if (!$commande) {
+            $this->addFlash('error', 'Commande non trouvée.');
+            return $this->redirectToRoute('app_commandes');
+        }
+
+        // Check if the CSRF token is valid
+        if ($this->isCsrfTokenValid('delete' . $commande->getId(), $request->request->get('_token'))) {
+            // Remove the commande from the database
+            $entityManager->remove($commande);
+            $entityManager->flush();
+
+            // Add a flash message to indicate success
+            $this->addFlash('success', 'La commande a été supprimée avec succès.');
+        } else {
+            // Add a flash message to indicate failure
+            $this->addFlash('error', 'Token CSRF invalide.');
+        }
+
+        // Redirect to the commandes list page
+        return $this->redirectToRoute('app_commandes');
+    }
+
+    #[Route('/commandes/edit/{id}', name: 'app_commandes_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Commande $commande, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(CommandesType::class, $commande);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Enregistrer les modifications
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Commande modifiée avec succès !');
+            return $this->redirectToRoute('app_commandes');
+        }
+
+        // Afficher les erreurs de validation
+        foreach ($form->getErrors(true) as $error) {
+            $this->addFlash('error', $error->getMessage());
+        }
+
+        return $this->render('BackOffice/Ventes/editCommande.html.twig', [
+            'form' => $form->createView(),
+            'commande' => $commande,
+        ]);
+    }
+}

@@ -1,0 +1,144 @@
+
+
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --primary-green: #2E7D32;
+            --secondary-green: #4CAF50;
+            --hover-green: #1B5E20;
+            --sky-blue: #87CEEB;
+            --light-green: #E8F5E9;
+            --text-dark: #212121;
+            --error-red: #D32F2F;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        main {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, var(--sky-blue) 0%, var(--light-green) 100%);
+            font-family: 'Poppins', sans-serif;
+            padding: 1rem;
+            color: var(--text-dark);
+        }
+
+        .reset-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .brand-logo {
+            max-width: 150px;
+            margin-bottom: 1rem;
+        }
+
+        .slogan {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-green);
+        }
+
+        .alert {
+            background-color: var(--error-red);
+            color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--primary-green);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .submit-button {
+            background-color: var(--primary-green);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .submit-button:hover {
+            background-color: var(--hover-green);
+        }
+
+        .confirmation {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .confirmation-text {
+            font-size: 1.25rem;
+            color: var(--primary-green);
+        }
+
+        .checkmark svg {
+            width: 50px;
+            height: 50px;
+            color: var(--primary-green);
+        }
+    </style>
+</head>
+<body>
+<main>
+    <div class="reset-card">
+        <img src="{{ asset('assets/User/images/logoFirma.png') }}" alt="FIRMA Logo" class="brand-logo"/>
+        <h1 class="slogan">Reset your password</h1>
+
+        {% for flash_error in app.flashes('reset_password_error') %}
+            <div class="alert" role="alert">{{ flash_error }}</div>
+        {% endfor %}
+
+        {{ form_start(requestForm) }}
+            <div class="input-group">
+                {{ form_row(requestForm.email, {'attr': {'class': 'custom-input', 'placeholder': 'Email'}}) }}
+            </div>
+            <div>
+                <small>
+                    Enter your email address, and we will send you a
+                    link to reset your password.
+                </small>
+            </div>
+            <button type="submit" class="submit-button">Send password reset email</button>
+        {{ form_end(requestForm) }}
+
+        <!-- Animación de confirmación -->
+        <div class="confirmation" id="confirmation">
+            <div class="checkmark">
+                <svg viewbox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M20 6L9 17l-5-5"/>
+                </svg>
+            </div>
+            <div class="confirmation-text">Reset link sent!</div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
+{% endblock %}

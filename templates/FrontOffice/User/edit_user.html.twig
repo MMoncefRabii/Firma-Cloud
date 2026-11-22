@@ -1,0 +1,177 @@
+{% block title %}
+	<title>FIRMA - Editar Perfil</title>
+{% endblock %}
+
+{% block stylesheet %}
+	<!-- Bootstrap CSS -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link
+	rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<!-- Custom CSS -->
+	<link rel="stylesheet" href=" {{ asset('assets/User/css/edit_styles.css') }} ">
+{% endblock %}
+
+<main
+	class="bg-light">
+	<!-- Notifications -->
+	<div class="alert-notification alert-success" id="successAlert">
+		<i class="bi bi-check-circle-fill"></i>
+		<span class="alert-text">Modifications enregistrées avec succès!</span>
+	</div>
+
+	<div class="alert-notification alert-warning" id="cancelAlert">
+		<i class="bi bi-x-circle-fill"></i>
+		<span class="alert-text">Modifications annulées</span>
+	</div>
+
+	<!-- Profile Edit Button -->
+	<div class="container py-5">
+		<button class="btn btn-primary edit-profile-btn" data-bs-toggle="modal" data-bs-target="#profileModal">
+			<i class="bi bi-pencil-square"></i>
+			Modifier le profil
+		</button>
+	</div>
+
+	<!-- Profile Modal -->
+	<div class="modal fade premium-modal" id="profileModal" tabindex="-1">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Modifier votre profil</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<form id="profileForm" novalidate>
+						<div class="form-group">
+							<label class="form-label">Nom d'utilisateur</label>
+							<input class="form-control" name="username" value="JeanDupont23" required>
+						</div>
+
+						<div class="form-row">
+							<div class="form-group">
+								<label class="form-label">Prénom</label>
+								<input class="form-control" name="firstname" value="Jean" required>
+							</div>
+						</div>
+
+						<div class="form-group">
+							<label class="form-label">Adresse email</label>
+							<div class="input-group">
+								<span class="input-group-text">
+									<i class="bi bi-envelope"></i>
+								</span>
+								<input class="form-control" type="email" name="email" value="jean@example.com" required>
+							</div>
+						</div>
+
+						<div class="form-group">
+							<label class="form-label">Adresse</label>
+							<div class="input-group">
+								<span class="input-group-text">
+									<i class="bi bi-geo-alt"></i>
+								</span>
+								<input class="form-control" name="address" value="123 Rue Principale, Paris">
+							</div>
+						</div>
+
+						<div class="form-group">
+							<label class="form-label">Téléphone</label>
+							<div class="input-group">
+								<span class="input-group-text">
+									<i class="bi bi-telephone"></i>
+								</span>
+								<input class="form-control" type="tel" name="phone" value="+33 6 12 34 56 78">
+							</div>
+						</div>
+
+						<div class="form-group">
+							<label class="form-label">Nouveau mot de passe</label>
+							<div class="password-container">
+								<div class="input-group">
+									<span class="input-group-text">
+										<i class="bi bi-lock"></i>
+									</span>
+									<input type="password" class="form-control" id="password" name="password" placeholder="Créez un mot de passe sécurisé">
+									<button class="btn btn-outline-secondary password-toggle" type="button">
+										<i class="bi bi-eye"></i>
+									</button>
+								</div>
+								<div class="password-strength">
+									<div class="password-strength-bar">
+										<div class="strength-progress"></div>
+									</div>
+									<span class="strength-label"></span>
+								</div>
+								<div class="password-criteria">
+									<div class="criteria-item" data-criterion="length">
+										<i class="bi bi-circle"></i>
+										Au moins 8 caractères
+									</div>
+									<div class="criteria-item" data-criterion="uppercase">
+										<i class="bi bi-circle"></i>
+										Lettre majuscule
+									</div>
+									<div class="criteria-item" data-criterion="lowercase">
+										<i class="bi bi-circle"></i>
+										Lettre minuscule
+									</div>
+									<div class="criteria-item" data-criterion="number">
+										<i class="bi bi-circle"></i>
+										Chiffre
+									</div>
+									<div class="criteria-item" data-criterion="special">
+										<i class="bi bi-circle"></i>
+										Caractère spécial
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="action-buttons">
+							<button type="submit" class="btn btn-primary">
+								<i class="bi bi-save"></i>
+								Enregistrer
+							</button>
+							<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+								Annuler
+							</button>
+							<button type="button" class="btn btn-danger" id="deleteAccountBtn">
+								<i class="bi bi-trash3"></i>
+								Supprimer le compte
+							</button>
+						</div>
+					</form>
+
+					<div class="delete-confirmation" id="deleteConfirmation">
+						<div class="confirmation-content">
+							<div class="confirmation-icon">
+								<i class="bi bi-exclamation-triangle-fill"></i>
+							</div>
+							<div class="confirmation-text">
+								<h4>Supprimer le compte?</h4>
+								<p>Cette action est irréversible. Toutes vos données seront définitivement supprimées.</p>
+							</div>
+							<div class="confirmation-buttons">
+								<button type="button" class="btn btn-outline-secondary" id="cancelDeleteBtn">
+									Annuler
+								</button>
+								<button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+									Confirmer la suppression
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</main>
+
+{% block javascripts %}
+
+	<!-- Scripts -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src=" {{ asset('assets/User/js/edit_profile.js') }} "></script>
+
+{% endblock %}

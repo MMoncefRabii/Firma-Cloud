@@ -1,0 +1,204 @@
+
+{% block body %}
+<!--                       -->
+<!-- Modal For Editing task -->
+<body>
+<div class="modal fade" id="edit-task-modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog">
+                <div class="modal-content">
+                        <div class="modal-header bg-primary">
+                                <h1 class="modal-title fs-5 text-light" id="staticBackdropLabel"> <i class="bi bi-plus-lg mx-2 text-light"></i> Modifier La Tâche</h1>
+                                <button type="button" class="btn-close bg-light" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <!-- FORM -->
+                        <!-- FORM -->
+                        <form method="post" id="edit-task-form" class="needs-validation" data-id="{{task.id}}" novalidate >
+                                <div
+                                        class="modal-body">
+                                        <!-- MODAL_BODY -->
+
+                                        <div class="input-group mb-3">
+                                                <span class="input-group-text has-validation" id="inputGroup-sizing-default">Nom Du Tâche</span>
+                                                <input type="text" class="form-control" aria-label="Sizing example input" value="{{task.name}}" aria-describedby="inputGroup-sizing-default" name="name" required>
+                                                <div class="invalid-feedback">
+                                                        Veuillez Choisir Un Nom Pour La Tache
+                                                </div>
+                                        </div>
+
+                                        <!-- Description -->
+                                        <div class="mb-3">
+                                                <label for="exampleFormControlTextarea1" class="form-label"> <i class="bi bi-chat-left-dots"></i> Description</label>
+                                                <textarea class="form-control" name="description" id="exampleFormControlTextarea1" maxlength="1024" rows="3"> {{ task.description }} </textarea>
+                                        </div>
+                                        <!-- Description -->
+
+                                        <!-- Priority Range -->
+                                        <label for="task-priority-range" class="form-label"> <i class="bi bi-boxes"></i> Priorité</label>
+                                        <input type="range" class="form-range" value="{{task.priority.value}}" min="0" max="2" id="task-priority-range" name="priority"/>
+                                        <!-- Priority Range -->
+                                        <hr/>
+                                        <!-- Assign Employee -->
+							
+                                       <div class="d-flex justify-content-between">
+                                                <span class="d-flex align-items-center">
+                                                        <i class="bi bi-arrow-return-right"></i>
+                                                        Assigné a
+                                                </span>
+                                                <!-- EMPLOYEE DROPDOWN MENU -->
+                                                <div class="dropdown">
+                                                        <button class="btn btn-light dropdown-toggle" type="button" class="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                                                <i class="bi bi-person-fill"></i>
+                                                                <span class="employee-dropdown-title">
+                                                                        {{ task.employe is not null ? task.employe.nomEmploye: 'Selectionner Un Employé' }}
+                                                                </span>
+                                                        </button>
+                                                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                        <li>
+                                                                <input type="text" class="form-control" class="dropdownSearch" placeholder="Search...">
+                                                        </li>
+                                                        <li><hr class="dropdown-divider"></li>
+                                                                {% for employee in employees %}
+                                                                        <li>
+                                                                                <a onclick="selectOption(this)" data-id="{{ employee.id }}" class="dropdown-item" href="#">
+                                                                                        {{ employee.nomEmploye }} 
+                                                                                </a>
+                                                                        </li>
+                                                                {% endfor %}
+                                                        </ul>
+                                                </div>
+
+                                                <p class="errorMessage" class="text-danger mt-2" style="display: none;">Aucun Employée Selectionné</p>
+
+                                                <input type="hidden" value="{{ task.employe.id }}" id="editSelectedEmployeeId" name="employee">
+
+                                                <!-- EMPLOYEE DROPDOWN MENU -->
+                                                <!--
+                                                <div class="btn-group">
+                                                        <button type="button" class="btn btn-light border w-75 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                                                <i class="bi bi-person-fill"></i>
+                                                                Employée
+                                                        </button>
+                                                        <ul class="dropdown-menu employee-dropdown">
+                                                                <li><h6 class="dropdown-header">Employées</h6></li>
+                                                                        {% for employee in employees %}
+                                                                                <li><a class="dropdown-item" href="#"> {{ employee.nomEmploye }} </a></li>
+                                                                        {% endfor %}
+                                                                <li><hr class="dropdown-divider"></li>
+                                                                <li><a class="dropdown-item" href="#">Autres ...</a></li>
+                                                        </ul>
+                                                </div>
+                                                -->
+                                        </div>
+                                        
+                                        <!-- Assign Employee -->
+                                        <hr/>
+
+                                        <span class="my-2">Type</span>
+                                        
+                                        <ul class="list-group">
+                                                <li class="list-group-item p-3">
+                                                        <input class="form-check-input me-1" type="radio" name="type" value="0" id="firstRadio" {% if task.type.value == 0 %}checked{% endif %}>
+                                                        <label class="form-check-label w-75" for="firstRadio">Agriculturel</label>
+                                                </li>
+                                                <li class="list-group-item p-3">
+                                                        <input class="form-check-input me-1" type="radio" name="type" value="1" id="secondRadio" {% if task.type.value == 1 %}checked{% endif %}>
+                                                        <label class="form-check-label w-75" for="secondRadio">Medical</label>
+                                                </li>
+                                                <li class="list-group-item p-3">
+                                                        <input class="form-check-input me-1" type="radio" name="type" value="2" id="thirdRadio" {% if task.type.value == 2 %}checked{% endif %}>
+                                                        <label class="form-check-label w-75" for="thirdRadio">Maintenance</label>
+                                                </li>
+                                        </ul>
+                                        
+                                        <!--
+                                        <div class="col-4 w-100">
+                                                <div class="list-group " id="list-tab" role="tablist">
+                                                        <a class="list-group-item list-group-item-action active" id="list-home-list" data-bs-toggle="list" href="#list-home" role="tab" aria-controls="list-home">Agriculturel</a>
+                                                        <a class="list-group-item list-group-item-action" id="list-profile-list" data-bs-toggle="list" href="#list-profile" role="tab" aria-controls="list-profile">Medical</a>
+                                                        <a class="list-group-item list-group-item-action" id="list-messages-list" data-bs-toggle="list" href="#list-messages" role="tab" aria-controls="list-messages">Maintenance</a>
+                                                </div>
+                                        </div>
+                                        -->
+                                        
+                                </div>
+                                <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-success">Confirmer</button>
+                                </div>
+                        </form>
+                </div>
+        </div>
+</div>
+</body>
+<!-- Modal For adding task -->
+
+{% endblock %}
+<script>
+	let selectedOption     = '{{ task.employe.nomEmploye }}';
+	let selectedEmployeeId = '{{ task.employe.id }}';
+	//document.getElementById("editSelectedEmployeeId").value = selectedEmployeeId;
+
+	document.querySelector(".dropdownSearch").addEventListener("keyup", function() {
+		let filter = this.value.toLowerCase();
+		let items = document.querySelectorAll(".dropdown-menu .dropdown-item");
+
+		items.forEach(item => {
+			let text = item.textContent.toLowerCase();
+			item.style.display = text.includes(filter) ? "" : "none";
+		});
+	});
+
+	function selectOption(element) 
+	{
+		selectedEmployeeId = element.getAttribute("data-id");
+
+                console.log("selected employee" + selectedEmployeeId );
+
+		document.querySelector(".employee-dropdown-title").textContent = element.textContent;
+		document.querySelector(".dropdownMenuButton").classList.remove("btn-warning");
+		document.querySelector(".dropdownMenuButton").classList.add("btn-primary");
+		document.querySelector(".errorMessage").style.display = "none";
+		selectedOption = element.textContent; // Store selected value
+
+		document.getElementById("editSelectedEmployeeId").value = selectedEmployeeId;
+	}
+
+	function validateSelection() 
+	{
+        if (!selectedOption) 
+        {
+            document.querySelector(".dropdownMenuButton").textContent = "Option Non Valide";
+            document.querySelector(".dropdownMenuButton").classList.remove("btn-primary");
+            document.querySelector(".dropdownMenuButton").classList.add("btn-warning");
+            document.querySelector(".errorMessage").style.display = "block";
+        }
+
+	/*
+	else 
+	{
+            alert("You selected: " + selectedOption);
+        }
+	*/
+    }
+
+</script>
+
+
+<script>
+    // Bootstrap custom validation script
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+</script>

@@ -1,0 +1,78 @@
+
+
+
+<!-- MODAL FOR EDITING PROJECT -->
+<div class="modal fade" id="edit-project-modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog">
+                <div class="modal-content">
+                        <div class="modal-header bg-dark">
+                                <h1 class="modal-title fs-5 text-light" id="staticBackdropLabel"> <i class="bi bi-pencil"></i> Modifier Ce Projet</h1>
+                                <button type="button" class="btn-close bg-light" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form id="edit-project-form" data-id="{{project.id}}" class="needs-validation" novalidate>
+                                <div
+                                        class="modal-body">
+                                        <!-- MODAL_BODY -->
+
+                                        <div class="input-group mb-3">
+                                                <span class="input-group-text has-validation" id="inputGroup-sizing-default">Nom Du Projet</span>
+                                                <input type="text" name="name" minlength="5" maxlength="64" class="form-control"value="{{ project.name }}" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" required>
+                                                <div class="invalid-feedback">
+                                                        Veuillez Choisir Un Nom Pour Le Projet.
+                                                </div>
+                                        </div>
+                                        
+                                <div class="mb-3">
+                                        <label for="exampleFormControlTextarea1" class="form-label"><i class="bi bi-chat-left-dots"></i> Description</label>
+                                        <textarea class="form-control" name="description" id="exampleFormControlTextarea1" maxlength="1024" rows="3"> {{ project.description }} </textarea>
+                                </div>
+                                <div class="input-group mb-3">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" name="budget" placeholder="Budget" value="{{ project.budget }}" min="0" step="0.01">
+                                        <div class="invalid-feedback">
+                                                Budget non valide.
+                                        </div>
+                                </div>
+
+                                <!-- DEADLINE INPUT -->
+                                <div class="input-group mb-3">
+                                        <span class="input-group-text" id="basic-addon1">
+                                                <i class="bi bi-calendar4-event mx-2"></i>
+                                                Deadline
+                                        </span>
+                                        <input type="date" name="deadline" id="project-deadline" value="{{ project.deadline ? project.deadline|date('Y-m-d') : '' }}" class="form-control" placeholder="Date" aria-label="Date" aria-describedby="basic-addon1" required>
+                                        <div class="invalid-feedback">
+                                                Deadline non valide.
+                                        </div>
+                                </div>
+
+                                <!-- DEADLINE INPUT -->
+                                </div>
+                                <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-primary">Confirmer</button>
+                                </div>
+                        </form>
+                </div>
+        </div>
+</div>
+<!-- MODAL FOR EDITING PROJECT -->
+
+<script>
+    // Bootstrap custom validation script
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+</script>

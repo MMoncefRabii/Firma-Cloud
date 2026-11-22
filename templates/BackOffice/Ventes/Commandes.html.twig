@@ -1,0 +1,171 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Commande{% endblock %}
+
+{% block stylesheets %}
+    <!-- third party css -->
+    <link href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}" rel="stylesheet" type="text/css" />
+    <!-- third party css end -->
+{% endblock %}
+
+{% block body %}
+    <div class="px-3">
+        <!-- Start Content-->
+        <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h4 class="page-title mb-0">Commande</h4>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="d-none d-lg-block">
+                            <ol class="breadcrumb m-0 float-end">
+                                <li class="breadcrumb-item">
+                                    <a href="javascript: void(0);">Gestion </a>
+                                </li>
+                                <li class="breadcrumb-item active">Commandes</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="header-title">Commande</h4>
+                            <p class="text-muted font-size-13 mb-4"></p>
+
+                            <!-- Tableau des commandes -->
+                            <table id="tableCommande" class="table dt-responsive nowrap w-100">
+                                <thead>
+                                    <tr>
+                                        <th>ID Commande</th>
+                                        <th>Etat</th>
+                                        <th>Date</th>
+                                        <th>Adresse</th>
+                                        <th>Mode de Paiement</th>
+                                        <th>Total</th>
+                                        <th>Vendeur</th>
+                                        <th>Produits</th>
+                                        <th>Quantités</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for commande in commandes %}
+                                        <tr>
+                                            <td>{{ commande.id }}</td>
+                                            <td>{{ commande.etatCommande }}</td>
+                                            <td>{{ commande.dateCommande|date('Y-m-d') }}</td>
+                                            <td>{{ commande.adresseCommande }}</td>
+                                            <td>{{ commande.modePaiement }}</td>
+                                            <td>
+                                                {% set total = 0 %}
+                                                {% for commandeProduit in commande.commandeProduits|default([]) %}
+                                                    {% set total = total + (commandeProduit.idProduit.prixUnitaire * commandeProduit.quantiteCommandeProduit) %}
+                                                {% endfor %}
+                                                {{ total }} Dt
+                                            </td>
+                                            <td>{{ commande.idAcheteur.username|default('N/A') }}</td>
+                                            <td>
+                                                {% for commandeProduit in commande.commandeProduits|default([]) %}
+                                                    {{ commandeProduit.idProduit.nomProduit|default('N/A') }}{% if not loop.last %}, {% endif %}
+                                                {% endfor %}
+                                            </td>
+                                            <td>
+                                                {% for commandeProduit in commande.commandeProduits|default([]) %}
+                                                    {{ commandeProduit.quantiteCommandeProduit|default('N/A') }}{% if not loop.last %}, {% endif %}
+                                                {% endfor %}
+                                            </td>
+                                            <td>
+                                                <a href="{{ path('app_commandes_edit', {'id': commande.id}) }}" class="btn btn-info waves-effect waves-light">
+                                                      Modifier
+                                                      <span class="btn-label-right"><i class="mdi mdi-alert-circle-outline"></i></span>
+                                                </a>
+                                                <form action="{{ path('app_commandes_delete', {'id': commande.id}) }}" method="POST" style="display: inline-block;">
+                                                    <input type="hidden" name="_method" value="DELETE">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ commande.id) }}">
+                                                    <button type="submit" class="btn btn-danger waves-effect waves-light">
+                                                        Supprimer
+                                                        <span class="btn-label-right"><i class="mdi mdi-close-circle-outline"></i></span>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- end card body-->
+                    </div>
+                    <!-- end card -->
+                </div>
+                <!-- end col-->
+            </div>
+            <!-- end row-->
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/jquery-sparkline/jquery.sparkline.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+
+    <!-- third party js -->
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+    <!-- third party js ends -->
+
+    <!-- Datatables js -->
+    <script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#tableCommande').DataTable({
+                "responsive": true,
+                "autoWidth": false,
+                "columnDefs": [
+                    { "width": "10%", "targets": 0 }, // ID Commande
+                    { "width": "10%", "targets": 1 }, // Etat
+                    { "width": "10%", "targets": 2 }, // Date
+                    { "width": "15%", "targets": 3 }, // Adresse
+                    { "width": "10%", "targets": 4 }, // Total
+                    { "width": "10%", "targets": 5 }, // ID Utilisateur
+                    { "width": "15%", "targets": 6 }, // Produits
+                    { "width": "10%", "targets": 7 }, // Quantités
+                    { "width": "10%", "targets": 8 }  // Actions
+                ]
+            });
+        });
+
+        // Fonction pour afficher/masquer le formulaire de modification
+        function toggleEditForm(id) {
+            const editForm = document.getElementById(`editForm${id}`);
+            if (editForm.style.display === 'none') {
+                editForm.style.display = 'block';
+            } else {
+                editForm.style.display = 'none';
+            }
+        }
+    </script>
+{% endblock %}

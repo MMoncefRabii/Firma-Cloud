@@ -1,0 +1,405 @@
+<?php
+
+namespace App\Controller;
+use Stripe\StripeClient;
+use App\Entity\Equipements;
+use App\Entity\Notification;
+use App\Entity\Reservations;
+use App\Form\ReservationsType;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ReservationsRepository;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Security;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+
+
+#[Route('/reservations')]
+final class ReservationsController extends AbstractController
+{
+    private $gateway;
+    private $manager;
+    public function __construct(EntityManagerInterface $manager)
+    {
+        $this->manager = $manager;
+        $this->gateway = new StripeClient($_ENV['STRIPE_SECRETKEY']);
+    }
+    // doit trouver les reservation de son propre equipement implementation dans show details de ceci  selon le status de reservation 
+    #[Route(name: 'app_reservations_index', methods: ['GET'])]
+    public function index(ReservationsRepository $reservationsRepository, Security $security, Request $request): Response
+    {
+        $user = $security->getUser();
+        if (!$user) {
+            throw $this->createAccessDeniedException('Vous devez être connecté pour accéder à cette page.');
+        }
+    
+        // Get the status from the request, default to 'confirmed' if not set
+        $status = $request->query->get('status', 'confirmed');
+        
+        // Fetch reservations based on the status (or all reservations for the user)
+        $reservations = $reservationsRepository->findBy(['user' => $user, 'status' => $status]);
+    
+        return $this->render('reservations/index.html.twig', [
+            'reservations' => $reservations,
+            'status' => $status,  // Pass the status to the template
+        ]);
+    }
+    #[Route('/payement/{id}',name:'app_reservations_payer',methods:"POST")]
+    public function payement(Request $request, ReservationsRepository $reservationsRepository, int $id): Response
+    {
+        $reservation = $reservationsRepository->find($id);
+    
+        if (!$reservation) {
+            throw $this->createNotFoundException('Réservation non trouvée.');
+        }
+    
+        $prixTotal = $reservation->getPrixTotal() * 100; // Stripe attend le montant en centimes
+    
+        $checkout = $this->gateway->checkout->sessions->create([
+            'line_items' => [[
+                "price_data" => [
+                    'currency' => $_ENV['STRIPE_CURRENCY'], // Assure-toi que c'est bien défini (ex: 'eur', 'usd')
+                    'product_data' => [
+                        'name' => 'Réservation #' . $reservation->getId(),
+                    ],
+                    'unit_amount' => $prixTotal, // ✅ Correction: Utiliser `unit_amount` au lieu de `amount_total`
+                ],
+                'quantity' => 1, // ✅ Correction: Mettre 1 comme quantité en entier
+            ]],
+            'mode' => 'payment',
+            'success_url' => 'http://127.0.0.1:8000/reservations/success/' . $id,  // Pass the reservation id
+            'cancel_url' => 'http://127.0.0.1:8000/reservations/cancelp?id=' . $id, 
+        ]);
+    
+        return $this->redirect($checkout->url); // ✅ Rediriger directement vers la page de paiement Stripe
+    }
+
+   
+
+
+    #[Route('/success/{id}', name: 'app_reservations_success')]
+    public function success($id, ReservationsRepository $reservationRepository): Response
+    {
+        // Fetch the reservation from the database using the repository
+        $reservation = $reservationRepository->find($id);
+    
+        // If the reservation doesn't exist, throw a 404 error
+        if (!$reservation) {
+            throw $this->createNotFoundException('Reservation not found');
+        }
+    
+        // Render the template and pass the reservation object to it
+        return $this->render('reservations/success.html.twig', [
+            'reservation' => $reservation,  // Pass the full reservation object
+        ]);
+    }
+#[Route('/cancelp', name: 'app_reservations_cancel')]
+public function cancel(): Response
+{
+    return $this->render('reservations/cancel.html.twig');
+}
+
+
+
+
+#[Route('/recu/{id}', name: 'app_reservations_recu')]
+public function generateRecuPdf(ReservationsRepository $reservationsRepository, int $id): Response
+{
+    $reservation = $reservationsRepository->find($id);
+
+    if (!$reservation) {
+        throw $this->createNotFoundException('Réservation non trouvée.');
+    }
+
+    // Configuration de DomPDF
+    $pdfOptions = new Options();
+    $pdfOptions->set('defaultFont', 'Arial');
+
+    $dompdf = new Dompdf($pdfOptions);
+
+    // Génération du contenu du reçu avec Twig
+    $html = $this->renderView('reservations/recu.html.twig', [
+        'reservation' => $reservation,
+    ]);
+
+    $dompdf->loadHtml($html);
+    $dompdf->setPaper('A4', 'portrait');
+    $dompdf->render();
+
+    // Capture le contenu du PDF
+    $pdfOutput = $dompdf->output();
+
+    // Retourner le PDF en réponse Symfony
+    return new Response($pdfOutput, 200, [
+        'Content-Type' => 'application/pdf',
+        'Content-Disposition' => 'attachment; filename="recu_reservation_' . $reservation->getId() . '.pdf"',
+    ]);
+}
+
+    
+    // ajouter une affichage de reservation qu'il a fait avec le nom de l'equipement reserve et l'username de l'utilisateur d'ou il a reservé cette equipements  selon le status de reservation
+   
+   
+   
+#[Route('/new/{id}', name: 'app_reservations_new', methods: ['GET', 'POST'])]
+public function new(Request $request, EntityManagerInterface $entityManager, Equipements $equipement, Security $security): Response
+{
+    // Get the currently authenticated user
+    $user = $security->getUser();
+    if (!$user) {
+        throw $this->createAccessDeniedException('You need to be logged in to make a reservation.');
+    }
+
+    $reservation = new Reservations();
+    $reservation->setEquipement($equipement);
+    $reservation->setUser($user);
+
+    $form = $this->createForm(ReservationsType::class, $reservation);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        // Vérification des réservations existantes pendant la période demandée
+        $reservationsRepository = $entityManager->getRepository(Reservations::class);
+        $existingReservations = $reservationsRepository->findReservationsByEquipmentAndDateRange(
+            $equipement,
+            $reservation->getDateDebut(),
+            $reservation->getDateFin()
+        );
+
+        if (count($existingReservations) > 0) {
+            // Handle multiple conflicting reservations and suggest the next available date
+            $nextAvailableDate = $this->getNextAvailableDate($existingReservations);
+
+            return $this->render('reservations/new.html.twig', [
+                'reservation' => $reservation,
+                'form' => $form,
+                'equipement' => $equipement,
+                'nextAvailableDate' => $nextAvailableDate->format('Y-m-d'),
+            ]);
+        }
+
+        // Calcul du prix
+        $dateDebut = $reservation->getDateDebut();
+        $dateFin = $reservation->getDateFin();
+
+        if ($dateDebut && $dateFin && $dateFin > $dateDebut) {
+            $diffJours = $dateDebut->diff($dateFin)->days;
+            $prixTotal = $diffJours * $equipement->getPricePerDay();
+            $reservation->setPrixTotal($prixTotal);
+        } else {
+            $reservation->setPrixTotal(0);
+        }
+
+        $reservation->setStatus('en attente');
+        $entityManager->persist($reservation);
+
+        // Envoyer une notification au propriétaire
+        $owner = $equipement->getIdUserP(); // Assurez-vous que Equipements a bien un champ owner (ManyToOne vers User)
+        if ($owner) {
+            $notification = new Notification();
+            $notification->setUser($owner);
+            $notification->setMessage("Une nouvelle réservation a été effectuée pour votre équipement : " . $equipement->getName());
+            $notification->setCreatedAt(new \DateTimeImmutable());
+            $notification->setViewed(false);
+            $notification->setReservation($reservation);
+
+            $entityManager->persist($notification);
+        }
+
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_reservations_index');
+    }
+
+    return $this->render('reservations/new.html.twig', [
+        'reservation' => $reservation,
+        'form' => $form,
+        'equipement' => $equipement,
+        
+    ]);
+}
+    
+    // Function to calculate the next available date based on existing conflicting reservations
+    private function getNextAvailableDate(array $existingReservations): \DateTime
+    {
+        // Assuming reservations are sorted by end date in the repository method.
+        $lastReservation = end($existingReservations); 
+        $nextAvailableDate = $lastReservation->getDateFin()->modify('+1 day');
+        
+        return $nextAvailableDate;
+    }
+
+
+    #[Route('/{id}', name: 'app_reservations_show', methods: ['GET'])]
+    public function show(Reservations $reservation): Response
+    {
+        return $this->render('reservations/show.html.twig', [
+            'reservation' => $reservation,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_reservations_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Reservations $reservation, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(ReservationsType::class, $reservation);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_reservations_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('reservations/edit.html.twig', [
+            'reservation' => $reservation,
+            'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}', name: 'app_reservations_delete', methods: ['POST'])]
+    public function delete(Request $request, Reservations $reservation, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$reservation->getId(), $request->getPayload()->getString('_token'))) {
+            $entityManager->remove($reservation);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_reservations_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/accept/{id}', name: 'reservation_accept', methods: ['POST'])]
+    public function acceptReservation($id,EntityManagerInterface $entityManager): Response
+    {
+        $reservationRepository = $entityManager->getRepository(Reservations::class);
+        // Récupérer la réservation et l'équipement associés
+        $reservation = $reservationRepository->find($id);
+        
+        if (!$reservation) {
+            // Si la réservation n'existe pas
+            $this->addFlash('error', 'Reservation not found.');
+          //  return $this->redirectToRoute('reservation_list');
+        }
+
+        // Récupérer l'équipement associé à la réservation
+        $equipment = $reservation->getEquipement();
+
+        // Mettre à jour le statut de la réservation
+        $reservation->setStatus('accepté'); // Changer le statut en "accepté"
+        
+        // Mettre à jour l'équipement pour le marquer comme réservé
+        $equipment-> setIsAvailable(false);
+         // Créer la notification
+    $notification = new Notification();
+    $notification->setMessage('Votre Reservation de  ' . $equipment->getName() . ' est accepté.')
+    ->setUser($reservation->getUser()) // Supposons que le user est associé à la réservation
+    ->setCreatedAt(new \DateTimeImmutable()) // Création de la date actuelle
+    ->setViewed(false ) // Marque la notification comme non lue
+    ->setReservation($reservation);
+   
+    // Enregistrer la notification dans la base de données
+    $entityManager->persist($notification);
+
+       
+        $entityManager->flush();
+
+        // Ajouter un message flash pour indiquer que la réservation a été acceptée
+        $this->addFlash('success', 'Reservation accepted successfully.');
+
+        return $this->redirectToRoute('app_reservations_index');
+    }
+#[Route('/reject/{id}', name: 'reservation_reject', methods: ['POST'])]
+public function rejectReservation($id, EntityManagerInterface $entityManager): Response
+{
+    $reservationRepository = $entityManager->getRepository(Reservations::class);
+    
+    // Récupérer la réservation
+    $reservation = $reservationRepository->find($id);
+    
+    if (!$reservation) {
+        $this->addFlash('error', 'Reservation not found.');
+      //  return $this->redirectToRoute('app_reservations_index');
+    }
+
+    // Récupérer l'équipement associé
+    $equipment = $reservation->getEquipement();
+
+    // Mettre à jour le statut de la réservation
+    $reservation->setStatus('rejeté');
+
+    // Rendre l'équipement à nouveau disponible
+    $equipment->setIsAvailable(true);
+
+    // Créer une notification pour informer l'utilisateur
+    $notification = new Notification();
+    $notification->setMessage('Votre réservation de ' . $equipment->getName() . ' a été rejetée.')
+                 ->setUser($reservation->getUser()) // Associer la notification au bon utilisateur
+                 ->setCreatedAt(new \DateTimeImmutable()) // Date actuelle
+                 ->setViewed(false) // Notification non lue
+                 ->setReservation($reservation);
+               
+
+    // Enregistrer les modifications
+    $entityManager->persist($notification);
+    $entityManager->flush();
+
+    // Ajouter un message flash pour informer l'administrateur
+    $this->addFlash('success', 'Reservation rejected successfully.');
+
+    return $this->redirectToRoute('app_reservations_index');
+}
+#[Route('/cancel/{id}', name: 'reservation_cancel', methods: ['POST'])]
+public function cancelReservation($id, EntityManagerInterface $entityManager, Security $security): Response
+{
+    $reservationRepository = $entityManager->getRepository(Reservations::class);
+    
+    // Retrieve the reservation
+    $reservation = $reservationRepository->find($id);
+
+    if (!$reservation) {
+        $this->addFlash('error', 'Réservation introuvable.');
+        return $this->redirectToRoute('app_reservations_index');
+    }
+
+    // Get the current user
+    $user = $security->getUser();
+    if (!$user || $reservation->getUser() !== $user) {
+        $this->addFlash('error', 'Vous ne pouvez annuler que vos propres réservations.');
+        return $this->redirectToRoute('app_reservations_index');
+    }
+
+    // Update the reservation status
+    $reservation->setStatus('annulé');
+
+    // Make the equipment available again
+    $equipment = $reservation->getEquipement();
+    if ($equipment) {
+        $equipment->setIsAvailable(true);
+    }
+
+    // Create a notification for the equipment owner
+    $owner = $equipment->getIdUserP();
+    if ($owner) {
+        $notification = new Notification();
+        $notification->setUser($owner);
+        $notification->setMessage(
+            "La réservation de votre équipement '{$equipment->getName()}' a été annulée par {$reservation->getUser()->getUsername()}."
+        );
+        $notification->setCreatedAt(new \DateTimeImmutable());
+        $notification->setViewed(false);
+        $notification->setReservation($reservation);
+     
+        $entityManager->persist($notification);
+    }
+
+    $entityManager->flush();
+
+    $this->addFlash('success', 'Réservation annulée avec succès.');
+
+    return $this->redirectToRoute('app_reservations_index');
+}
+
+
+}

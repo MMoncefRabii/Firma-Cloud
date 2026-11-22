@@ -1,0 +1,165 @@
+{% extends 'basebackoffice.html.twig' %}
+{% block body %}
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>shop</title>
+    <meta name="description" content="">
+    <meta name="keywords" content="">
+
+    <!-- Favicons -->
+    <link href="{{ asset('assets/img/favicon.png')}}" rel="icon">
+    <link href="{{ asset('assets/img/apple-touch-icon.png')}}" rel="apple-touch-icon">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Vendor CSS Files -->
+    <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css')}}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/aos/aos.css')}}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/glightbox/css/glightbox.min.css')}}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/swiper/swiper-bundle.min.css')}}" rel="stylesheet">
+
+    <!-- Main CSS File -->
+    <link type="text/css" href="{{ asset('assets/Produit/addProduct.css')}}" rel="stylesheet">
+</head>
+
+{% block stylesheets %}
+{% endblock %}
+
+<div class="container">
+    <div class="form-container shadow">
+        <div class="form-header">AJOUTER UN PRODUIT d'une production</div>
+
+        {% for error in form.vars.errors %}
+    <div class="alert alert-danger">{{ error.message }}</div>
+{% endfor %}
+
+       
+
+        {{ form_start(form, { 'attr': { 'novalidate': 'novalidate', 'enctype': 'multipart/form-data' } }) }}
+
+
+        <div class="row g-3">
+                <!-- Vos autres champs existants... -->
+
+                <!-- Champ d'upload d'image -->
+                <div class="col-md-12">
+                    {{ form_label(form.imageFile, 'Image du produit :') }}
+                    {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
+                    {% if form.imageFile.vars.errors|length > 0 %}
+                        <div class="alert alert-danger mt-2">
+                            {{ form_errors(form.imageFile) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Aperçu de l'image -->
+                <div class="col-md-12">
+                    <img id="previewImage" src="#" alt="Aperçu de l'image" class="img-thumbnail d-none" style="max-width: 200px; max-height: 200px;">
+                </div>
+            </div>
+
+
+
+            <h5 class="section-title mt-3">Informations Générales</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    {{ form_label(form.nomProduit, 'Nom du produit :') }}
+                    {{ form_widget(form.nomProduit, {'attr': {'class': 'form-control', 'value': production.nomProduction}}) }}
+                    {% if form.nomProduit.vars.errors|length > 0 %}
+                        <div class="alert alert-danger mt-2">
+                            {{ form_errors(form.nomProduit) }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    {{ form_label(form.uniteQuantiteCommande, 'Unité de quantité :') }}
+                    {{ form_widget(form.uniteQuantiteCommande, {'attr': {'class': 'form-control'}}) }}
+                    {% if form.uniteQuantiteCommande.vars.errors|length > 0 %}
+                        <div class="alert alert-danger mt-2">
+                            {{ form_errors(form.uniteQuantiteCommande) }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    {{ form_label(form.descriptionProduit, 'Description :') }}
+                    {{ form_widget(form.descriptionProduit, {'attr': {'class': 'form-control'}}) }}
+                    {% if form.descriptionProduit.vars.errors|length > 0 %}
+                        <div class="alert alert-danger mt-2">
+                            {{ form_errors(form.descriptionProduit) }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    {{ form_label(form.prixUnitaire, 'Prix Unitaire :') }}
+                    {{ form_widget(form.prixUnitaire, {'attr': {'class': 'form-control'}}) }}
+                    {% if form.prixUnitaire.vars.errors|length > 0 %}
+                        <div class="alert alert-danger mt-2">
+                            {{ form_errors(form.prixUnitaire) }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    {{ form_label(form.quantiteProduit, 'Quantité :') }}
+                    {{ form_widget(form.quantiteProduit, {'attr': {'class': 'form-control', 'value': production.quantiteProduction}}) }}
+                    {% if form.quantiteProduit.vars.errors|length > 0 %}
+                        <div class="alert alert-danger mt-2">
+                            {{ form_errors(form.quantiteProduit) }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    {{ form_label(form.categorieCommande, 'Catégorie :') }}
+                    {{ form_widget(form.categorieCommande, {'attr': {'class': 'form-control', 'value': categorieCommande, 'readonly': 'readonly'}}) }}
+                    
+                </div>
+                <div class="col-md-6">
+                    {{ form_label(form.idVendeur, 'Vendeur :') }}
+                    {{ form_widget(form.idVendeur, {'attr': {'class': 'form-control', 'disabled': 'disabled'}}) }}
+                    
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary">+ Ajouter</button>
+                <a href="{{ path('app_produits_add') }}" class="btn btn-secondary">x Annuler</a>
+            </div>
+        {{ form_end(form) }}
+
+        {# Afficher les messages flash #}
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+            <span class="icon">✅</span>
+        {{ message }}
+        <span class="close" onclick="this.parentElement.style.display='none';">&times;</span>
+    </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // Aperçu de l'image avant l'upload
+    document.getElementById('produit_imageFile').addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('previewImage');
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.src = "#";
+            preview.classList.add('d-none');
+        }
+    });
+    
+</script>
+{% endblock %}

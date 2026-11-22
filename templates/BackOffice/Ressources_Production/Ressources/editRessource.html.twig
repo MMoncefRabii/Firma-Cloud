@@ -1,0 +1,217 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Modification Ressource{% endblock %}
+
+{% block stylesheets %}
+    <!-- third party css -->
+    <link
+      href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <!-- third party css end -->
+
+{% endblock %}
+
+{% block body %}
+
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Modification Ressources</h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Modification</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Formulaire de modification</h4>
+                    <p class="sub-header">
+                      
+                    </p>
+                    {{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+
+                      <div class="mb-3">
+                        {{ form_label(form.nomRessource, 'Nom', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.nomRessource, { 
+                          'attr': {'class': form.nomRessource.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Bella'} 
+                        }) }}
+                        {% if form.nomRessource.vars.errors|length > 0 %}
+                          <div class="invalid-feedback">
+                            {{ form_errors(form.nomRessource) }}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <!-- Champ d'upload d'image -->
+                      <div class="col-md-12">
+                          {{ form_label(form.image, 'Image du produit :') }}
+                          {{ form_widget(form.image, {'attr': {'class': 'form-control'}}) }}
+                          {% if form.image.vars.errors|length > 0 %}
+                              <div class="alert alert-danger mt-2">
+                                  {{ form_errors(form.image) }}
+                              </div>
+                          {% endif %}
+                      </div>
+
+                      <!-- Aperçu de l'image -->
+                      <div class="col-md-12">
+                          <img id="previewImage" src="#" alt="Aperçu de l'image" class="img-thumbnail d-none" style="max-width: 200px; max-height: 200px;">
+                      </div>
+
+                      <div class="mb-3">
+                        {{ form_label(form.typeRessource, 'Type', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.typeRessource, { 
+                          'attr': {'class': form.typeRessource.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Animale'} 
+                        }) }}
+                        {% if form.typeRessource.vars.errors|length > 0 %}
+                          <div class="invalid-feedback">
+                            {{ form_errors(form.typeRessource) }}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="mb-3">
+                        {{ form_label(form.regionRessource, 'Type', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.regionRessource, { 
+                          'attr': {'class': form.regionRessource.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Nord'} 
+                        }) }}
+                        {% if form.regionRessource.vars.errors|length > 0 %}
+                          <div class="invalid-feedback">
+                            {{ form_errors(form.regionRessource) }}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="mb-3">
+                        {{ form_label(form.categorieRessource, 'Catégorie', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.categorieRessource, { 
+                          'attr': {'class': form.categorieRessource.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Vache'} 
+                        }) }}
+                        {% if form.categorieRessource.vars.errors|length > 0 %}
+                          <div class="invalid-feedback">
+                            {{ form_errors(form.categorieRessource) }}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="mb-3">
+                        {{ form_label(form.etatRessource, 'Etat', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.etatRessource, { 
+                          'attr': {'class': form.etatRessource.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Malade'} 
+                        }) }}
+                        {% if form.etatRessource.vars.errors|length > 0 %}
+                          <div class="invalid-feedback">
+                            {{ form_errors(form.etatRessource) }}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="mb-3">
+                        {{ form_label(form.ageRessource, 'Age', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.ageRessource, { 
+                          'attr': {'class': form.ageRessource.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': '5'} 
+                        }) }}
+                        {% if form.ageRessource.vars.errors|length > 0 %}
+                          <div class="invalid-feedback">
+                            {{ form_errors(form.ageRessource) }}
+                          </div>
+                        {% endif %}
+                      </div>
+                      <div class="d-flex flex-column align-items-end gap-2">
+                      <button class="btn btn-primary" type="submit">
+                      Enregistrer
+                      <span class="btn-label-right">
+                      <i class="bx bx-check-circle"></i>
+                      </span>
+                      </button>
+                      </div>
+
+                    {{ form_end(form) }}
+                    <a href="javascript:window.history.back();"
+                    style="color: #28a745; font-size: 1rem; text-decoration: underline;">
+                        Retour à la liste
+                    </a>
+                    
+                  </div>
+                  <!-- end card-body-->
+                </div>
+                <!-- end card-->
+              </div>
+              <!-- end col-->
+              <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/animale.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+              </div>
+            </div>
+            <!-- end row-->
+
+
+            
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+
+    <!-- third party js -->
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+    <!-- third party js ends -->
+
+    <!-- Datatables js -->
+    <script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+        {# Script DataTables placé à la fin pour que le DOM soit chargé #}
+    <script>
+    $(document).ready(function() {
+        $('#tableRessourceA').DataTable();
+    });
+    </script>
+{% endblock %}
+

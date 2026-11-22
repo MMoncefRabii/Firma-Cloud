@@ -1,0 +1,28 @@
+
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+// customizations
+$primary: darken(#2e6ff0, 20%);
+$btn-border-radius: 60px;
+$btn-padding: 10px;
+
+$list-group-active-color: #2cd451;
+
+$font-family-base: 'Poppins', sans-serif;
+$bs-font-sans-serif: 'Poppins', sans-serif;
+
+$enable-shadows: true;
+
+:root {
+        --bs-font-sans-serif: 'Poppins', sans-serif !important;
+}
+    
+body {
+        font-family: 'Poppins', sans-serif !important;
+}
+
+// the ~ allows you to reference things in node_modules
+@import '~bootstrap/scss/bootstrap';

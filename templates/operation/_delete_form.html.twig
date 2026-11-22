@@ -1,0 +1,31 @@
+<form id="delete-form-{{ operation.id }}" method="post" action="{{ path('app_operation_delete', {'id': operation.id}) }}" style="display:inline;">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ operation.id) }}">
+    <button type="button" class="border-0 bg-transparent text-danger p-0 delete-btn" data-id="{{ operation.id }}">
+        <i class="mdi mdi-delete"></i>
+    </button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            let depenseId = this.getAttribute('data-id');
+            Swal.fire({
+                title: "Êtes-vous sûr ?",
+                text: "Cette action est irréversible !",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Oui, supprimer",
+                cancelButtonText: "Annuler"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('delete-form-' + depenseId).submit();
+                }
+            });
+        });
+    });
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

@@ -1,0 +1,346 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Equipements{% endblock %}
+
+{% block stylesheets %}
+    <!-- third party css -->
+    <link
+      href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+   
+<style>
+    /* Form container styling */
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    /* Form inputs */
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+    }
+
+    /* File input customization */
+    input[type="file"] {
+        padding: 8px;
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+    }
+
+   
+
+    /* Error messages */
+    .invalid-feedback {
+        font-size: 14px;
+        color: #dc3545;
+        font-weight: 500;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        background: transparent;
+        font-size: 14px;
+    }
+    .container-fluid {
+    padding-bottom: 50px; /* Adjust as needed */
+    padding-top: 30px;
+}
+/* Align buttons to the right */
+.d-flex {
+    margin-top: 20px; /* Adjust spacing if needed */
+}
+
+/* Improve button styling */
+.btn-primary {
+    background-color: #007bff; /* A more vibrant blue */
+    border-color: #0056b3;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #004085;
+    
+}
+
+/* Style the outline button */
+.btn-outline-success {
+    border: 2px solid #28a745;
+    color: #28a745;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-success:hover {
+    background-color: #28a745;
+    color: white;
+}
+.btn-sm {
+    padding: 6px 15px; /* Adjust padding for smaller buttons */
+    font-size: 14px;    /* Reduce the font size */
+    border-radius: 6px; /* Slightly smaller border radius */
+    height: auto;       /* Auto height based on content */
+}
+
+/* Icon and button spacing */
+.btn i {
+    margin-right: 5px; /* Space between icon and text */
+}
+
+/* Style for the outline button */
+.btn-outline-success {
+    padding: 6px 15px;
+    border-radius: 6px;
+}
+
+.btn-outline-success:hover {
+    background-color: #28a745;
+    color: white;
+}
+
+
+   
+</style>
+
+
+    <!-- third party css end -->
+
+{% endblock %}
+
+{% block body %}
+
+          <div class="px-3">
+    <!-- Start Content -->
+    <div class="container-fluid">
+        <!-- Start Page Title -->
+       
+        <!-- End Page Title -->
+
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h4 class="header-title mb-3">Formulaire de modification</h4>
+
+                        {{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.name, null, { 'label_attr': {'class': 'form-label'} }) }}
+                                {{ form_widget(form.name, { 'attr': {'class': 'form-control' ~ (form.name.vars.errors|length > 0 ? ' is-invalid' : '')} }) }}
+                                {{ form_errors(form.name) }}
+                            </div>
+                             <div class="col-md-6 mb-3">
+                                {{ form_label(form.etat) }}
+                                {{ form_widget(form.etat, { 'attr': {'class': 'form-control' ~ (form.etat.vars.errors|length > 0 ? ' is-invalid' : '')} }) }}
+                                {{ form_errors(form.etat) }}
+                            </div>
+
+                            
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.pricePerDay) }}
+                                {{ form_widget(form.pricePerDay, { 'attr': {'class': 'form-control' ~ (form.pricePerDay.vars.errors|length > 0 ? ' is-invalid' : '')} }) }}
+                                {{ form_errors(form.pricePerDay) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.localisation) }}
+                                {{ form_widget(form.localisation, { 'attr': {'class': 'form-control' ~ (form.localisation.vars.errors|length > 0 ? ' is-invalid' : '')} }) }}
+                                {{ form_errors(form.localisation) }}
+                            </div>
+ 
+                            
+                        </div>
+                         
+                        <div class="row">
+                           
+                                <div class="col-md-6 mb-3">
+                            
+                                {{ form_label(form.descriptionE, null, { 'label_attr': {'class': 'form-label'} }) }}
+                                {{ form_widget(form.descriptionE, { 'attr': {'class': 'form-control' ~ (form.descriptionE.vars.errors|length > 0 ? ' is-invalid' : '')} }) }}
+                                {{ form_errors(form.descriptionE) }}
+                            </div>
+                            
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.imageFile) }}
+                            {{ form_widget(form.imageFile, { 'attr': {'class': 'form-control' ~ (form.imageFile.vars.errors|length > 0 ? ' is-invalid' : '')} }) }}
+                            {{ form_errors(form.imageFile) }}
+                              <img id="imagePreview" src="#" alt="Image preview" style="display:none; max-width: 250px; height: auto; margin-top: 10px;"/>
+                               {{ form_widget(form.isAvailable, { 'attr': {'class': 'form-check-input', 'style': 'display:none;'} }) }}
+                        </div>
+            
+                       
+                         <div class="d-flex justify-content-end gap-3 mt-3">
+    <!-- Back to List Button with Icon -->
+    <a href="javascript:window.history.back();" 
+       class="btn btn-outline-success btn-sm fw-bold" 
+       data-bs-toggle="tooltip" 
+       data-bs-placement="top" 
+       title="retour ">
+        <i class="fas fa-arrow-left"></i> <!-- Left Arrow Icon -->
+    </a>
+    
+    <!-- Submit Button with Icon -->
+    <button class="btn btn-primary btn-sm" 
+            type="submit" 
+            data-bs-toggle="tooltip" 
+            data-bs-placement="top" 
+            title="Modifier equipements">
+        <i class="fas fa-plus"></i> <!-- Plus Icon -->
+    </button>
+</div>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+{% endblock %}
+
+{% block javascripts %}
+
+ <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const fileInput = document.querySelector('input[type="file"]');
+        const imagePreview = document.getElementById('imagePreview');
+
+        fileInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block'; // Show the image preview
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.style.display = 'none'; // Hide the preview if no file is selected
+            }
+        });
+    });
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Vérifier s'il y a un message de succès avant d'afficher l'alerte
+    {% for message in app.flashes('success') %}
+        setTimeout(function () {
+            Swal.fire({
+                title: "Succès!",
+                text: "{{ message|e }}",
+                icon: "success",
+                confirmButtonText: "OK"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Redirige vers la route de l'ajout après confirmation
+                    window.location.href = "{{ path('app_equipements_index') }}"; // Modifier la route ici si nécessaire
+                }
+            });
+        }, 1000); // Délais pour s'assurer que DOM est prêt
+    {% endfor %}
+
+    // Afficher les erreurs de validation
+    {% if errors is defined and errors|length > 0 %}
+        let errorMessage = "";
+
+        {% for field, fieldErrors in errors %}
+            errorMessage += "<strong>{{ field|e }}</strong>:<br>";
+            {% for error in fieldErrors %}
+                errorMessage += "- {{ error|e }}<br>";
+            {% endfor %}
+            errorMessage += "<br>";
+        {% endfor %}
+
+        setTimeout(function () {
+            Swal.fire({
+                title: "Erreur de validation!",
+                html: errorMessage,
+                icon: "error"
+            });
+        }, 100); // Petit délai pour s'assurer que les erreurs sont affichées après le succès
+    {% endif %}
+});
+
+</script>
+
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+
+    <!-- third party js -->
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+    <!-- third party js ends -->
+
+    <!-- Datatables js -->
+    <script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+        {# Script DataTables placé à la fin pour que le DOM soit chargé #}
+    <script>
+    $(document).ready(function() {
+        $('#tableRessourceA').DataTable();
+    });
+    </script>
+{% endblock %}
+

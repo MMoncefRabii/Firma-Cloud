@@ -1,0 +1,136 @@
+{% block stylesheets %}
+
+	<link rel="stylesheet" type="text/css" href="{{asset('assets/User/css/register_styles.css')}}"/>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+{% endblock %}
+
+{% block title %}
+	<title>FIRMA - Créer un compte</title>
+{% endblock %}
+
+{% block body %}
+
+	<main>
+		<div class="signup-card">
+			<img src="{{asset('assets/User/images/logoFirma.png')}}" alt="FIRMA Logo" class="brand-logo"/>
+			<h1 class="slogan">Rejoignez notre communauté agricole</h1>
+			{# Agregar esto al inicio del formulario #}
+			{% if errors.database is defined %}
+				<div class="error-message global-error">
+					{{ errors.database }}
+				</div>
+			{% endif %}
+
+			{% if errors.csrf is defined %}
+				<div class="error-message global-error">
+					{{ errors.csrf }}
+				</div>
+			{% endif %}
+			<form id="signupForm" method="post" action="{{ path('app_register') }}">
+				<input type="hidden" name="_csrf_token" value="{{ csrf_token('register') }}">
+				<div class="form-grid">
+					<div class="input-group">
+						<input class="custom-input {{ errors.nom is defined ? 'input-error' : '' }}" name="nom" placeholder="Nom" value="{{ old.nom|default('') }}"/>
+						{% if errors.nom is defined %}
+							<div class="error-message">{{ errors.nom }}</div>
+						{% endif %}
+					</div>
+					<div class="input-group">
+						<input class="custom-input {{ errors.prenom is defined ? 'input-error' : '' }}" name="prenom" placeholder="Prénom" value="{{ old.prenom|default('') }}"/>
+						{% if errors.prenom is defined %}
+							<div class="error-message">{{ errors.prenom }}</div>
+						{% endif %}
+					</div>
+					<div class="input-group">
+						<input class="custom-input {{ errors.adresse is defined ? 'input-error' : '' }}" name="adresse" placeholder="Adresse" value="{{ old.adresse|default('') }}"/>
+						{% if errors.adresse is defined %}
+							<div class="error-message">{{ errors.adresse }}</div>
+						{% endif %}
+					</div>
+					<div class="input-group">
+						<input type="date" class="custom-input {{ errors.dateNaissance is defined ? 'input-error' : '' }}" name="dateNaissance" placeholder="Date de naissance" value="{{ old.dateNaissance|default('') }}"/>
+						{% if errors.dateNaissance is defined %}
+							<div class="error-message">{{ errors.dateNaissance }}</div>
+						{% endif %}
+					</div>
+					<div class="input-group">
+						<input class="custom-input {{ errors.telephone is defined ? 'input-error' : '' }}" name="telephone" placeholder="Téléphone" value="{{ old.telephone|default('') }}"/>
+						{% if errors.telephone is defined %}
+							<div class="error-message">{{ errors.telephone }}</div>
+						{% endif %}
+					</div>
+				</div>
+
+				<div class="role-options {{ errors.role is defined ? 'role-error' : '' }}">
+					<div class="role-option" data-role="agriculteur">
+						<input type="radio" id="agriculteur" name="role" value="agriculteur" {{ (old.role is defined and old.role == 'agriculteur') ? 'checked' : '' }}>
+						<label class="role-label" for="agriculteur">Agriculteur</label>
+						<div class="checkmark">✓</div>
+					</div>
+
+					<div class="role-option" data-role="fournisseur">
+						<input type="radio" id="fournisseur" name="role" value="fournisseur" {{ (old.role is defined and old.role == 'fournisseur') ? 'checked' : '' }}>
+						<label class="role-label" for="fournisseur">Fournisseur</label>
+						<div class="checkmark">✓</div>
+					</div>
+
+					<div class="role-option" data-role="client">
+						<input type="radio" id="client" name="role" value="client" {{ (old.role is defined and old.role == 'client') ? 'checked' : '' }}>
+						<label class="role-label" for="client">Client</label>
+						<div class="checkmark">✓</div>
+					</div>
+
+					{% if errors.role is defined %}
+						<div class="error-message role-error-message">{{ errors.role }}</div>
+					{% endif %}
+				</div>
+
+				<div class="input-group">
+					<input class="custom-input {{ errors.email is defined ? 'input-error' : '' }}" name="email" placeholder="Email" value="{{ old.email|default('') }}"/>
+					{% if errors.email is defined %}
+						<div class="error-message">{{ errors.email }}</div>
+					{% endif %}
+				</div>
+
+				<div class="password-container">
+					<div class="input-group">
+						<div class="password-wrapper">
+							<input type="password" class="custom-input {{ errors.password is defined ? 'input-error' : '' }}" name="password" id="passwordInput" placeholder="Mot de passe"/>
+							<span class="toggle-password" onclick="togglePassword('passwordInput', this)">
+								<i class="fa fa-eye"></i>
+							</span>
+						</div>
+						{% if errors.password is defined %}
+							<div class="error-message">{{ errors.password }}</div>
+						{% endif %}
+					</div>
+
+					<div class="input-group">
+						<div class="password-wrapper">
+							<input type="password" class="custom-input {{ errors.confirmPassword is defined ? 'input-error' : '' }}" name="confirmPassword" id="confirmPassword" placeholder="Confirmer le mot de passe"/>
+							<span class="toggle-password" onclick="togglePassword('confirmPassword', this)">
+								<i class="fa fa-eye"></i>
+							</span>
+						</div>
+						{% if errors.confirmPassword is defined %}
+							<div class="error-message">{{ errors.confirmPassword }}</div>
+						{% endif %}
+					</div>
+				</div>
+
+
+				<button type="submit" class="submit-button">
+					<span class="button-text">Créer un compte</span>
+					<div class="spinner"></div>
+				</button>
+			</form>
+		</div>
+	</main>
+
+{% endblock %}
+
+{% block javascripts %}
+	<script src="{{ asset('assets/User/js/toggle_password_visibility_register.js')}}"></script>
+
+{% endblock %}

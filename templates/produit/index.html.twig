@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Produit index{% endblock %}
+
+{% block body %}
+    <h1>Produit index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>NomProduit</th>
+                <th>Image</th>
+                <th>DescriptionProduit</th>
+                <th>CategorieCommande</th>
+                <th>PrixUnitaire</th>
+                <th>QuantiteProduit</th>
+                <th>UniteQuantiteCommande</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for produit in produits %}
+            <tr>
+                <td>{{ produit.id }}</td>
+                <td>{{ produit.nomProduit }}</td>
+                <td>{{ produit.image }}</td>
+                <td>{{ produit.descriptionProduit }}</td>
+                <td>{{ produit.categorieCommande }}</td>
+                <td>{{ produit.prixUnitaire }}</td>
+                <td>{{ produit.quantiteProduit }}</td>
+                <td>{{ produit.uniteQuantiteCommande }}</td>
+                <td>
+                    <a href="{{ path('app_produit_show', {'id': produit.id}) }}">show</a>
+                    <a href="{{ path('app_produit_edit', {'id': produit.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="9">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_produit_new') }}">Create new</a>
+{% endblock %}

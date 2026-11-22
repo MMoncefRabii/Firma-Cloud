@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement Annulé{% endblock %}
+
+{% block body %}
+<div class="container text-center mt-5">
+    <h1 class="text-danger">Paiement Annulé</h1>
+    <p>Votre paiement a été annulé. Vous pouvez réessayer à tout moment.</p>
+    <a href="{{ path('app_reservations_index') }}" class="btn btn-secondary">Retour aux réservations</a>
+</div>
+{% endblock %}

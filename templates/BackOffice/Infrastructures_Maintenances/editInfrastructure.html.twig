@@ -1,0 +1,183 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Modifier Infrastructures{% endblock %}
+
+{% block stylesheets %}
+    <!-- third party css -->
+    <link
+      href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <!-- third party css end -->
+
+{% endblock %}
+
+{% block body %}
+
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Infrastructures</h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Infrastructures</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Modifier Infrastructures</h4>
+                    <p class="sub-header">
+                       <!-- Description or additional content can go here -->
+                    </p>
+                    {{ form_start(form,{ 'attr': { 'novalidate': 'novalidate' } }) }}
+
+                      <div class="mb-3">
+                        {{ form_label(form.nomInfrastructure, 'Nom', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.nomInfrastructure, { 'attr': {'class': 'form-control'} }) }}
+                        {{ form_errors(form.nomInfrastructure) }}
+                        <div class="invalid-feedback">le nom est obligatoire </div>
+
+                      </div>
+                      <div class="mb-3">
+                        {{ form_label(form.typeInfrastructure, 'Type', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.typeInfrastructure, { 'attr': {'class': 'form-control'} }) }}
+                        {{ form_errors(form.typeInfrastructure) }}
+                        <div class="invalid-feedback"></div>
+                      </div>
+                      <div class="mb-3">
+                        {{ form_label(form.descriptionInfrastructure, 'description', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.descriptionInfrastructure, { 'attr': {'class': 'form-control'} }) }}
+                        {{ form_errors(form.descriptionInfrastructure) }}
+                        <div class="invalid-feedback">description  Obligatoire!</div>
+
+                      </div>
+                      <div class="mb-3">
+                        {{ form_label(form.etatInfrastructure, 'Etat', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.etatInfrastructure, { 'attr': {'class': 'form-control'} }) }}
+                        {{ form_errors(form.etatInfrastructure) }}
+                        <div class="invalid-feedback">Etat Obligatoire!</div>
+                      </div>       
+                      
+                     <button class="btn btn-primary float-end" type="submit">
+  Enregister
+</button>
+                  {{ form_end(form) }}
+                  </div> <!-- Close the card-body div -->
+                </div> 
+                <!-- Close the card div -->
+              </div>
+               <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/equipement.jpg') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+              </div> <!-- Close the col-lg-6 div -->
+            </div> <!-- Close the row div -->
+          </div> <!-- Close the container-fluid div -->
+        </div> <!-- Close the px-3 div -->
+
+ <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Vérifier s'il y a un message de succès avant d'afficher l'alerte
+    {% for message in app.flashes('success') %}
+        setTimeout(function () {
+            Swal.fire({
+                title: "Succès!",
+                text: "{{ message|e }}",
+                icon: "success",
+                confirmButtonText: "OK"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Redirige vers la route de l'ajout après confirmation
+                    window.location.href = "{{ path('app_infrastructures') }}"; // Modifier la route ici si nécessaire
+                }
+            });
+        }, 1000); // Délais pour s'assurer que DOM est prêt
+    {% endfor %}
+
+    // Afficher les erreurs de validation
+    {% if errors is defined and errors|length > 0 %}
+        let errorMessage = "";
+
+        {% for field, fieldErrors in errors %}
+            errorMessage += "<strong>{{ field|e }}</strong>:<br>";
+            {% for error in fieldErrors %}
+                errorMessage += "- {{ error|e }}<br>";
+            {% endfor %}
+            errorMessage += "<br>";
+        {% endfor %}
+
+        setTimeout(function () {
+            Swal.fire({
+                title: "Erreur de validation!",
+                html: errorMessage,
+                icon: "error"
+            });
+        }, 1000); // Small delay so errors are shown after success
+    {% endif %}
+});
+</script>
+
+{% endblock %}
+
+{% block javascripts %}
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+
+    <!-- third party js -->
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+    <!-- third party js ends -->
+
+    <!-- Datatables js -->
+    <script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+        {# Script DataTables placé à la fin pour que le DOM soit chargé #}
+    <script>
+    $(document).ready(function() {
+        $('#tableRessourceA').DataTable();
+    });
+    </script>
+{% endblock %}

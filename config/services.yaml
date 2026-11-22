@@ -1,0 +1,66 @@
+parameters:
+    uploads_directory: '%kernel.project_dir%/public/uploads'
+    images_directory: '%kernel.project_dir%/public/uploads/images'
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # Make sure this service is properly defined
+    App\EventListener\NotificationListener:
+        arguments:
+            $security: '@security.helper'
+            $notificationRepository: '@App\Repository\NotificationRepository'
+            $twig: '@twig'
+        tags:
+            - { name: 'kernel.event_subscriber' }
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name 
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Kernel.php'
+            - '../src/Tests/'
+
+    # App\EventListener\LoginListener:
+    #         tags:
+    #         - { name: kernel.event_listener, event: security.interactive_login, method: onSecurityInteractiveLogin }
+    App\EventListener\AccessDeniedListener:
+        tags:
+            - { name: kernel.event_subscriber }
+      
+    App\EventListener\LogoutListener:
+        arguments:
+            $entityManager: '@doctrine.orm.entity_manager'
+            $security: '@security.helper'
+        tags:
+            - { name: 'kernel.event_subscriber' }
+    App\Service\StatisticsService:
+        arguments:
+            $productionRepository: '@App\Repository\ProductionsRepository'
+            $employesRepository: '@App\Repository\EmployesRepository'
+            $userRepository: '@App\Repository\UserRepository'
+
+    App\Service\WeatherService:
+        arguments:
+            $httpClient: '@http_client'
+    App\Service\AuthService:
+        arguments:
+            $kernel: '@kernel'
+    App\Command\TestAuthCommand:
+        tags: ['console.command']
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+
+    # config/services.yaml
+
+    
+
+    App\Service\NotificationService:
+        arguments:
+            $mailer: '@mailer'
+            $entityManager: '@doctrine.orm.entity_manager'        

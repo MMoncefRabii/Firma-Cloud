@@ -1,0 +1,205 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Revenus{% endblock %}
+
+{% block stylesheets %}
+    <!-- third party css -->
+    <link
+      href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <!-- third party css end -->
+
+{% endblock %}
+
+{% block body %}
+
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Revenus</h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Revenus</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+           
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Ajouter Revenu</h4>
+                    <p class="sub-header">
+                     
+                    </p>
+                   {{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+                    
+                      <div class="mb-3">
+                        {{ form_label(form.typeRevenu, 'Type', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.typeRevenu, { 'attr': {'class': form.typeRevenu.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Ajouter une récolte'} }) }}
+                         {{ form_errors(form.typeRevenu) }}
+                        
+                        </div>
+                      <div class="mb-3">
+                        {{ form_label(form.dateRevenu, 'Date', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.dateRevenu, { 'attr': {'class': form.dateRevenu.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Ajouter une date'} }) }}
+                         {% if form.dateRevenu.vars.errors|length > 0 %}
+                        <div class="invalid-feedback"> {{ form_errors(form.dateRevenu) }}</div>
+                        {% endif %}
+                      </div>
+                      <div class="mb-3">
+                       {{ form_label(form.montantRevenu, 'Montant', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.montantRevenu, { 'attr': {'class':form.montantRevenu.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Ajouter un montant'} }) }}
+                        {% if form.montantRevenu.vars.errors|length > 0 %}
+                        <div class="invalid-feedback">{{ form_errors(form.montantRevenu) }}</div>
+                        {% endif %}
+                      </div>
+                     <div class="mb-3">
+                        {{ form_label(form.descriptionRevenu, 'Description', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.descriptionRevenu, { 'attr': {'class': form.descriptionRevenu.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Ajouter une description '} }) }}
+                        {% if form.descriptionRevenu.vars.errors|length > 0 %}
+                        <div class="invalid-feedback">{{ form_errors(form.descriptionRevenu) }}</div>
+                        {% endif %}
+                      </div>
+                      <div class="mb-3">
+                        {{ form_label(form.idProduction, 'production', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.idProduction, { 'attr': {'class': 'form-control', 'placeholder': 'Revenu pour la recolte '} }) }}
+                     
+                     
+                      </div>
+                     
+                      <button class="btn btn-success" type="submit">
+                        Ajouter
+                      </button>
+            
+                      
+                      </br>
+                      </br>
+                      <a href="{{ path('list_revenus') }}" class="text-success">
+                    <i class="mdi mdi-arrow-left"></i> Retour à la liste
+                </a>
+                    {{form_end(form)}}
+                  </div>
+                  <!-- end card-body-->
+                </div>
+                <!-- end card-->
+              </div>
+              <!-- end col-->
+              <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/revenu.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+              </div>
+            </div>
+            <!-- end row-->
+
+
+           
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+          <script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Vérifier s'il y a un message de succès avant d'afficher l'alerte
+    {% for message in app.flashes('success') %}
+        setTimeout(function () {
+            Swal.fire({
+                title: "Succès!",
+                text: "{{ message|e }}",
+                icon: "success",
+                confirmButtonText: "OK"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Redirige vers la route de l'ajout après confirmation
+                    window.location.href = "{{ path('list_revenus') }}"; // Modifier la route ici si nécessaire
+                }
+            });
+        }, 1000); // Délais pour s'assurer que DOM est prêt
+    {% endfor %}
+
+    // Afficher les erreurs de validation
+    {% if errors is defined and errors|length > 0 %}
+        let errorMessage = "";
+
+        {% for field, fieldErrors in errors %}
+            errorMessage += "<strong>{{ field|e }}</strong>:<br>";
+            {% for error in fieldErrors %}
+                errorMessage += "- {{ error|e }}<br>";
+            {% endfor %}
+            errorMessage += "<br>";
+        {% endfor %}
+
+        setTimeout(function () {
+            Swal.fire({
+                title: "Erreur de validation!",
+                html: errorMessage,
+                icon: "error"
+            });
+        }, 1000); // Small delay so errors are shown after success
+    {% endif %}
+});
+</script>
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+
+    <!-- third party js -->
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- third party js ends -->
+
+    <!-- Datatables js -->
+    <script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+        {# Script DataTables placé à la fin pour que le DOM soit chargé #}
+    <script>
+    $(document).ready(function() {
+        $('#tableRessource').DataTable();
+    });
+    </script>
+    
+{% endblock %}

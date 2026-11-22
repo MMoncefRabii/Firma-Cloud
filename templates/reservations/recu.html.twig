@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reçu de Paiement</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { width: 80%; margin: auto; padding: 20px; border: 1px solid #ddd; }
+        h1 { text-align: center; }
+        .details { margin-top: 20px; }
+        .details p { font-size: 16px; }
+    </style>
+</head>
+<body>
+<p>{{ dump(reservation) }}</p>
+    <div class="container">
+        <h1>Reçu de Paiement</h1>
+        <p><strong>Numéro de Réservation :</strong> {{ reservation.id }}</p>
+        <p><strong>Équipement :</strong> {{ reservation.equipement ? reservation.equipement.name : 'N/A' }}</p>
+        <p><strong>Date de début :</strong> {{ reservation.dateDebut ? reservation.dateDebut|date('Y-m-d') : 'N/A' }}</p>
+        <p><strong>Date de fin :</strong> {{ reservation.dateFin ? reservation.dateFin|date('Y-m-d') : 'N/A' }}</p>
+        <p><strong>Prix total :</strong> {{ reservation.prixTotal }} dt</p>
+        <p><strong>Statut :</strong> Payé</p>
+    </div>
+</body>
+</html>

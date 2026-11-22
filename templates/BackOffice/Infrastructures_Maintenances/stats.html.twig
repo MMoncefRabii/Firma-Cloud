@@ -1,0 +1,69 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4 text-dark">📊 Statistiques des Infrastructures</h1>
+
+    <div class="row">
+        <!-- Statistiques par Type -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                <h3 class="text-center">🔹 Infrastructures par Type</h3>
+                <canvas id="infrastructuresByTypeChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Statistiques par État -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                <h3 class="text-center">🔹 Infrastructures par État</h3>
+                <canvas id="infrastructuresByEtatChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Inclusion de Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Données pour Infrastructures par Type
+    const typeLabels = {{ infrastructuresByType|map(t => t.typeInfrastructure)|json_encode()|raw }};
+    const typeData = {{ infrastructuresByType|map(t => t.count)|json_encode()|raw }};
+
+    new Chart(document.getElementById('infrastructuresByTypeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: typeLabels,
+            datasets: [{
+                data: typeData,
+                backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+    // Données pour Infrastructures par État
+    const etatLabels = {{ infrastructuresByEtat|map(e => e.etatInfrastructure)|json_encode()|raw }};
+    const etatData = {{ infrastructuresByEtat|map(e => e.count)|json_encode()|raw }};
+
+    new Chart(document.getElementById('infrastructuresByEtatChart'), {
+        type: 'bar',
+        data: {
+            labels: etatLabels,
+            datasets: [{
+                label: 'Nombre d’infrastructures',
+                data: etatData,
+                backgroundColor: '#17a2b8',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+</script>
+{% endblock %}

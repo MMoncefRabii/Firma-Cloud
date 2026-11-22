@@ -1,0 +1,176 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Production Animale{% endblock %}
+
+{% block stylesheets %}
+    <!-- third party css -->
+    <link
+      href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <!-- third party css end -->
+
+{% endblock %}
+
+{% block body %}
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Productions Animales</h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Productions</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h4 class="header-title">Productions Animales</h4>
+                      
+                      <a href="{{ path('app_productions_new') }}">
+                      <button type="submit" class="btn btn-primary" >
+                          Ajouter
+                          <span class="btn-label-right">
+                              <i class="bx bx-plus-circle"></i>
+                          </span>
+                      </button>
+                      </a>
+                    </div>
+                    </br> 
+                    <table
+                      id="tableProductionA"
+                      class="table dt-responsive nowrap w-100"
+                    >
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nom</th>
+                                <th>Date</th>
+                                <th>Quantité</th>
+                                <th>Qualité</th>
+                                <th>Type</th>
+                                <th>Ressource</th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for production in productions %}
+                            <tr>
+                                <td>{{ production.id }}</td>
+                                <td>{{ production.nomProduction }}</td>
+                                <td>{{ production.dateProduction ? production.dateProduction|date('Y-m-d') : '' }}</td>
+                                <td>{{ production.quantiteProduction }}</td>
+                                <td>{{ production.qualiteProduction }}</td>
+                                <td>{{ production.typeProduction }}</td>
+                                <td>{{ production.ressource.getNomRessource() }}</td>
+                                <td>
+                                    <a href="{{ path('app_productions_edit', {'id': production.id}) }}">
+                                    <button type="submit" class="btn btn-outline-info waves-effect waves-light">
+                                        Modifier
+                                        <span class="btn-label-right">
+                                            <i class="bx bx-edit-alt"></i>
+                                        </span>
+                                    </button>
+                                    </a>
+                                </td>
+                                <td>
+                                  {{ include('BackOffice/Ressources_Production/Productions/_delete_form.html.twig') }}
+                                </td>
+                                <td>
+                                  <a href="{{ path('app_productions_show', {'id': production.id}) }}" 
+                                  class="btn btn-outline-success waves-effect waves-light">
+                                  Détails
+                                  </a>
+                                </td>
+                            </tr>
+                        
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    </br>
+                    <a class="btn btn-outline-success waves-effect waves-light" href="{{ path('weather_show') }}">
+                        Voir Météo
+                        <span class="btn-label-right">
+                              <i class="bx bx-cloud-light-rain"></i>
+                          </span>
+							        </a>
+                    <a href="{{ path('app_collaborateur_front', { type: 'Expert en agriculture' }) }}"
+                      class="btn btn-outline-success waves-effect waves-light" >
+                      Experts en agriculture</a>
+                  </div>
+                  <!-- end card body-->
+                </div>
+                <!-- end card -->
+              </div>
+              <!-- end col-->
+            </div>
+            <!-- end row-->   
+        </div>
+    </div>
+    
+{% endblock %}
+
+{% block javascripts %}
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+
+    <!-- third party js -->
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+    <!-- third party js ends -->
+
+    <!-- Datatables js -->
+    <script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+        {# Script DataTables placé à la fin pour que le DOM soit chargé #}
+    <script>
+    $(document).ready(function() {
+        $('#tableProductionA').DataTable();
+    });
+    </script>
+{% endblock %}

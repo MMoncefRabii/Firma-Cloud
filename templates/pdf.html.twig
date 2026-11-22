@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport Financier - Firma</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #008000; /* Vert */
+            text-align: center;
+            border-bottom: 3px solid #008000;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #333; /* Noir foncé */
+            background-color: #f8f8f8;
+            padding: 8px;
+            border-left: 5px solid #FFD700; /* Jaune */
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 15px;
+        }
+        
+        th, td { 
+            border: 1px solid black; 
+            padding: 10px; 
+            text-align: left; 
+        }
+        
+        th { 
+            background-color: #008000; /* Vert */
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2; /* Gris clair */
+        }
+
+        .firma-logo {
+            width: 100px;
+            display: block;
+            margin: 0 auto;
+        }
+
+    </style>
+</head>
+<body>
+<img src="{{ logoSrc }}" alt="Firma Logo" style="width: 100px; height: auto; position: absolute; top: 10px; left: 10px;">
+
+    <h1>Rapport Financier</h1>
+    
+
+    {% for production in productions %}
+    <p><strong style="color: #008000; font-size: 18px;">Agriculteur:</strong> 
+   <span style="font-size: 18px; font-weight: bold;">
+       {{ production.ressource.idUser.username }} {{ production.ressource.idUser.surnameUser }}
+   </span>
+</p>
+
+        <h2>Production: {{ production.nomProduction }}</h2>
+     
+
+        <h3>Dépenses</h3>
+        {% if production.depenses is not empty %}
+            <table>
+                <tr>
+                    <th>Type</th>
+                    <th>Montant</th>
+                </tr>
+                {% for depense in production.depenses %}
+                    <tr>
+                        <td>{{ depense.typeDepense }}</td>
+                        <td>{{ depense.montantDepense }} DT</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>Aucune dépense enregistrée pour cette production.</p>
+        {% endif %}
+
+        <h3>Revenus</h3>
+        {% if production.revenus is not empty %}
+            <table>
+                <tr>
+                    <th>Type</th>
+                    <th>Montant</th>
+                </tr>
+                {% for revenu in production.revenus %}
+                    <tr>
+                        <td>{{ revenu.typeRevenu }}</td>
+                        <td>{{ revenu.montantRevenu }} DT</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>Aucun revenu enregistré pour cette production.</p>
+        {% endif %}
+
+        <hr>
+    {% endfor %}
+    <p style="text-align: center; font-size: 12px; color: #555; margin-top: 20px;">
+    <strong>FIRMA</strong> - Tous les droits sont réservés. Conçu par Byteshifters.
+</p>
+
+</body>
+</html>

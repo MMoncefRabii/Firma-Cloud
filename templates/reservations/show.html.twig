@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Reservations{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <h1 class="mb-4">Reservations</h1>
+        
+        <div class="row mt-2">
+            <div class="col-12">
+                <h4 class="mb-3">Détails de la réservation</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Réservation #{{ reservation.id }}</h5>
+                                <table class="table">
+                                    <tbody>
+                                        <tr>
+                                            <th>Id</th>
+                                            <td>{{ reservation.id }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Date de début</th>
+                                            <td>{{ reservation.dateDebut ? reservation.dateDebut|date('Y-m-d') : 'N/A' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Date de fin</th>
+                                            <td>{{ reservation.dateFin ? reservation.dateFin|date('Y-m-d') : 'N/A' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Prix total</th>
+                                            <td>{{ reservation.prixTotal }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Status</th>
+                                            <td>{{ reservation.status }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div class="d-flex">
+                                    <a href="{{ path('app_reservations_index') }}" class="btn btn-secondary me-2">Retour à la liste</a>
+                                    <a href="{{ path('app_reservations_edit', {'id': reservation.id}) }}" class="btn btn-primary">Editer</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Détails de l'équipement</h5>
+                                <table class="table">
+                                    <tbody>
+                                        <tr>
+                                            <th>Nom de l'équipement</th>
+                                            <td>{{ reservation.equipement.Name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Description</th>
+                                            <td>{{ reservation.equipement.DescriptionE }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Propriétaire</th>
+                                            <td>{{ reservation.equipement.IdUserP.username }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Image</th>
+                                            <td>
+                                                <img src="{{ asset(reservation.equipement.ImagePath ? reservation.equipement.ImagePath : 'assets/images/media/default.jpg') }}" alt="Image de l'équipement" style="max-width:200px;">
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+{% endblock %}

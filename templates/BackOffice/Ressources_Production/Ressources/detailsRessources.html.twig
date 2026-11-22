@@ -1,0 +1,115 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Détails Ressource{% endblock %}
+
+{% block body %}
+
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Détails Ressources </h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Ressources</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Ressource</h4>
+                    <p class="sub-header">
+                      
+                    </p>
+
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <th>Id Ressource :</th>
+                                <td>{{ ressource.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nom :</th>
+                                <td>{{ ressource.nomRessource }}</td>
+                            </tr>
+                            <tr>
+                                <th>Région :</th>
+                                <td>{{ ressource.regionRessource }}</td>
+                            </tr>
+                            <tr>
+                                <th>Catégorie :</th>
+                                <td>{{ ressource.categorieRessource }}</td>
+                            </tr>
+                            <tr>
+                                <th>Etat :</th>
+                                <td>{{ ressource.etatRessource }}</td>
+                            </tr>
+                            <tr>
+                                <th>Age :</th>
+                                <td>{{ ressource.ageRessource }}</td>
+                            </tr>
+                            <tr>
+                              <th><img src="{{ asset('uploads/' ~ ressource.image) }}" alt="{{ ressource.nomRessource }}" style="max-width: 300px;"></th>
+                              <td>
+                            <div class="d-flex flex-column align-items-end gap-2">
+                              <a href="{{ path('edit_ressources', {'id': ressource.id}) }}">
+                                <button type="submit" class="btn btn-outline-info waves-effect waves-light">
+                                  Modifier
+                                  <span class="btn-label-right">
+                                    <i class="bx bx-edit-alt"></i>
+                                  </span>
+                                </button>
+                              </a>
+                              <a>
+                                <form action="{{ path('delete_ressources', { 'id': ressource.id }) }}" method="post" onsubmit="return confirm('Voulez-vous vraiment supprimer cette ressource ?');" style="display: inline;">
+                                  <!--token pour sécurité-->
+                                  <input type="hidden" name="_method" value="DELETE"
+                                  {{ csrf_token('delete' ~ ressource.id)|raw }} >
+                                  <button type="submit" class="btn btn-outline-danger waves-effect waves-light">
+                                      Supprimer
+                                      <span class="btn-label-right">
+                                          <i class="bx bx-trash"></i>
+                                      </span>
+                                  </button>
+                                </form> 
+                              </a>
+                              <a href="javascript:window.history.back();"
+                              style="color: #28a745; font-size: 1rem; text-decoration: underline;">
+                                Retour à la liste
+                              </a>
+                            </div>                              
+                              </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+
+                  </div>
+                  <!-- end card-body-->
+                </div>
+                <!-- end card-->
+              </div>
+              <!-- end col-->
+              <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/animale.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+              </div>
+            </div>
+            <!-- end row-->            
+        </div>
+    </div>
+
+{% endblock %}

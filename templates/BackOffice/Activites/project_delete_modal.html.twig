@@ -1,0 +1,26 @@
+
+
+<!-- Modal For deleting project -->
+<div class="modal fade" id="delete-project-modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog">
+                <div class="modal-content">
+                        <div class="modal-header bg-primary">
+                                <h1 class="modal-title fs-5 text-light" id="staticBackdropLabel">Supprimer Ce Projet ?</h1>
+                                <button type="button" class="btn-close bg-light" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form id="delete-project-form" data-id="{{project.id}}">
+                                <div class="modal-icon-container d-flex justify-content-center align-items-center w-100 p-10 m-10">
+                                        <i class="big-icon text-danger bi bi-exclamation-octagon"></i>
+                                </div>
+                                
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ project.id) }}">
+
+                                <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-danger">Confirmer</button>
+                                </div>
+                        </form>
+                </div>
+        </div>
+</div>
+<!-- Modal For deleting project -->

@@ -1,0 +1,111 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Détails Production{% endblock %}
+
+{% block body %}
+
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Détails Productions </h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Détails</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Production</h4>
+                    <p class="sub-header">
+                      
+                    </p>
+
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <th>Id Production :</th>
+                                <td>{{ production.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nom :</th>
+                                <td>{{ production.nomProduction }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date :</th>
+                                <td>{{ production.dateProduction ? production.dateProduction|date('Y-m-d') : '' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Quantité :</th>
+                                <td>{{ production.quantiteProduction }}</td>
+                            </tr>
+                            <tr>
+                                <th>Qualité :</th>
+                                <td>{{ production.qualiteProduction }}</td>
+                            </tr>
+                            <tr>
+                                <th>Type :</th>
+                                <td>{{ production.typeProduction }}</td>
+                            </tr>
+                            <tr>
+                                <th>Ressource associé :</th>
+                                <td>{{ production.ressource.getNomRessource() }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="d-flex flex-column align-items-end gap-2">
+                      <a href="{{ path('app_productions_edit', {'id': production.id}) }}">
+                        <button type="submit" class="btn btn-outline-info waves-effect waves-light">
+                          Modifier
+                          <span class="btn-label-right">
+                            <i class="mdi mdi-alert-circle-outline"></i>
+                          </span>
+                        </button>
+                      </a>
+                      <a>
+                        {{ include('BackOffice/Ressources_Production/Productions/_delete_form.html.twig') }}
+                      </a>
+                      <a href="{{ path('app_produits_addProduction', {'id': production.id}) }}">
+                        <button type="submit" class="btn btn-outline-warning waves-effect waves-light">
+                          Mettre en vente
+                          <span class="btn-label-right">
+                            <i class="bx bx-dollar-circle"></i>
+                          </span>
+                        </button>
+                      </a>
+                      <a href="javascript:window.history.back();"
+                      style="color: #28a745; font-size: 1rem; text-decoration: underline;">
+                        Retour à la liste
+                      </a>
+                    </div>
+
+                  </div>
+                  <!-- end card-body-->
+                </div>
+                <!-- end card-->
+              </div>
+              <!-- end col-->
+              <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/animale.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+              </div>
+            </div>
+            <!-- end row-->            
+        </div>
+    </div>
+
+{% endblock %}

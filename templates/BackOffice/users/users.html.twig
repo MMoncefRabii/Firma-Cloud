@@ -1,0 +1,211 @@
+{% extends 'basebackofficeAdmin.html.twig' %}
+
+{% block title %}
+	Gestion des utilisateurs / admin
+{% endblock %}
+
+{% block stylesheets %}
+	<!-- third party css -->
+	<link href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet" type="text/css"/>
+	<link href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}" rel="stylesheet" type="text/css"/>
+	<link href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}" rel="stylesheet" type="text/css"/>
+	<link
+	href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}" rel="stylesheet" type="text/css"/>
+<!-- third party css end -->
+
+{% endblock %}
+
+{% block body %}
+
+	<div
+		class="px-3">
+		<!-- Start Content-->
+		<div
+			class="container-fluid">
+			<!-- start page title -->
+			<div class="py-3 py-lg-4">
+				<div class="row">
+					<div class="col-lg-6">
+						<h4 class="page-title mb-0">Utilisateurs</h4>
+					</div>
+					<div class="col-lg-6">
+						<div class="d-none d-lg-block">
+							<ol class="breadcrumb m-0 float-end">
+								<li class="breadcrumb-item">
+									<a href="javascript: void(0);">Gestion</a>
+								</li>
+								<li class="breadcrumb-item active">Utilisateurs</li>
+							</ol>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- end page title -->
+
+			<div class="row">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-body">
+							<h4 class="header-title">Utilisateurs</h4>
+							<p class="text-muted font-size-13 mb-4"></p>
+
+							<table id="tableProduction" class="table dt-responsive nowrap w-100">
+								<thead>
+									<tr>
+
+										<th>ID</th>
+										<th>Nom</th>
+										<th>Prenom</th>
+										<th>E-mail</th>
+										<th>Rôle</th>
+										<th>État</th>
+										<th>Activité</th>
+										<th>Adresse</th>
+
+									</tr>
+								</thead>
+
+								<tbody>
+									{% for user in users %}
+										<tr>
+											<td>{{user.id}}</td>
+											<td>{{user.username}}</td>
+											<td>{{user.surnameUser}}</td>
+											<td>{{user.email}}</td>
+											<td>
+												{% set role_config = {
+                    'agriculteur': {'color': 'success', 'icon': 'mdi mdi-sprout'},
+                    'client': {'color': 'primary', 'icon': 'mdi mdi-account'},
+                    'fournisseur': {'color': 'info', 'icon': 'mdi mdi-truck-delivery'},
+                    'ROLE_ADMIN': {'color': 'warning', 'icon': 'mdi mdi-shield-crown'}
+                } %}
+
+
+												{% for role in user.roles|filter(r => r != 'ROLE_USER') %}
+													{% if role in role_config|keys and role != 'ROLE_ADMIN' %}
+														<span class="badge bg-{{ role_config[role].color }} text-white py-2 px-3 rounded-pill" style="display: inline-flex; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+															<i class="{{ role_config[role].icon }} me-2"></i>
+															{{ role|replace({'ROLE_': ''})|capitalize }}
+														</span>
+													{% endif %}
+												{% endfor %}
+
+											</td>
+
+											<td>
+												{% if user.isBanned %}
+													<span class="badge badge-danger">🔒</span>
+												{% else %}
+													<span class="badge badge-success">🔓</span>
+												{% endif %}
+
+												{% if user.isArchived %}
+													<span class="badge badge-warning">✅</span>
+												{% else %}
+													<span class="badge badge-primary">❌</span>
+												{% endif %}
+											</td>
+
+											<td>
+												{% if user.isOnline %}
+													<span class="badge badge-success waves-effect waves-light" style="color:#adb5bd;">🟢 En ligne</span>
+												{% else %}
+													<span class="badge badge-secondary waves-effect waves-light" style="color:#adb5bd;">🔴 Hors ligne</span>
+												{% endif %}
+											</td>
+											<td>{{ user.userAddress }}</td>
+											{# <td>offline</td> #}
+											<td>
+												<form action="{{ path('user_ban', {'id': user.id}) }}" method="POST">
+													<button type="submit" class="btn  btn-warning btn-sm waves-effect waves-light" style="display: flex; align-items: center; ">
+														
+															<i class='bx bxs-hand' style="margin-left: 8px;"></i>
+														
+													</button>
+												</form>
+											</td>
+
+											<td>
+												<form action="{{ path('user_unban', {'id': user.id}) }}" method="POST">
+													<button type="submit" class="btn btn-success btn-sm waves-effect waves-light" style="display: flex; align-items: center;">
+
+														
+															<i class='bx bxs-lock-open-alt' style="margin-left: 8px;"></i>
+														
+													</button>
+												</form>
+											</td>
+											<td>
+												<form action="{{ path('user_archive', {'id': user.id}) }}" method="POST">
+													<button type="submit" class="btn btn-danger btn-sm waves-effect waves-light" style="display: flex; align-items: center;">
+
+
+														<i class='bx bxs-archive-in' style="margin-left: 8px;"></i>
+													</button>
+												</form>
+											</td>
+											<td>
+												<form action="{{ path('user_unarchive', {'id': user.id}) }}" method="POST">
+													<button type="submit" class="btn btn-primary btn-sm waves-effect waves-light" style="display: flex; align-items: center;">
+
+														<i class='bx bxs-archive-out' style="margin-left: 8px;"></i>
+													</button>
+												</form>
+											</td>
+										</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+						<!-- end card body-->
+					</div>
+					<!-- end card -->
+				</div>
+				<!-- end col-->
+			</div>
+			<!-- end row-->
+
+			<div
+				class="row"><!-- end col-->
+
+			</div>
+			<!-- end row-->
+
+
+		</div>
+	</div>
+
+{% endblock %}
+
+{% block javascripts %}
+	<!-- App js -->
+
+
+	<script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+	<script src="{{ asset('assets/js/app.js') }}"></script>
+
+	<!-- third party js -->
+	<script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-buttons/js/buttons.print.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/datatables.net-select/js/dataTables.select.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/pdfmake/build/pdfmake.min.js') }}"></script>
+	<script src="{{ asset('assets/libs/pdfmake/build/vfs_fonts.js') }}"></script>
+	<!-- third party js ends -->
+
+	<!-- Datatables js -->
+	<script src="{{ asset('assets/js/pages/datatables.js') }}"></script>
+	{# Script DataTables placé à la fin pour que le DOM soit chargé #}
+	<script>
+		$(document).ready(function () {
+$('#tableInfrastructure').DataTable();
+});
+	</script>
+{% endblock %}

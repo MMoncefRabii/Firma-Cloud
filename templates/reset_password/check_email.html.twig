@@ -1,0 +1,89 @@
+
+
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --primary-green: #2E7D32;
+            --secondary-green: #4CAF50;
+            --hover-green: #1B5E20;
+            --sky-blue: #87CEEB;
+            --light-green: #E8F5E9;
+            --text-dark: #212121;
+            --error-red: #D32F2F;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        main {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, var(--sky-blue) 0%, var(--light-green) 100%);
+            font-family: 'Poppins', sans-serif;
+            padding: 1rem;
+            color: var(--text-dark);
+        }
+
+        .confirmation-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .confirmation-card p {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .confirmation-card a {
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .confirmation-card a:hover {
+            color: var(--hover-green);
+        }
+
+        .brand-logo {
+            max-width: 150px;
+            margin-bottom: 1rem;
+        }
+
+        .slogan {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-green);
+        }
+    </style>
+</head>
+<body>
+<main>
+    <div class="confirmation-card">
+        <img src="{{ asset('assets/User/images/logoFirma.png') }}" alt="FIRMA Logo" class="brand-logo"/>
+        <h1 class="slogan">Password Reset Email Sent</h1>
+
+        <p>
+            If an account matching your email exists, then an email was just sent that contains a link that you can use to reset your password.
+            This link will expire in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+        </p>
+        <p>If you don't receive an email please check your spam folder or <a href="{{ path('app_forgot_password_request') }}">try again</a>.</p>
+    </div>
+</main>
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,82 @@
+{{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+
+<div class="mb-3">
+    {{ form_label(form.NomMaintenance, 'Nom', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.NomMaintenance, { 
+        'attr': {'class': form.NomMaintenance.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control'} 
+    }) }}
+    {% if form.NomMaintenance.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.NomMaintenance) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.typeMaintenance, 'type', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.typeMaintenance, { 
+        'attr': {'class': form.typeMaintenance.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control' } 
+    }) }}
+    {% if form.typeMaintenance.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.typeMaintenance) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.dateMaintenance, 'date', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.dateMaintenance, { 
+        'attr': {'class': form.dateMaintenance.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'type':'date'} 
+    }) }}
+    {% if form.dateMaintenance.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.dateMaintenance) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.descriptionMaintenance, 'description', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.descriptionMaintenance, { 
+        'attr': {'class': form.descriptionMaintenance.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control'} 
+    }) }}
+    {% if form.descriptionMaintenance.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.descriptionMaintenance) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.etatMaintenance, 'etat', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.etatMaintenance, { 
+        'attr': {'class': form.etatMaintenance.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control',} 
+    }) }}
+    {% if form.etatMaintenance.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.etatMaintenance) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.coutMaintenance, 'cout', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.coutMaintenance, { 'attr': {'class': form.coutMaintenance.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control',} }) }}
+    {% if form.coutMaintenance.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.coutMaintenance) }}
+        </div>
+    {% endif %}
+</div>
+<div class="d-flex flex-column align-items-end gap-2">
+<button class="btn btn-primary" type="submit">
+    Enregistrer
+    <span class="btn-label-right">
+        <i class="bx bx-check-circle"></i>
+        </span>
+    
+</button>
+</div>
+
+{{ form_end(form) }}

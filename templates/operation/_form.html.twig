@@ -1,0 +1,59 @@
+{{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+   <div class="mb-3">
+    {{ form_label(form.moyen, 'Moyen', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.moyen, { 
+        'attr': {'class': form.moyen.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Moyen de l opération'} 
+    }) }}
+    {% if form.moyen.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.moyen) }}
+        </div>
+    {% endif %}
+</div>
+
+
+<div class="mb-3">
+    {{ form_label(form.statut, 'Statut', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.statut, { 
+        'attr': {'class': form.statut.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Statut de l opération'} 
+    }) }}
+    {% if form.statut.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.statut) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.description, 'Description', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.description, { 
+        'attr': {'class': form.description.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Description de l opération'} 
+    }) }}
+    {% if form.description.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.description) }}
+        </div>
+         
+    {% endif %}
+</div>
+<div class="mb-3">
+                        {{ form_label(form.idDepense, 'depense', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.idDepense, { 'attr': {'class': 'form-control', 'placeholder': 'Revenu pour la recolte '} }) }}
+                     
+                     
+                      </div>
+<div class="mb-3">
+                        {{ form_label(form.idRevenu, 'revenu', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.idRevenu, { 'attr': {'class': 'form-control', 'placeholder': 'Revenu pour la recolte '} }) }}
+                     
+                     
+                      </div>
+
+
+
+
+<button class="btn btn-primary" type="submit">
+    Enregistrer
+</button>
+{{ form_end(form) }}
+

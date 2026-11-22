@@ -1,0 +1,520 @@
+
+
+{% extends 'basebackofficeAdmin.html.twig' %}
+
+
+{% block body %}
+
+{% block stylesheets %}
+            {{ encore_entry_link_tags('app') }}
+        {% endblock %}
+	<style>
+    :root
+	{
+		--primary-green: #3a5a40;
+		--secondary-green: #97BC62;
+		--accent-brown: #a3b18a;
+		--background-light: #F0F4F1;
+		--text-dark: #333;
+	}
+
+	body {
+		background-color: var(--background-light);
+		font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+	}
+
+	.dashboard-container {
+		padding: 3rem;
+		background: linear-gradient(135deg, rgba(44, 95, 45, 0.05) 0%, rgba(151, 188, 98, 0.05) 100%);
+	}
+
+	.eco-card {
+        padding: 20px;
+		border: none;
+		border-radius: 12px;
+		box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+		transition: all 0.3s ease;
+		overflow: hidden;
+		background-color: white;
+	}
+
+	.eco-card:hover {
+		transform: translateY(-10px);
+		box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+	}
+
+	.eco-card-header {
+		background-color: var(--primary-green);
+		color: white;
+		padding: 1rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.eco-card-header h4 {
+		margin: 0;
+		font-weight: 300;
+		font-size: 1.2rem;
+	}
+
+	.stat-number {
+		font-size: 3rem;
+		font-weight: 700;
+		color: var(--primary-green);
+		text-align: center;
+		padding: 1.5rem 0;
+	}
+
+	.chart-container {
+		height: 300px;
+		position: relative;
+	}
+
+	.page-title {
+		color: var(--primary-green);
+		text-align: center;
+		margin-bottom: 2rem;
+		font-weight: 300;
+	}
+
+	.leaf-icon {
+		width: 30px;
+		height: 30px;
+		fill: var(--secondary-green);
+	}
+
+	@media(max-width: 768px) {
+		.dashboard-container {
+			padding: 1rem;
+		}
+	}
+        #loading 
+	{
+		margin-top: 20px;
+		font-style: italic;
+		color: #666;
+	}
+        #loading-spinner 
+	{
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(255, 255, 255, 0.8);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		z-index: 1050;
+	}
+        body.loaded #content 
+	{
+		visibility: visible;
+	}
+
+	body.loaded #loading-spinner 
+	{
+		display: none;
+	}
+	#content 
+	{
+		visibility: hidden;
+	}
+        .project-task-wrapper
+        {
+                /*width: 1600px !important;*/
+        }
+        .grey-bg
+        {
+                background-color:rgb(252, 252, 252);
+        }
+	a:link
+	{
+		text-decoration: none;
+	}
+        .tasks-completed-wrapper
+        {
+            width: 400px;
+            margin: 5px;
+            border-radius: 10px;
+            padding: 20px;
+            width: fit-content;
+            display:flex;
+            justify-content: center;
+            border: solid 2px lightgray;
+            background: linear-gradient(rgb(250, 250, 250), rgb(245, 245, 245));
+        }
+
+        .page-title {
+		color: var(--primary-green);
+		text-align: center;
+		margin-bottom: 2rem;
+		font-weight: 300;
+        font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+	    }
+	
+        </style>
+
+	<div id="loading-spinner">
+		<div class="spinner-border text-primary" role="status">
+		<span class="visually-hidden">Loading...</span>
+		</div>
+	</div>
+
+        <!--
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                                <a href="/dashboard">Dashboard</a>
+                        </li>
+                        <li class="breadcrumb-item" aria-current="page"> <a href="">Activités</a> </li>
+                </ol>
+        </nav>
+        -->
+
+<div class="dashboard-container">
+        <h3 class="page-title">Suivi des Achèvements </h3>
+
+        <div class="eco-card">
+
+		<div> <!-- ALL WRAPPER -->
+                <div class="project-task-wrapper d-flex justify-content-center flex-row">
+
+                        <!-- TASKS DONE -->
+                        <div class="tasks-completed-wrapper">
+                                <canvas id="cumulativeTasksChart">
+                                </canvas>
+                        </div>
+                        <!-- TASKS DONE -->
+
+                        <!-- PROJECTS DONE -->
+                        <div class="project-completion-container">
+                                <canvas id="projectsCompletionChart">
+                                </canvas>
+                        </div>
+                        <!-- PROJECTS DONE -->
+
+                </div>
+
+		<div class="project-task-wrapper d-flex justify-content-center flex-row">
+                <!-- EMPLOYEE EFFICIENCY -->
+                <div class="employee-efficiency-wrapper w-75">
+
+                        <canvas id="employeeEfficiencyChart"> </canvas>
+                        <hr/>
+                        <nav class="d-flex justify-content-center employee-pagination" aria-label="Page navigation example">
+                                <ul class="pagination">
+                                        <li class="page-item"><button class="btn btn-primary no-radius" id="prevPage" onclick="loadPage(currentPage - 1)" disabled>Previous</button></li>
+                                        <li class="page-item"><a id="pageNumber" class="page-link no-radius" href="#">1</a></li>
+                                        <li class="page-item"><button class="btn btn-primary no-radius" id="nextPage" onclick="loadPage(currentPage + 1)">Next</button></li>
+                                </ul>
+                        </nav>
+
+                </div>
+                <!-- EMPLOYEE EFFICIENCY -->
+		</div>
+		</div><!-- ALL WRAPPER -->
+        </div>
+</div>
+
+
+
+<!-- =============================================== -->
+<script>
+        window.addEventListener("load", function () {
+            document.body.classList.add('loaded');
+        });
+</script>
+<!-- =============================================== -->
+<!-- =============================================== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- =============================================== -->
+
+<!-- EMPLOYEE EFFICIENCY -->
+
+
+<script>
+	let currentPage = 1;
+let totalPages = 1; // Total number of pages, will be updated when data is fetched
+let employeeEfficiencyChart = null; // Store the chart instance globally
+
+function loadPage(page) {
+    if (page < 1 || page > totalPages) return;  // Do nothing if the page is out of bounds
+    currentPage = page;
+    fetchEfficiencyData();
+}
+
+function fetchEfficiencyData() {
+    // Update the page number display
+    document.getElementById('pageNumber').innerText = 'Page ' + currentPage;
+
+    // Fetch efficiency data for the current page
+    fetch('{{ path('employee_efficiency') }}?page=' + currentPage)
+        .then(response => response.json())
+        .then(data => {
+            totalPages = data.total_pages; // Update total pages
+
+            // Enable or disable the pagination buttons
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages;
+
+            // Prepare data for Chart.js
+            const employeeNames = data.data.map(item => item.employee);
+            const pendingTasks = data.data.map(item => item.efficiency.pending);
+            const inProgressTasks = data.data.map(item => item.efficiency.inProgress);
+            const completeTasks = data.data.map(item => item.efficiency.complete);
+
+            // If a chart already exists, destroy it before creating a new one
+            if (employeeEfficiencyChart) {
+                employeeEfficiencyChart.destroy();
+            }
+
+            // Chart.js configuration
+            const ctx = document.getElementById('employeeEfficiencyChart').getContext('2d');
+            employeeEfficiencyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: employeeNames,  // Employee names on x-axis
+                    datasets: [
+                        {
+                            label: 'Taches En Attente',
+                            data: pendingTasks,
+                            backgroundColor: 'rgba(29, 95, 201, 0.9)', // Red for Pending
+                            borderColor: 'rgb(41, 135, 193)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Taches En Cours',
+                            data: inProgressTasks,
+                            backgroundColor: 'rgb(238, 164, 53)', // Orange for In Progress
+                            borderColor: 'rgba(255, 159, 64, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Taches Accompli',
+                            data: completeTasks,
+                            backgroundColor: 'rgb(36, 202, 91)', // Green for Complete
+                            borderColor: 'rgb(75, 192, 120)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+		    
+                    scales: {
+                        x: {
+				ticks: {
+                                color: 'grey',
+                                font: 
+                                {
+                                    family: 'Poppins', // Custom font for x-axis
+                                    size: 10
+                                }
+                            },
+                            beginAtZero: true
+                        },
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+			title: {
+                            display: true,
+                            text: 'Efficacité Des Employés', 
+                            font: {
+                                family: 'Poppins', 
+                                size: 20, 
+                                weight: 'normal' 
+                            },
+                            color: 'black' 
+                        },
+			legend: {
+                            labels: {
+                                color: 'grey',
+				usePointStyle: true 
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(tooltipItem) {
+                                    return tooltipItem.raw + ' Taches';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+}
+
+// Initial data load
+loadPage(1);
+</script>
+
+
+<!-- PROJECTS DONE THROUGH TIME -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch("{{ path('projects_completed_over_time') }}")
+        .then(response => response.json())
+        .then(data => {
+            // Prepare the chart data
+            const labels = data.map(item => item.date); // Dates of completion
+            const completedData = data.map(item => item.completed); // Cumulative number of completed projects
+
+            const ctx = document.getElementById('projectsCompletionChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'bar', // Line chart
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cumulative Des Projects',
+                        data: completedData,
+                        borderColor: 'rgb(44, 205, 81)', // Line color
+                        backgroundColor: 'rgba(46, 236, 134, 0.81)', // Fill color
+                        fill: true, // Fill the area under the curve
+                        tension: 0.4 // Smooth curve
+                    }]
+                },
+                options: {
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Projects Accomplis', 
+                            font: {
+                                family: 'Poppins', 
+                                size: 20, 
+                                weight: 'normal' 
+                            },
+                            color: 'black' 
+                        },
+			legend: {
+                            labels: {
+                                color: 'grey',
+				usePointStyle: true 
+                            }
+                        }
+                    
+                    },
+		    
+                     scales: {
+                        x: {
+                            ticks: {
+                                color: 'grey',
+                                font: {
+                                    family: 'Poppins', // Custom font for x-axis
+                                    size: 10
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: 'grey',
+                                font: {
+                                    family: 'Poppins', // Custom font for y-axis
+                                    size: 14
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Error loading data:', error));
+});
+</script>
+
+<!-- PROJECTS DONE THROUGH TIME -->
+
+<!-- TASKS DONE THROUGH TIME -->
+<script>
+        async function fetchCumulativeTasks() {
+            try {
+                const response = await fetch("{{path('tasks_completed_over_time')}}");
+                const data = await response.json();
+
+                const labels = data.map(item => item.date);
+                const cumulativeCounts = data.map(item => item.completed);
+
+                const ctx = document.getElementById('cumulativeTasksChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Cumulative Des Taches',
+                            data: cumulativeCounts,
+                            borderColor: 'rgb(44, 205, 81)', // Line color
+                            backgroundColor: 'rgba(46, 236, 134, 0.81)', // Fill color
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                        title: {
+                            display: true,
+                            text: 'Taches Accomplis', 
+                            font: {
+                                family: 'Poppins', 
+                                size: 20, 
+                                weight: 'normal' 
+                            },
+                            color: 'black' 
+                        },
+			legend: {
+                            labels: {
+                                color: 'grey',
+				usePointStyle: true 
+                            }
+                        }
+                    
+                    },
+                        responsive: true,
+                        scales: {
+                        x: {
+                            ticks: {
+                                color: 'grey',
+                                font: {
+                                    family: 'Poppins', // Custom font for x-axis
+                                    size: 10
+                                }
+                            },
+                            grid: {
+                                display: false
+                            },
+                            display : false
+                        },
+                        y: {
+                            ticks: {
+                                color: 'grey',
+                                font: {
+                                    family: 'Poppins', // Custom font for y-axis
+                                    size: 14
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                    }
+                });
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        fetchCumulativeTasks();
+    </script>
+<!-- TASKS DONE THROUGH TIME -->
+
+{% endblock %}

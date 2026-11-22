@@ -1,0 +1,102 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Ajouter Opération{% endblock %}
+
+{% block body %}
+ <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Ajout Opération </h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Ajout</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Formulaire d'ajout</h4>
+                    <p class="sub-header">
+                      
+                    </p>
+
+    {{ include('operation/_form.html.twig') }}
+</br>
+      <a href="{{ path('app_operation_index') }}" class="text-success">
+                    <i class="mdi mdi-arrow-left"></i> Retour à la liste
+                </a>
+                  <!-- end card-body-->
+                </div>
+                <!-- end card-->
+              </div>
+              <!-- end col-->
+              <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/finance.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+              </div>
+            </div>
+            <!-- end row-->            
+        </div>
+    </div>
+{% endblock %}
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+ <script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Vérifier s'il y a un message de succès avant d'afficher l'alerte
+    {% for message in app.flashes('success') %}
+        setTimeout(function () {
+            Swal.fire({
+                title: "Succès!",
+                text: "{{ message|e }}",
+                icon: "success",
+                confirmButtonText: "OK"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Redirige vers la route de l'ajout après confirmation
+                    window.location.href = "{{ path('app_operation_index') }}"; // Modifier la route ici si nécessaire
+                }
+            });
+        }, 1000); // Délais pour s'assurer que DOM est prêt
+    {% endfor %}
+
+    // Afficher les erreurs de validation
+    {% if errors is defined and errors|length > 0 %}
+        let errorMessage = "";
+
+        {% for field, fieldErrors in errors %}
+            errorMessage += "<strong>{{ field|e }}</strong>:<br>";
+            {% for error in fieldErrors %}
+                errorMessage += "- {{ error|e }}<br>";
+            {% endfor %}
+            errorMessage += "<br>";
+        {% endfor %}
+
+        setTimeout(function () {
+            Swal.fire({
+                title: "Erreur de validation!",
+                html: errorMessage,
+                icon: "error"
+            });
+        }, 1000); // Small delay so errors are shown after success
+    {% endif %}
+});
+</script>
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+{% endblock %}

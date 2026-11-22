@@ -1,0 +1,118 @@
+{% extends 'basebackofficeAdmin.html.twig' %}
+
+{% block title %}Collaborateurs{% endblock %}
+
+
+{% block stylesheets %}
+    <!-- third party css -->
+    <link
+      href="{{ asset('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="{{ asset('assets/libs/datatables.net-select-bs5/css/select.bootstrap5.min.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <!-- third party css end -->
+
+{% endblock %}
+
+{% block body %}
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Collaborateurs</h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Collaborateurs</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h4 class="header-title">Collaborateurs</h4>
+                          <div class="d-flex justify-content-between align-items-center mb-3">
+                            <a href="{{ path('app_collaborateur_new') }}" class="btn btn-success">
+                                <i class="bi bi-plus-circle"></i> Ajouter un collaborateur
+                            </a>
+                        </div>
+                    </div>
+                    </br> 
+
+                    <table class="table dt-responsive nowrap w-100">
+                        <thead >
+                            <tr >
+                                <th>ID</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Email</th>
+                                <th>Téléphone</th>
+                                <th>Adresse</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for collaborateur in collaborateurs %}
+                                <tr class="text-center">
+                                    <td>{{ collaborateur.id }}</td>
+                                    <td>{{ collaborateur.nomCollaborateur }}</td>
+                                    <td>{{ collaborateur.prenomCollaborateur }}</td>
+                                    <td>{{ collaborateur.emailCollaborateur }}</td>
+                                    <td>{{ collaborateur.telephoneCollaborateur }}</td>
+                                    <td>{{ collaborateur.adresseCollaborateur }}</td>
+                                    <td>
+                                        <a href="{{ path('app_collaborateur_show', {'id': collaborateur.id}) }}" class="btn btn-info btn-sm">
+                                            <i class="bi bi-eye"></i> Voir
+                                        </a>
+                                        <a href="{{ path('app_collaborateur_edit', {'id': collaborateur.id}) }}" class="btn btn-warning btn-sm">
+                                            <i class="bi bi-pencil-square"></i> Modifier
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">Aucun collaborateur trouvé.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                  <!-- end card body-->
+                </div>
+                <!-- end card -->
+              </div>
+              <!-- end col-->
+            </div>
+            <!-- end row-->   
+        </div>
+    </div>
+
+{% endblock %}

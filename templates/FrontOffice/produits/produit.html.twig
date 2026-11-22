@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+
+
+
+
+
+
+
+{% block stylesheets %}
+<link type="text/css" href="{{ asset('assets/Produit/custom.css')}}" rel="stylesheet">
+
+  {% endblock %}          
+   
+   
+  
+   {% block body %}
+  
+    <main class="main">
+        <!-- Portfolio Section -->
+        <section id="portfolio" class="portfolio section">
+            <div class="container">
+                <div class="isotope-layout" data-default-filter="*" data-layout="masonry" data-sort="original-order">
+                    <ul class="portfolio-filters isotope-filters" data-aos="fade-up" data-aos-delay="100">
+                        <li data-filter="*" class="filter-active"><a href="{{ path('app_produits') }}">All</a></li>
+                        <li data-filter=".filter-app" ><a href="{{ path('app_produits_by_categorie', {'categorie': 'végétale'}) }}">Végétale</a></li>
+                        <li data-filter=".filter-product"><a href="{{ path('app_produits_by_categorie', {'categorie': 'animal'}) }}">Animale</a></li>
+                        <li data-filter=".filter-branding" ><a href="{{ path('app_produits_by_categorie', {'categorie': 'matériel'}) }}">Matériel</a></li>
+                    </ul><!-- End Portfolio Filters -->
+
+                    <div class="row gy-4 isotope-container" data-aos="fade-up" data-aos-delay="200">
+                        {% for produit in produits %}
+                            <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-app">
+                                <!-- Afficher l'image du produit -->
+                                <img src="{{ asset('uploads/images/' ~ produit.image|replace({'/uploads/images/': ''})) }}" class="img-fluid" alt="{{ produit.nomProduit }}">
+                                <div class="portfolio-info">
+                                    <!-- Afficher le nom du produit -->
+                                    <h4>{{ produit.nomProduit }}</h4>
+                                    <!-- Afficher la description du produit -->
+                                    <p>{{ produit.descriptionProduit }}</p>
+                                    <a href="{{ asset('uploads/images/' ~ produit.image|replace({'/uploads/images/': ''})) }}" title="{{ produit.nomProduit }}" data-gallery="portfolio-gallery-app" class="glightbox preview-link">
+                                        <i class="bi bi-zoom-in"></i>
+                                    </a>
+                                    <a href="{{ path('app_produits_details', {'id': produit.id}) }}" title="More Details" class="details-link">
+                                        <i class="bi bi-link-45deg"></i>
+                                    </a>
+                                </div>
+                            </div><!-- End Portfolio Item -->
+                        {% endfor %}
+                    </div><!-- End Portfolio Container -->
+                </div>
+            </div>
+        </section>
+    </main>
+        
+ 
+
+    
+</html>
+  {% endblock %}

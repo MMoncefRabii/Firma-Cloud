@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Notifications{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2 class="mb-4">Mes Notifications</h2>
+    <ul class="list-group">
+        {% for notification in notifications %}
+            <li class="list-group-item d-flex justify-content-between align-items-center {% if not notification.viewed %}fw-bold bg-light{% endif %}">
+                <div>
+                    <span class="me-2">
+                        {% if notification.Reservation is not null %}
+                            <i class="bi bi-calendar-check text-primary"></i>
+                        {% else %}
+                            <i class="bi bi-bell text-warning"></i>
+                        {% endif %}
+                    </span>
+                    {{ notification.message }} 
+                    <small class="text-muted d-block">{{ notification.createdAt|date('d/m/Y H:i') }}</small>
+                    
+                   
+                </div>
+                <div>
+                    {% if notification.Reservation is not null %}
+                        <a href="{{ path('app_reservations_show', {'id': notification.Reservation.id}) }}" class="btn btn-sm btn-info">Voir Détails</a>
+                        {% if currentUser == notification.Reservation.Equipement.IdUserP %}
+                            {% if notification.Reservation.Status not in ['accepté', 'rejeté'] %}
+                                <button class="btn btn-success btn-sm accept-reservation" data-id="{{ notification.Reservation.id }}">Accepter</button>
+                                <button class="btn btn-danger btn-sm reject-reservation" data-id="{{ notification.Reservation.id }}">Rejeter</button>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                    <button class="btn btn-outline-secondary btn-sm mark-as-read" data-id="{{ notification.id }}"><i class="bi bi-check"></i></button>
+                    <button class="btn btn-outline-danger btn-sm delete-notification" data-id="{{ notification.id }}"><i class="bi bi-trash"></i></button>
+                </div>
+            </li>
+        {% else %}
+            <li class="list-group-item text-center">Aucune nouvelle notification</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function handleAction(buttonClass, url, callback) {
+            document.querySelectorAll(buttonClass).forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    fetch(url + id, {
+                        method: 'POST',
+                        headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    }).then(response => response.json())
+                      .then(data => {
+                          if (data.success) {
+                              callback(this);
+                          }
+                      });
+                });
+            });
+        }
+
+        handleAction('.mark-as-read', '/notifications/mark-as-read/', button => {
+            button.closest('li').classList.remove('fw-bold', 'bg-light');
+        });
+
+        handleAction('.delete-notification', '/notifications/delete/', button => {
+            button.closest('li').remove();
+        });
+
+        handleAction('.accept-reservation', '/reservations/accept/', button => {
+            button.style.display = 'none';
+            button.closest('li').querySelector('.reject-reservation').style.display = 'none';
+            button.closest('li').style.backgroundColor = '#d4edda';
+        });
+
+        handleAction('.reject-reservation', '/reservations/reject/', button => {
+            button.style.display = 'none';
+            button.closest('li').querySelector('.accept-reservation').style.display = 'none';
+            button.closest('li').style.backgroundColor = '#f8d7da';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Produit Details - Firma{% endblock %}
+
+{% block body %}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Produit Details - Firma</title>
+    <meta name="description" content="">
+    <meta name="keywords" content="">
+
+    <!-- Favicons -->
+    <link href="{{ asset('assets/img/favicon.png') }}" rel="icon">
+    <link href="{{ asset('assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Vendor CSS Files -->
+    <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/aos/aos.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
+
+    <!-- Main CSS File -->
+    <link href="{{ asset('assets/Produit/produit-details.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/Produit/custom.css') }}" rel="stylesheet">
+</head>
+
+<body>
+    <main class="main">
+        <div class="page-title accent-background">
+            <div class="container d-lg-flex justify-content-between align-items-center">
+                <h1 class="mb-2 mb-lg-0">Détails du Produit</h1>
+            </div>
+        </div>
+
+        <section id="portfolio-details" class="portfolio-details section">
+            <div class="container" data-aos="fade-up">
+                <!-- Slider des images du produit -->
+                <div class="portfolio-details-slider swiper init-swiper">
+                    <div class="swiper-wrapper align-items-center">
+                        {% if produit.image %}
+                            <div class="swiper-slide">
+                                <img src="{{ asset('uploads/images/' ~ produit.image|replace({'/uploads/images/': ''})) }}" alt="{{ produit.nomProduit }}">
+                            </div>
+                        {% else %}
+                            <div class="swiper-slide">
+                                <img src="{{ asset('assets/img/portfolio/default.jpg') }}" alt="Image par défaut">
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-pagination"></div>
+                </div>
+
+                <!-- Informations du produit -->
+                <div class="row justify-content-between gy-4 mt-4">
+                    <div class="col-lg-8" data-aos="fade-up">
+                        <div class="portfolio-description">
+                            <h2>{{ produit.nomProduit }}</h2>
+                            <p>{{ produit.descriptionProduit }}</p>
+                            <div class="testimonial-item">
+                                <p>
+                                    <i class="bi bi-quote quote-icon-left"></i>
+                                    <span>Un produit de qualité supérieure.</span>
+                                    <i class="bi bi-quote quote-icon-right"></i>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                        <div class="portfolio-info">
+                            <h3>Informations du Produit</h3>
+                            <ul>
+                                <li><strong>Prix:</strong> {{ produit.prixUnitaire }} dt</li>
+                                <li>
+                                    <strong>Quantité:</strong>
+                                    {% if produit.quantiteProduit > 0 %}
+                                        <div class="quantity-counter">
+                                            <button type="button" class="quantity-btn minus">-</button>
+                                            <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ produit.quantiteProduit }}">
+                                            <button type="button" class="quantity-btn plus">+</button>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-danger">Rupture de stock</span>
+                                    {% endif %}
+                                </li>
+                                <li><strong>Catégorie:</strong> {{ produit.categorieCommande }}</li>
+                                <li>
+                                    {% if produit.quantiteProduit > 0 %}
+                                        <a href="#" class="btn-visit align-self-start add-to-cart" data-id="{{ produit.id }}" 
+                                           data-nom="{{ produit.nomProduit }}" 
+                                           data-prix="{{ produit.prixUnitaire }}"
+                                           data-quantity="1">Ajouter Au Panier</a>
+                                    {% else %}
+                                        <button class="btn-visit align-self-start" disabled>Rupture de stock</button>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Vendor JS Files -->
+    <script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/vendor/aos/aos.js') }}"></script>
+    <script src="{{ asset('assets/vendor/glightbox/js/glightbox.min.js') }}"></script>
+    <script src="{{ asset('assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
+
+    {% block javascripts %}
+        <script src="{{ asset('assets/Produit/produit-details.js') }}"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Définir la fonction dans la portée globale
+                window.updateQuantity = function(change) {
+                    const quantityInput = document.getElementById('quantity');
+                    const addToCartButton = document.querySelector('.add-to-cart');
+
+                    if (quantityInput && addToCartButton) {
+                        let quantity = parseInt(quantityInput.value);
+                        quantity += change;
+
+                        // Assurez-vous que la quantité ne dépasse pas la quantité disponible
+                        if (quantity < 1) quantity = 1;
+                        if (quantity > {{ produit.quantiteProduit }}) quantity = {{ produit.quantiteProduit }};
+
+                        quantityInput.value = quantity;
+                        addToCartButton.setAttribute('data-quantity', quantity);
+                    } else {
+                        console.error("Élément introuvable dans le DOM.");
+                    }
+                };
+
+                // Attacher les événements aux boutons
+                const minusButton = document.querySelector('.quantity-btn.minus');
+                const plusButton = document.querySelector('.quantity-btn.plus');
+
+                if (minusButton && plusButton) {
+                    minusButton.addEventListener('click', function() {
+                        updateQuantity(-1);
+                    });
+
+                    plusButton.addEventListener('click', function() {
+                        updateQuantity(1);
+                    });
+                } else {
+                    console.error("Boutons de quantité introuvables dans le DOM.");
+                }
+
+                // Gestion de l'ajout au panier
+                $(".add-to-cart").click(function(e) {
+                    e.preventDefault(); // Empêche le comportement par défaut du lien
+
+                    // Récupérer les données du produit
+                    let productId = $(this).data("id");
+                    let productName = $(this).data("nom");
+                    let productPrice = $(this).data("prix");
+                    let quantity = $(this).data("quantity"); // Récupère la quantité depuis l'attribut data-quantity
+
+                    // Envoyer les données via AJAX
+                    $.ajax({
+                        url: "{{ path('app_ajouter_au_panier') }}", // Route Symfony pour ajouter au panier
+                        method: "POST",
+                        contentType: "application/json",
+                        data: JSON.stringify({
+                            id: productId,
+                            nom: productName,
+                            prix: productPrice,
+                            quantite: quantity // Ajoute la quantité au panier
+                        }),
+                        success: function(response) {
+                            if (response.success) {
+                                alert("Produit ajouté au panier !");
+                                // Mettre à jour l'interface utilisateur du panier si nécessaire
+                                updateCartUI(response.cart);
+                            } else {
+                                alert(response.message); // Afficher un message d'erreur si la quantité n'est pas disponible
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            alert("Une erreur s'est produite lors de l'ajout au panier.");
+                        }
+                    });
+                });
+
+                // Fonction pour mettre à jour l'interface utilisateur du panier
+                function updateCartUI(cart) {
+                    // Mettez à jour le nombre d'articles dans le panier
+                    $("#cart-count").text(Object.keys(cart).length);
+
+                    // Vous pouvez également rediriger l'utilisateur vers la page du panier
+                    window.location.href = "{{ path('app_produits_card') }}";
+                }
+            });
+        </script>
+    {% endblock %}
+</body>
+</html>
+{% endblock %}

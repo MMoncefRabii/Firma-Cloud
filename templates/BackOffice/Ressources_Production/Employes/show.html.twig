@@ -1,0 +1,114 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Détails Employé{% endblock %}
+
+{% block body %}
+
+        <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Détails Employés </h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Détails</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Employé</h4>
+                    <p class="sub-header">
+                      
+                    </p>
+
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <th>Id Employé :</th>
+                                <td>{{ employe.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nom :</th>
+                                <td>{{ employe.nomEmploye }}</td>
+                            </tr>
+                            <tr>
+                                <th>Prénom :</th>
+                                <td>{{ employe.prenomEmploye }}</td>
+                            </tr>
+                            <tr>
+                                <th>Sexe :</th>
+                                <td>{{ employe.sexeEmploye }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date de naissance:</th>
+                                <td>{{ employe.dateNaissanceEmploye ? employe.dateNaissanceEmploye|date('Y-m-d') : '' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date d'embauche:</th>
+                                <td>{{ employe.dateEmbauche ? employe.dateEmbauche|date('Y-m-d') : '' }}</td>
+                            </tr>
+                            
+                            <tr>
+                            <th>Salaire:</th>
+                                <td>{{ employe.salaire }}</td>
+                            </tr>
+                            <tr>
+                                <th>Fonction:</th>
+                                <td>{{ employe.fonction }}</td>
+                            </tr>
+                            <tr>
+                              <th><img src="{{ asset('uploads/' ~ employe.image) }}" alt="{{ employe.nomEmploye }}" style="max-width: 300px;"></th>
+                              <td>
+                              <div class="d-flex flex-column align-items-end gap-2">
+                                <a href="{{ path('app_employes_edit', {'id': employe.id}) }}">
+                                  <button type="submit" class="btn btn-outline-info waves-effect waves-light">
+                                    Modifier
+                                    <span class="btn-label-right">
+                                      <i class="bx bx-edit-alt"></i>
+                                    </span>
+                                  </button>
+                                </a>
+                                <a>
+                                  {{ include('BackOffice/Ressources_Production/Employes/_delete_form.html.twig') }}
+                                </a>
+                                <a href="javascript:window.history.back();"
+                                style="color: #28a745; font-size: 1rem; text-decoration: underline;">
+                                  Retour à la liste
+                                </a>
+                              </div>
+                              </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+
+                  </div>
+                  <!-- end card-body-->
+                </div>
+                <!-- end card-->
+              </div>
+              <!-- end col-->
+              <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/animale.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+              </div>
+            </div>
+            <!-- end row-->            
+        </div>
+    </div>
+
+{% endblock %}

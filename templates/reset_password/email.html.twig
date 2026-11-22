@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+		<style>:root
+		{
+			--primary-green: #2E7D32;
+			--secondary-green: #4CAF50;
+			--hover-green: #1B5E20;
+			--sky-blue: #87CEEB;
+			--light-green: #E8F5E9;
+			--text-dark: #212121;
+			--error-red: #D32F2F;
+			--border-radius: 12px;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		main {
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: linear-gradient(180deg, var(--sky-blue) 0%, var(--light-green) 100%);
+			font-family: 'Poppins', sans-serif;
+			padding: 1rem;
+			color: var(--text-dark);
+		}
+
+		.confirmation-card {
+			background: white;
+			padding: 2rem;
+			border-radius: var(--border-radius);
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			text-align: center;
+			max-width: 400px;
+			width: 100%;
+		}
+
+		.confirmation-card p {
+			font-size: 1rem;
+			margin-bottom: 1rem;
+		}
+
+		.confirmation-card a {
+			color: var(--primary-green);
+			text-decoration: none;
+			font-weight: bold;
+		}
+
+		.confirmation-card a:hover {
+			color: var(--hover-green);
+		}
+
+		.brand-logo {
+			max-width: 150px;
+			margin-bottom: 1rem;
+		}
+
+		.slogan {
+			font-size: 1.5rem;
+			margin-bottom: 1.5rem;
+			color: var(--primary-green);
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<div class="confirmation-card">
+			<img src="https://media-hosting.imagekit.io//7637eee2a4464d7a/logo-dark.png?Expires=1835810755&Key-Pair-Id=K2ZIVPTIP2VGHC&Signature=yugoQ5tpFTEWDF0h-WDQGmx~FUtDDwo7zir8L~P8bSpM1LOodJ9egOrnxL5~h6QsiC5unhr0NLLPjyAUDPJJ8WGth2vbENOuR25aGE9SANY9M58FhSwBhefQhEF0naG18zUAX1D3LInWuVr9VXZ4y5ukDWuNMszg16d1Upf7jzQ2ABvW0ZwNpqAs6KQNBDyb5dijmGHRTMyOjG3uw1hImLanDVoBgzPg3FEbci2MEsUe6~qZH51739~8l~LKVk1Sn17DNPdEwN158TqBQYWhUVQUT2MVYlJdVmnUxolXqNYshae~2TWvKH6QWq-2s1okhcSgpG2HhWPDDyE0DX5kLA__" alt="FIRMA Logo" class="brand-logo"/>
+
+			<h1 class="slogan">Réinitialisation du mot de passe</h1>
+
+			<p>
+				Pour réinitialiser votre mot de passe, veuillez visiter le lien suivant :
+			</p>
+			<a href="{{ url('app_reset_password', {token: resetToken.token}) }}">{{ url('app_reset_password', {token: resetToken.token}) }}</a>
+			<p>
+				Ce lien expirera dans
+				{{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+			</p>
+			<p>Cordialement,</p>
+		</div>
+	</main>
+</body></html>

@@ -1,0 +1,96 @@
+{{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+<div class="mb-3">
+    {{ form_label(form.nomCollaborateur, 'Nom', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.nomCollaborateur, { 
+        'attr': {'class': form.nomCollaborateur.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Nom du collaborateur'} 
+    }) }}
+    {% if form.nomCollaborateur.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.nomCollaborateur) }}
+        </div>
+    {% endif %}
+</div>
+<div class="mb-3">
+    {{ form_label(form.prenomCollaborateur, 'Prénom', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.prenomCollaborateur, { 
+        'attr': {'class': form.prenomCollaborateur.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Prénom du collaborateur'} 
+    }) }}
+    {% if form.prenomCollaborateur.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.prenomCollaborateur) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.emailCollaborateur, 'Email', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.emailCollaborateur, { 
+        'attr': {'class': form.emailCollaborateur.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Email'} 
+    }) }}
+    {% if form.emailCollaborateur.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.emailCollaborateur) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.telephoneCollaborateur, 'Numéro de téléphone', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.telephoneCollaborateur, { 
+        'attr': {'class': form.telephoneCollaborateur.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Téléphone'} 
+    }) }}
+    {% if form.telephoneCollaborateur.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.telephoneCollaborateur) }}
+        </div>
+        
+    {% endif %}
+</div>
+<div class="mb-3">
+    {{ form_label(form.adresseCollaborateur, 'Adresse', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.adresseCollaborateur, { 
+        'attr': {'class': form.adresseCollaborateur.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Adresse'} 
+    }) }}
+    {% if form.adresseCollaborateur.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.adresseCollaborateur) }}
+        </div>
+        
+    {% endif %}
+</div>
+<div class="mb-3">
+    {{ form_label(form.typeCollaborateur, 'Type', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.typeCollaborateur, { 
+        'attr': {'class': form.typeCollaborateur.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Type'} 
+    }) }}
+    {% if form.typeCollaborateur.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.typeCollaborateur) }}
+        </div>
+        
+    {% endif %}
+</div>
+<!-- Champ d'upload d'image -->
+<div class="col-md-12">
+    {{ form_label(form.image, 'Image du collaborateur :') }}
+    {{ form_widget(form.image, {'attr': {'class': 'form-control'}}) }}
+    {% if form.image.vars.errors|length > 0 %}
+        <div class="alert alert-danger mt-2">
+            {{ form_errors(form.image) }}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Aperçu de l'image -->
+<div class="col-md-12">
+    <img id="previewImage" src="#" alt="Aperçu de l'image" class="img-thumbnail d-none" style="max-width: 200px; max-height: 200px;">
+</div>
+
+
+ 
+</br>
+
+<button class="btn btn-primary" type="submit">
+    Enregistrer
+</button>
+{{ form_end(form) }}

@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une Réservation{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <h1 class="mb-4">Ajouter une Réservation</h1>
+
+        {{ form_start(form, {'attr': {'id': 'reservationForm', 'novalidate': true }}) }}
+
+        <div class="mb-3">
+            {{ form_label(form.date_debut, 'Date de début') }}
+            {{ form_widget(form.date_debut, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="mb-3">
+            {{ form_label(form.date_fin, 'Date de fin') }}
+            {{ form_widget(form.date_fin, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="mb-3">
+            {{ form_label(form.prix_total, 'Prix Total') }}
+            {{ form_widget(form.prix_total, {'attr': {'class': 'form-control', 'readonly': true}}) }}
+        </div>
+        <div class="mb-3">
+            {{ form_label(form.equipement, 'Équipement') }}
+            {{ form_widget(form.equipement, {'attr': {'class': 'form-control', 'readonly': true}}) }}
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Enregistrer</button>
+        <a href="{{ path('app_reservations_index') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Retour</a>
+        {{ form_end(form) }}
+    </div>
+
+    {# Include SweetAlert2 #}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        {% if nextAvailableDate is defined %}
+            Swal.fire({
+                icon: 'error',
+                title: 'Date non disponible',
+                text: 'Cet équipement est déjà réservé pour la période sélectionnée. La prochaine date disponible est: {{ nextAvailableDate }}.',
+            });
+        {% endif %}
+
+        const dateDebut = document.getElementById("reservations_date_debut");
+        const dateFin = document.getElementById("reservations_date_fin");
+        const prixTotal = document.getElementById("reservations_prix_total");
+        const prixParJour = {{ equipement ? equipement.pricePerDay : 0 }};
+
+        function calculerPrix() {
+            if (dateDebut.value && dateFin.value) {
+                const debut = new Date(dateDebut.value);
+                const fin = new Date(dateFin.value);
+
+                if (fin >= debut) {
+                    const diffJours = Math.max(1, Math.ceil((fin - debut) / (1000 * 60 * 60 * 24)));
+                    prixTotal.value = diffJours * prixParJour;
+                } else {
+                    prixTotal.value = 0;
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erreur de date',
+                        text: 'La date de fin doit être après la date de début.',
+                    });
+                }
+            }
+        }
+
+        dateDebut.addEventListener("change", calculerPrix);
+        dateFin.addEventListener("change", calculerPrix);
+
+        // Ensure the form variable is defined before adding event listener
+        const form = document.getElementById("reservationForm");
+        form.addEventListener("submit", function (event) {
+            const debut = new Date(dateDebut.value);
+            const fin = new Date(dateFin.value);
+
+            if (!dateDebut.value || !dateFin.value) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Champ manquant',
+                    text: 'Veuillez remplir toutes les dates.',
+                });
+                event.preventDefault();
+                return;
+            }
+
+            if (fin < debut) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Dates invalides',
+                    text: 'La date de début ne peut pas être après la date de fin.',
+                });
+                event.preventDefault();
+            }
+        });
+    });
+    </script>
+{% endblock %}

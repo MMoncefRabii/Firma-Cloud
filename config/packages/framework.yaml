@@ -1,0 +1,30 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+    annotations: false
+    http_method_override: true
+    handle_all_throwables: true
+    
+
+    # Enables session support. Note that the session will ONLY be started if you read or write from it.
+    # Remove or comment this section to explicitly disable session support.
+    session:
+        
+         # Activer le stockage de la session dans les fichiers
+        handler_id: 'session.handler.native_file'
+        save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
+        # Autres options de session (facultatives)
+        cookie_lifetime: 3600 # Durée de vie du cookie de session en secondes
+        cookie_secure: 'auto' # Cookie sécurisé (HTTPS uniquement)
+        cookie_samesite: 'lax' # Politique SameSite pour les cookies
+
+    #esi: true
+    #fragments: true
+    php_errors:
+        log: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

@@ -1,0 +1,2163 @@
+{% extends 'basebackoffice.html.twig' %}
+
+
+{% block javascripts %}
+            {{ encore_entry_script_tags('app') }}
+            {#% block importmap %}{{ importmap('app') }}{% endblock %#}
+{% endblock %}
+
+
+{% block body %}
+
+	<!-- Vendor CSS Files -->
+	<link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+	<link href="{{asset('assets/vendor/bootstrap-icons/bootstrap-icons.css')}}" rel="stylesheet">
+	<link href="{{asset('assets/vendor/aos/aos.css')}}" rel="stylesheet">
+	<link href="{{asset ('assets/vendor/glightbox/css/glightbox.min.css')}}" rel="stylesheet">
+	<link href="{{ asset ('assets/vendor/swiper/swiper-bundle.min.css')}}" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
+
+	<script src="https://cdn.jsdelivr.net/npm/preact@10.23.2/dist/preact.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/preact@10.23.2/hooks/dist/hooks.umd.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@preact/signals-core@1.8.0/dist/signals-core.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@preact/signals@1.3.0/dist/signals.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/preact@10.23.2/jsx-runtime/dist/jsxRuntime.umd.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/preact@10.23.2/compat/dist/compat.umd.js"></script>
+	
+	<script src="https://cdn.jsdelivr.net/npm/@schedule-x/calendar@2.2.0/dist/core.umd.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@schedule-x/drag-and-drop@2.2.0/dist/core.umd.js"></script>
+	
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@schedule-x/theme-default@2.2.0/dist/index.css">
+	
+
+	<!-- Main CSS File -->
+	<link href="{{asset ('assets/styles/main.css')}}" rel="stylesheet">
+
+	{% block stylesheets %}
+            {{ encore_entry_link_tags('app') }}
+        {% endblock %}
+	<style>
+		.no-radius
+		{
+			border-radius: 0px !important;
+		}
+		.employee-efficiency-wrapper
+		{
+			background-color: white;
+			padding: 5px;
+			border-radius: 10px;
+			border: solid 1px lightgray;
+			width: 800px;
+		}
+		.project-completion-container
+		{
+			border-radius: 10px;
+			padding: 20px;
+			width: fit-content;
+			display:flex;
+			justify-content: center;
+			border: solid 2px lightgray;
+			background: linear-gradient(rgb(250, 250, 250), rgb(245, 245, 245));
+		}
+
+		.project-progress-wrapper
+		{
+			border-radius: 10px;
+			padding: 20px;
+			width: fit-content;
+			display:flex;
+			justify-content: center;
+			background: linear-gradient(green, limegreen);
+		}
+		#projectsCompletionChart
+		{
+			width: 400px !important;
+		}
+		#progressChart
+		{
+			width: 600px !important;
+			
+		}
+		.project-button
+		{
+			border-radius: 60px;
+			background: linear-gradient(rgb(20,20,150), rgb(20,20,190));
+			width: 300px;
+		}
+		.burndown-button
+		{
+			border-radius: 60px;
+			background: linear-gradient(rgb(20, 150, 94), rgb(20, 190, 68));
+			width: 300px;
+		}
+		.weather-button
+		{
+			border-radius: 60px;
+			background: linear-gradient(rgb(20,20,150), rgb(20,20,190));
+			width: 300px;
+		}
+		.weather-widget-menu
+		{
+			box-shadow: rgba(0, 0, 0, 0) 0px 0px 2px;
+    			border: 1px solid rgba(0, 0, 0, 0);
+			background-color: rgba(0, 0, 0, 0.0) !important;
+			max-height: 500px !important;
+			transition: opacity 0.4s ease, transform 0.4s ease;
+		}
+		.weather-widget 
+		{
+			color:white;
+			font-weight: 200;
+			background: linear-gradient(rgb(50,50,190), rgb(10,10,200));
+			padding: 10px;
+			border-radius: 10px;
+			box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+			text-align: center;
+		}
+
+		#loading 
+		{
+			margin-top: 20px;
+			font-style: italic;
+			color: #666;
+		}
+
+		#weather-container 
+		{
+			color: black;
+			display: flex;
+			flex-direction: row;
+			margin-top: 20px;
+		}
+		.weather-title
+		{
+			/*background-color: rgb(20,20,164);
+			border: solid 1px rgb(20,20,190);*/
+			border-radius : 60px;
+		}
+		.weather-day 
+		{
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			width: 100px;
+			background: linear-gradient(#fefefe, #ddd);
+			margin: 3px;
+			border-radius: 10px;
+			border: solid 1px lightgray;
+			margin-bottom: 10px;
+			padding: 12px;
+			border-bottom: 1px solid #ddd;
+		}
+
+		.weather-day:last-child 
+		{
+			border-bottom: none;
+		}
+
+		.weather-day i 
+		{
+			font-size: 2rem;
+			margin-top: 10px;
+			color: #007BFF;
+		}
+
+		body
+		{
+			zoom : 1;
+		}
+		.white-task
+		{
+			background-color: whitesmoke;
+			color		: black;
+			box-shadow	: inset 0px -5px 5px rgba(199, 199, 199, 0.5) !important;
+
+		}
+
+		.white-task:hover
+		{
+			background-color: rgb(160, 160, 160);
+			color: white;
+
+		}
+		.zoom-10
+		{
+			zoom: 1.0;
+		}
+		.zoom-8
+		{
+			zoom: 0.8;
+		}
+		.bolder-font
+		{
+			font-weight: 500;
+		}
+
+		/* ANIMATING THE PROGRESS BAR */
+		.progress-bar
+		{
+			transition: all 0.2s ease-in-out;
+		}
+
+		.progress-container
+		{
+			background-color: rgb(212, 255, 225);
+			color		: rgb(11, 207, 96);
+			font-weight	: bold;
+			font-size	: small;
+			width		: 196px;
+			height		: 40px;
+			border-radius	: 60px;
+			border		: solid 2px rgb(11, 207, 96);
+		}
+		.button-and-progression-wrapper
+		{
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+		.employee-dropdown
+		{
+			max-height : 300px;
+			overflow-y : scroll;
+		}
+		.scale-down-half
+		{
+			transform: scale(0.8);
+		}
+		.container-desired-width
+		{
+			width: 1600px !important;
+		}
+		.min-w
+		{
+			min-width: 1600px !important;
+		}
+		.big-icon
+		{
+			font-size: 200;
+		}
+		.modal-icon-container
+		{
+			width  : 300px;
+			height : 300px;
+		}
+		.removing {
+			opacity: 0;
+			/*transform: translateY(-50px);*/
+			transform: scale(0.25);
+		}
+		.tasks-wrapper
+		{
+			display		: flex;
+			flex-direction	: column;
+			min-height	: 300px;
+			/*height : 200px;*/
+		}
+		.task-button
+		{
+			cursor		: grab;
+			height		: 96px;
+			border-radius	: 10px;
+			transition	: all 0.2s ease-in-out;
+    			overflow	: hidden;
+			border		: solid 1px rgb(156, 156, 156) !important;
+			opacity		: 1.0 !important;
+			/*transition: all 0.25s ease-in-out;*/
+		}
+		.task-button .dragging
+		{
+			opacity	: 1.0;
+			cursor	: grabbing !important;
+		}
+		.task-button .hovered 
+		{
+			transform	: scale(1.1);
+			background-color: rgb(117, 117, 117);
+			color		: whitesmoke;
+			transition	: all 0.2s ease-in-out;
+		}
+		.task-edit-button
+		{
+			background-color: rgb(47, 68, 221);
+			color 		: white;
+			margin-right    : 3px;
+			display		: flex;
+			justify-content : center;
+			align-items	: center;
+			height 		: 30px;
+			width  		: 30px;
+			border: solid 1px rgba(113, 113, 113, 0);
+		}
+		.task-delete-button
+		{
+			/*border		: solid 1px rgb(178, 32, 32);*/
+			background-color: rgb(230, 39, 39);
+			display		: flex;
+			justify-content : center;
+			align-items     : center;
+			height 		: 30px;
+			width  		: 30px;
+			border: solid 1px rgba(113, 113, 113, 0);
+		}
+		.task-emboss-orange
+		{
+			box-shadow: inset 0px -5px 5px rgba(255, 102, 14, 0.5) !important;
+		}
+		.task-emboss-blue
+		{
+			box-shadow: inset 0px -5px 5px rgba(13, 110, 255, 0.5) !important;
+		}
+		.task-emboss-green
+		{
+			box-shadow: inset 0px -5px 5px rgba(8, 255, 140, 0.5) !important;
+		}
+
+		.custom-scrollbar
+		{
+			overflow: overlay;
+		}
+		.custom-scrollbar::-webkit-scrollbar 
+		{
+			width: 8px; 
+		}
+
+		.custom-scrollbar::-webkit-scrollbar-track {
+			background:rgba(61, 67, 243, 0);
+			border-radius: 10px;
+		}
+
+		.custom-scrollbar::-webkit-scrollbar-thumb 
+		{
+			background:rgb(80, 80, 80); 
+			/*border-radius: 10px;*/
+		}
+
+		.custom-scrollbar::-webkit-scrollbar-thumb:hover 
+		{
+			background:rgb(65, 65, 65); 
+		}
+
+		.example-wrapper {
+			margin: 1em auto;
+			max-width: 800px;
+			width: 95%;
+			font: 18px / 1.5 sans-serif;
+		}
+		.example-wrapper code {
+			background: #F5F5F5;
+			padding: 2px 6px;
+		}
+		.text-light-small
+		{
+			font-size   :  13px;
+			font-weight :  100;
+		}
+		.bg-lightgray
+		{
+			background-color: #f1f1f1;
+		}
+
+		#loading-spinner 
+		{
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(255, 255, 255, 0.8);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			z-index: 1050;
+		}
+
+		body.loaded #content 
+		{
+			visibility: visible;
+		}
+
+		body.loaded #loading-spinner 
+		{
+			display: none;
+		}
+		
+		#content {
+			visibility: hidden;
+		}
+		.agri-navbar
+		{
+			padding: 5px;
+			display: flex;
+			justify-content: space-around;
+			align-items: center;
+			
+			width: 100%;
+			height: 64px;
+			background-color: whitesmoke;
+			border-bottom: solid 1px lightgray;
+		}
+		.logo-container
+		{
+			width : 200px;
+		}
+		.profile-utils
+		{
+			width : 200px;
+		}
+		a:link
+		{
+			text-decoration: none;
+		}
+		.dropdown-menu 
+		{
+			max-height: 200px;
+			overflow-y: auto;
+		}
+
+		.floating-plus 
+		{
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width : 32px;
+			height: 32px;
+			border-radius: 60px;
+			background-color: rgb(29, 132, 63);
+			position: absolute;
+			font-size: 20px;
+			color: whitesmoke;
+			font-weight: 200;
+			opacity: 1;
+			animation: floatUp 1s ease-out forwards;
+		}
+
+		@keyframes floatUp 
+		{
+			0% {
+				transform: translateY(0);
+				opacity: 1;
+			}
+			100% {
+				transform: translateY(-50px);
+				opacity: 0;
+			}
+
+		}
+	</style>
+
+
+	<!-- Loading Spinner -->
+	<div id="loading-spinner">
+		<div class="spinner-border text-primary" role="status">
+		<span class="visually-hidden">Loading...</span>
+		</div>
+	</div>
+
+<!--
+ <div class="agri-navbar">
+	<div class="logo-container">
+		<img src={{ asset ('assets/img/logo.png') }} width="72px"/>
+	</div>
+	<div class="navbar-options">
+		<div class="btn btn-dark"> OPTION </div>
+		<div class="btn btn-dark"> OPTION </div>
+		<div class="btn btn-dark"> OPTION </div>
+	</div>
+	<div class="profile-utils">
+		<div class="btn btn-primary"> PROFILE</div>
+		<div class="btn btn-primary"> NOTIF  </div>
+	</div>
+</div>
+-->
+
+<!--
+<div class="project-progress-wrapper">
+	<canvas id="progressChart"></canvas>
+</div>
+-->
+
+<!--
+<div class="project-completion-container">
+    <canvas id="projectsCompletionChart"></canvas>
+</div>
+-->
+
+
+<div class="container zoom-8 container-desired-width min-w my-4">
+
+	<!--
+	<nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+			<ol class="breadcrumb text-primary m-3">
+				<li class="breadcrumb-item">
+					<a href="#">Home</a>
+				</li>
+				<li class="breadcrumb-item" aria-current="page"> <a href="/activity">Activités</a> </li>
+				<li class="breadcrumb-item active" aria-current="page">{{ current_project.name }}</li>
+			</ol>
+	</nav>
+	-->
+	
+
+	<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb" aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="#">Home</a>
+			</li>
+			<li class="breadcrumb-item" aria-current="page"> <a href="/activity">Activités</a> </li>
+			<li class="breadcrumb-item active" aria-current="page">{{ current_project.name }}</li>
+		</ol>
+	</nav>
+
+	<div class="container w-100 min-w bg-light p-5 my-1 border">
+
+		
+
+		<!--
+		<hr/>
+		-->
+
+		{% set totalTasks     = tasks|length %}
+		{% set completedTasks = tasks|filter(task => task.state.value == 2)|length %}
+
+		
+
+
+		{% if projects|length > 0 %}
+		<div class="d-flex justify-content-between">
+			<div class="dropdown">
+				<button class="btn btn-lg btn-primary dropdown-toggle project-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+					Projet Courant
+				</button>
+				<ul class="dropdown-menu">
+					{% for project in projects %}
+
+						<li>
+							<button class="dropdown-item" type="button">
+								<a href="/activity/project/{{ project.id }}">
+									<i class="bi bi-kanban"></i>
+									<span> {{project.name}} </span>
+								</a>
+							</button>
+						</li>
+
+					{% endfor %}
+					<!--
+					<li>
+						<button class="dropdown-item" type="button">
+							<i class="bi bi-kanban"></i>
+							Autre Projet</button>
+					</li>
+					<li>
+						<button class="dropdown-item" type="button">
+							<i class="bi bi-kanban"></i>
+							Autre Projet</button>
+					</li>
+					<li>
+						<button class="dropdown-item" type="button">
+							<i class="bi bi-kanban"></i>
+							Autre Projet</button>
+					</li>
+					-->
+				</ul>
+			</div>
+
+			<!-- BURNDOWN WIDGET -->
+			<div class="dropdown">
+				<button class="btn btn-lg btn-success dropdown-toggle burndown-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+					<i class="bi bi-graph-down"></i>
+					<span> Burndown Chart </span>
+				</button>
+				<div class="dropdown-menu weather-widget-menu"> 
+					<div class="project-progress-wrapper">
+						<canvas id="progressChart"></canvas>
+					</div>
+				</div>
+			</div>	
+
+			<!-- BURNDOWN WIDGET -->
+
+			<!-- WEATHER WIDGET -->
+			<div class="dropdown">
+				<button class="btn btn-lg btn-primary dropdown-toggle weather-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+					<i class="bi bi-brightness-high-fill"></i>
+					<span> Prévisions Meteo </span>
+				</button>
+				<div class="dropdown-menu weather-widget-menu"> 
+					<div class="weather-widget">
+						<span class="weather-title" style="font-weight:100;">Prévisions Météo sur 5 Jours</span>
+						<!--<div id="loading">Chargement des données météo...</div>-->
+						<div id="weather-container"></div>
+
+					</div>
+				</div>
+			</div>	
+
+			<!-- WEATHER WIDGET -->
+			<div>
+				
+				<button class="btn btn-danger d-inline-flex align-items-center m-1">
+					<i class="bi bi-exclamation-triangle-fill mx-1"></i>
+					<div class="vertical-line bg-light"> </div>
+					<span>Deadline: {{ current_project.deadline|date("Y-m-d")}}</span>
+				</button>
+				
+				<!--
+				<button class="btn btn-danger d-inline-flex align-items-center m-1" type="button" data-bs-toggle="modal" data-bs-target="#delete-project-modal">
+					Supprimer Ce Project
+					<i class="bi bi-trash3 mx-2"></i>
+				</button>
+				-->
+			</div>
+		</div>
+
+		<hr/>
+		<div class="button-and-progression-wrapper w-100 d-flex justify-content-space-between">
+			<!-- Button trigger modal -->
+			<button class="btn btn-dark d-inline-flex align-items-center m-1 p-3" type="button" data-bs-toggle="modal" data-bs-target="#add-task-modal">
+				Ajouter Tâche
+				<i class="bi bi-plus-square mx-2"></i>
+			</button>
+			<div class="progress-container d-flex align-items-center justify-content-center p-2">
+				<i class="bi bi-graph-up"></i>
+				<div class="vertical-line bg-success"></div>
+				{% if totalTasks != 0 %}
+					
+					<span class="progress-percentage">Progression: {{ (completedTasks / totalTasks * 100)|round(2) }}% </span>
+
+				{% else %}
+
+					<span class="progress-percentage">Progression: 0% </span>
+
+				{% endif %}
+
+			</div>
+		</div>
+		<!--                       -->
+		<!--                       -->
+		{% set add_new_task_path = path('app_task_index') ~ '/new' %}
+		<!--                       -->
+		<!-- Modal For adding task -->
+		<div class="modal fade" id="add-task-modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header bg-primary">
+						<h1 class="modal-title fs-5 text-light" id="staticBackdropLabel"> <i class="bi bi-plus-lg mx-2 text-light"></i> Ajouter Une Tâche</h1>
+						<button type="button" class="btn-close bg-light" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<!-- FORM -->
+					<!-- FORM -->
+					<!--<form method="post" action="{{add_new_task_path}}" class="needs-validation" novalidate>-->
+					<form id="add-task-form" class="needs-validation" novalidate>
+						<div
+							class="modal-body">
+							<!-- MODAL_BODY -->
+
+							<input type="hidden" name="project_id" value="{{ current_project.id }}">
+
+							<div class="input-group mb-3">
+								<span class="input-group-text has-validation" id="inputGroup-sizing-default">Nom Du Tâche</span>
+								<input type="text" minlength="5" maxlength="64" class="form-control" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" name="name" required>
+								<div class="invalid-feedback">
+									Veuillez Choisir Un Nom Pour La Tache
+								</div>
+							</div>
+
+							<!-- Description -->
+							<div class="mb-3">
+								<label for="exampleFormControlTextarea1" class="form-label"> <i class="bi bi-chat-left-dots"></i> Description</label>
+								<textarea class="form-control" id="exampleFormControlTextarea1" maxlength="1024" rows="3" name="description"></textarea>
+							</div>
+							<!-- Description -->
+
+							<!-- Priority Range -->
+							<label for="task-priority-range" class="form-label"> <i class="bi bi-boxes"></i> Priorité</label>
+							<input type="range" class="form-range" min="0" max="2" id="task-priority-range" name="priority"/>
+							<!-- Priority Range -->
+							<hr/>
+							<!-- Assign Employee -->
+							
+							<div class="d-flex justify-content-between flex-column">
+								<div class="d-flex justify-content-between flex-row">
+									<span class="d-flex align-items-center">
+										<i class="bi bi-arrow-return-right"></i>
+										Assigné a
+									</span>
+								<!-- EMPLOYEE DROPDOWN MENU -->
+									<div class="dropdown">
+										<button class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+											<i class="bi bi-person-fill"></i>
+											<span id="employee-dropdown-title">Selectionner Un Employée</span>
+										</button>
+										<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+										<li>
+											<input type="text" class="form-control" id="dropdownSearch" placeholder="Search...">
+										</li>
+										<li><hr class="dropdown-divider"></li>
+											{% for employee in employees %}
+												<li>
+													<a onclick="selectOption(this)" data-id="{{ employee.id }}"class="dropdown-item" href="#">
+														{{ employee.nomEmploye }} 
+													</a>
+												</li>
+											{% endfor %}
+										</ul>
+									</div>
+								</div>
+								
+								<p id="errorMessage" class="text-danger mt-2" style="display: none;">Aucun Employée Selectionné</p>
+
+								<input type="hidden" id="selectedEmployeeId" name="employee">
+
+								<!-- EMPLOYEE DROPDOWN MENU -->
+								<!--
+								<div class="btn-group">
+									<button type="button" class="btn btn-light border w-75 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+										<i class="bi bi-person-fill"></i>
+										Employée
+									</button>
+									<ul class="dropdown-menu employee-dropdown">
+										<li><h6 class="dropdown-header">Employées</h6></li>
+											{% for employee in employees %}
+												<li><a class="dropdown-item" href="#"> {{ employee.nomEmploye }} </a></li>
+											{% endfor %}
+										<li><hr class="dropdown-divider"></li>
+										<li><a class="dropdown-item" href="#">Autres ...</a></li>
+									</ul>
+								</div>
+								-->
+							</div>
+							
+							<!-- Assign Employee -->
+							<hr/>
+
+							<span class="my-2">Type</span>
+							
+							<ul class="list-group">
+								<li class="list-group-item p-3">
+									<input class="form-check-input me-1" type="radio" name="type" value="0" id="firstRadio" checked>
+									<label class="form-check-label w-75" for="firstRadio">Agriculturel</label>
+								</li>
+								<li class="list-group-item p-3">
+									<input class="form-check-input me-1" type="radio" name="type" value="1" id="secondRadio">
+									<label class="form-check-label w-75" for="secondRadio">Medical</label>
+								</li>
+								<li class="list-group-item p-3">
+									<input class="form-check-input me-1" type="radio" name="type" value="2" id="thirdRadio">
+									<label class="form-check-label w-75" for="thirdRadio">Maintenance</label>
+								</li>
+							</ul>
+
+							
+							<!--
+							<div class="col-4 w-100">
+								<div class="list-group " id="list-tab" role="tablist">
+									<a class="list-group-item list-group-item-action active" id="list-home-list" data-bs-toggle="list" href="#list-home" role="tab" aria-controls="list-home">Agriculturel</a>
+									<a class="list-group-item list-group-item-action" id="list-profile-list" data-bs-toggle="list" href="#list-profile" role="tab" aria-controls="list-profile">Medical</a>
+									<a class="list-group-item list-group-item-action" id="list-messages-list" data-bs-toggle="list" href="#list-messages" role="tab" aria-controls="list-messages">Maintenance</a>
+								</div>
+							</div>
+							-->
+							
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+							<button onclick="validateSelection()" type="submit" class="btn btn-success">Confirmer</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- Modal For Editing task -->
+
+		<!--                       -->
+		<!--       **TODO**        -->
+		{% set edit_task_path = path('app_task_index') ~ '/id/edit' %}
+		<!--                       -->
+		<!-- Modal For Editing task -->
+		<div id="edit-task-modal-container"> </div>
+		<!-- Modal For Editing task -->
+
+		<!-- Path for task deletion -->
+		<!--                       -->
+		{% set delete_task_path = path('app_task_index') ~ '/id' %}
+		<!--                       -->
+		<!-- Path for task deletion -->
+
+    		<!-- Modal For deleting task -->
+		<div id="delete-task-modal-container"> </div>
+		<!-- Modal For deleting task -->
+
+
+
+		<!-- Path for project deletion -->
+		<!-- **TODO**                  -->
+		<!-- **TODO**                  -->
+		{% set delete_task_path = path('app_task_index') ~ '/id' %}
+		<!--                       -->
+		<!-- Path for project deletion -->
+
+    		<!-- Modal For deleting project -->
+		<div id="delete-project-modal-container"> </div>
+		<!-- Modal For deleting project -->
+
+    		<!-- Modal For adding projet -->
+		<!--
+		<div class="modal fade" id="add-project-modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header bg-dark">
+						<h1 class="modal-title fs-5 text-light" id="staticBackdropLabel">Ajouter Un Nouveau Projet</h1>
+						<button type="button" class="btn-close bg-light" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form class="needs-validation" novalidate>
+						<div
+							class="modal-body">
+
+							<div class="input-group mb-3">
+								<span class="input-group-text has-validation" id="inputGroup-sizing-default">Nom Du Projet</span>
+								<input type="text" minlength="5" maxlength="64" class="form-control" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" required>
+								<div class="invalid-feedback">
+									Veuillez Choisir Un Nom Pour Le Projet.
+								</div>
+							</div>
+							
+						<div class="mb-3">
+							<label for="exampleFormControlTextarea1" class="form-label"><i class="bi bi-chat-left-dots"></i> Description</label>
+							<textarea class="form-control" name="description" id="exampleFormControlTextarea1" maxlength="1024" rows="3"></textarea>
+						</div>
+						<div class="input-group mb-3">
+							<span class="input-group-text" id="basic-addon1"><i class="bi bi-calendar4-event"></i> Deadline</span>
+							<input type="text" name="deadline" id="project-deadline-input" class="form-control" placeholder="Date" aria-label="Date" aria-describedby="basic-addon1" required>
+							<div class="invalid-feedback">
+								Deadline non valide.
+							</div>
+						</div>
+
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+							<button type="submit" class="btn btn-primary">Confirmer</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		-->
+		<!-- Modal For adding project -->
+
+
+
+		<!-- Tasks View -->
+		<!-- Tasks View -->
+		
+		<div class="progress my-2" style="height: 8px;">
+			{% if totalTasks != 0 %}
+				<div class="progress-bar bg-success" role="progressbar" style="width: {{ (completedTasks / totalTasks * 100)|round(2) }}%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+			{% else %}
+				<div class="progress-bar bg-success" role="progressbar" style="width: 0%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+			{% endif %}
+		</div>
+
+
+		<div class="card-group" style="max-height : 600px;">
+
+			<div class="tasks-container card text-center">
+				<div class="card-header bg-primary text-light">
+					<i class="bi bi-stopwatch"></i>
+					En Attente
+				</div>
+				<div class="card-body bg-lightgray overflow-auto custom-scrollbar" style="max-height: 400px; min-height: 400px;">
+					<div class="tasks-wrapper pending vstack gap-2 col-md-10 mx-auto">
+						{% for task in tasks %}
+							{% if task.state.value == constant('App\\Entity\\Enum\\State::PENDING').value %}
+
+							<div  id="task-{{task.id}}" data-id="{{ task.id }}" draggable="true" class="btn task-button shadow-sm d-flex justify-content-between align-items-center white-task">
+								<span id="task-text-{{task.id}}" class="w-50">{{ task.name }}</span>
+
+								<div class="vertical-line bg-light"></div>
+
+								<div class="d-flex flex-row-reverse scale-down-half">
+									<button type="button" class="btn btn-dark task-delete-button" data-id="{{task.id}}">
+										<i class="bi bi-trash3"></i>
+										<!--<i class="bi bi-x"></i>-->
+									</button>
+									<button type="button" class="btn btn-light task-edit-button" data-id="{{task.id}}">
+										<!--<i class="bi bi-three-dots"></i>-->
+										<i class="bi bi-pencil"></i>
+									</button>
+								</div>	
+							</div>
+
+							{% endif %}
+						{% endfor %}
+						<!--
+							<button type="button task" draggable="true" class="btn btn-primary">Tache 2</button>
+							<button type="button task" draggable="true" class="btn btn-primary">Tache 3</button>
+						-->
+					</div>
+				</div>
+				<div class="card-footer text-muted">
+					Taches Restants:
+					{% set DoneTasks = tasks|filter(e => e.state.value == constant('App\\Entity\\Enum\\State::PENDING').value) %}
+					<span class="badge pending-count text-bg-primary">{{ DoneTasks|length }}</span>
+				</div>
+			</div>
+
+			<div class="tasks-container card  text-center">
+				<div class="card-header text-light" style="background-color: orange">
+					<i class="bi bi-hourglass-split"></i>
+					En Cours
+				</div>
+				<div class="card-body bg-lightgray overflow-auto custom-scrollbar" style="max-height: 400px; min-height: 400px;">
+					<div class="tasks-wrapper ongoing vstack gap-2 col-md-10 mx-auto">
+						{% for task in tasks %}
+							{% if task.state.value == constant('App\\Entity\\Enum\\State::PROGRESS').value %}
+							<div  id="task-{{task.id}}" data-id="{{ task.id }}" draggable="true" class="btn task-button shadow-sm d-flex justify-content-between align-items-center white-task">
+								<span id="task-text-{{task.id}}" class="w-50">{{ task.name }}</span>
+
+								<div class="vertical-line bg-light"></div>
+								
+								<div class="d-flex flex-row-reverse scale-down-half">
+									<button type="button" class="btn btn-dark task-delete-button" data-id="{{task.id}}">
+										<i class="bi bi-trash3"></i>
+										<!--<i class="bi bi-x"></i>-->
+									</button>
+									<button type="button" class="btn btn-light task-edit-button" data-id="{{task.id}}">
+										<!--<i class="bi bi-three-dots"></i>-->
+										<i class="bi bi-pencil"></i>
+									</button>
+								</div>
+								
+							</div>
+							{% endif %}
+						{% endfor %}
+					</div>
+				</div>
+				<div class="card-footer text-muted">
+					Taches En Cours:
+					{% set DoneTasks = tasks|filter(e => e.state.value == constant('App\\Entity\\Enum\\State::PROGRESS').value) %}
+					<span class="badge text-bg-primary">{{ DoneTasks|length }}</span>
+				</div>
+			</div>
+
+			<div class="tasks-container card text-center">
+				<div class="card-header bg-success text-light">
+					<i class="bi bi-check2-circle"></i>
+					Accompli
+				</div>
+				<div class="card-body bg-lightgray overflow-auto custom-scrollbar" style="max-height: 400px; min-height: 400px;">
+					<div class="tasks-wrapper complete vstack gap-2 col-md-10 mx-auto">
+						{% for task in tasks %}
+							{% if task.state.value == constant('App\\Entity\\Enum\\State::COMPLETE').value %}
+							<div  id="task-{{task.id}}" data-id="{{ task.id }}" draggable="true" class="btn task-button shadow-sm d-flex justify-content-between align-items-center white-task">
+								
+								
+
+								<span id="task-text-{{task.id}}" class="w-50">{{ task.name }}</span>
+								
+								<div class="vertical-line bg-light"></div>
+
+								<div class="d-flex flex-row-reverse scale-down-half">
+									<button type="button" class="btn btn-dark task-delete-button" data-id="{{task.id}}">
+										<i class="bi bi-trash3"></i>
+										<!--<i class="bi bi-x"></i>-->
+									</button>
+									<button type="button" class="btn btn-light task-edit-button" data-id="{{task.id}}">
+										<!--<i class="bi bi-three-dots"></i>-->
+										<i class="bi bi-pencil"></i>
+									</button>
+								</div>
+
+								
+								
+							</div>
+							{% endif %}
+						{% endfor %}
+					</div>
+				</div>
+				<div class="card-footer text-muted">
+					Taches Accompli:
+					{% set DoneTasks = tasks|filter(e => e.state.value == constant('App\\Entity\\Enum\\State::COMPLETE').value) %}
+					<span class="badge text-bg-success">{{ DoneTasks|length }}</span>
+				</div>
+			</div>
+
+		</div>
+		<hr/>
+
+
+		<!-- Activity -->
+
+		<!--
+		  <div class="activity-container d-flex">
+		
+		
+		    <div class="tasks-container card text-center">
+		      <div class="card-header">
+		        Taches
+		      </div>
+		      <div class="card-body">
+		        <div class="vstack gap-2 col-md-5 mx-auto">
+		            <button type="button" class="btn btn-outline-secondary">Task 1</button>
+		            <button type="button" class="btn btn-outline-secondary">Task 2</button>
+		            <button type="button" class="btn btn-outline-secondary">Task 3</button>
+		        </div>
+		      </div>
+		      <div class="card-footer text-muted">
+		        Taches Restants: 3
+		      </div>
+		    </div>
+		    -->
+
+		<!--
+		    <div class="tasks-container container border border-secondary text-bg-light rounded p-4">
+		      <div class="d-flex justify-content-center"> En cours </div>
+		      <hr/>
+		      <div class="vstack gap-2 col-md-5 mx-auto">
+		        <button type="button" class="btn btn-outline-secondary">Task 1</button>
+		        <button type="button" class="btn btn-outline-secondary">Task 2</button>
+		        <button type="button" class="btn btn-outline-secondary">Task 3</button>
+		      </div>
+		    </div>
+		
+		    <div class="tasks-container container border border-secondary text-bg-light rounded p-4">
+		      <div class="d-flex justify-content-center"> Accompli </div>
+		      <hr/>
+		      <div class="vstack gap-2 col-md-5 mx-auto">
+		        <button type="button" class="btn btn-outline-secondary">Task 1</button>
+		        <button type="button" class="btn btn-outline-secondary">Task 2</button>
+		        <button type="button" class="btn btn-outline-secondary">Task 3</button>
+		      </div>
+		    </div>
+		    -->
+    
+    <!-- -->
+    <div class="card-group">
+      <!-- Activity Summary -->
+      <div class="card text-center w-50">
+
+      	<div class="card-header bg-lightgray d-flex align-items-center">
+    		<i class="bi bi-clock-history"></i>
+		<div class="vertical-line"></div>
+		<span class="bolder-font">Historique D'Activités</span> 
+  	</div>
+
+	<!--
+        <div class="activity-summary d-flex align-items-center bg-light p-3 w-50">
+	</div>
+        <hr/>
+	-->
+
+	<div class="card-body overflow-auto custom-scrollbar" style="max-height: 650px;">
+		<div class="steps-vertical">
+		{% if tasks|length > 0 %}
+			
+			{% for task in tasks %}
+
+				{% if task.state.value == constant('App\\Entity\\Enum\\State::COMPLETE').value %}
+				<div class="step-vertical complete">
+					<div class="step-vertical-icon">
+						<i class="bi bi-check-circle-fill"></i>
+					</div>
+					<div class="step-vertical-content d-flex flex-column justify-content-start">
+						<div class="d-flex justify-content-start">{{ task.name }}</div>
+						<span class="text-light-small d-flex justify-content-start align-items-center">
+							Tache Accompli avec success a
+							{% if task.endDate is not null %}
+								<span class="btn btn-success mx-2" style="font-size: x-small;"> {{task.endDate|date("Y-m-d")}} </span>
+							{% endif %}
+						</span>
+					</div>
+				</div>
+				{% endif %}
+			{% endfor %}
+
+			{% for task in tasks %}
+				{% if task.state.value == constant('App\\Entity\\Enum\\State::PROGRESS').value %}
+				<div class="step-vertical active">
+					<div class="step-vertical-icon">
+						<i class="bi bi-check-circle-fill"></i>
+					</div>
+					<div class="step-vertical-content d-flex flex-column justify-content-start">
+						<div class="d-flex justify-content-start">{{task.name}}</div>
+						<span class="text-light-small d-flex justify-content-start">En Cours</span>
+					</div>
+				</div>
+				{% endif %}
+			{% endfor %}
+
+			{% for task in tasks %}
+				{% if task.state.value == constant('App\\Entity\\Enum\\State::PENDING').value %}
+				<div class="step-vertical">
+					<div class="step-vertical-icon">
+						<i class="bi bi-check-circle-fill"></i>
+					</div>
+					<div class="step-vertical-content d-flex flex-column justify-content-start">
+						<div class="d-flex justify-content-start">{{task.name}}</div>
+						<span class="text-light-small d-flex justify-content-start">En Attente</span>
+					</div>
+				</div>
+				{% endif %}
+			{% endfor %}
+
+		{% else %}
+			<div class="container-fluid w-100 h-75 linear-light-bg d-flex flex-column justify-content-center align-items-center">
+				<i class="bi text-dark big-icon bi-box-seam"></i>
+				<hr/>
+				<span class="bolder-font" style="color: #555"> Aucun Activité Trouvé !</span>
+			</div>
+		{% endif %}
+		</div>
+		<!-- Steps Vertical -->
+
+        </div>
+
+	<div class="card-footer text-muted">
+		Taches Restants
+		{% set filteredTasks = tasks|filter(e => e.state.value != constant('App\\Entity\\Enum\\State::COMPLETE').value) %}
+		<span class="badge text-bg-primary">{{ filteredTasks|length }}</span>
+	</div>
+          
+          
+      </div>
+      <!-- Activity Summary -->
+
+      <!--Calendar -->
+      
+        <div class="card w-50 ">
+
+		<div class="card-header bg-lightgray d-flex align-items-center">
+			<i class="bi bi-calendar4-week"></i>
+			<div class="vertical-line"></div>
+			<span class="bolder-font">Calendrier des projets</span> 
+  		</div>
+
+		<div class="card-body">
+			<div  class='calendar w-100 h-100'>
+			</div>
+		</div>
+
+		<div class="card-footer text-muted">
+			Projets en cours
+			<span class="badge text-bg-danger">{{ projects|length }}</span>
+		</div>
+        </div>
+	
+      <!--Calendar -->
+      <!-- Weather -->
+
+	<!-- TOAST -->
+	<div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
+		<div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+			<div class="toast-header d-flex align-items-center">
+				<i class="h2 bi bi-check-circle-fill text-success mx-2"></i>
+				<strong class="me-auto">Mise à Jour</strong>
+				<small>Maintenant</small>
+				<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+			</div>
+			<div class="toast-body">
+				Tache mis a jour avec success !
+			</div>
+		</div>
+	</div>
+	<!-- TOAST -->
+
+     	 <!-- Weather -->
+	</div>
+	<!-- -->
+
+		</div>
+
+	</div>
+	{% else %}
+
+	<div>
+		<span> AUCUN PROJECT ! </span>
+
+		<button class="btn btn-dark d-inline-flex align-items-center m-1" type="button" data-bs-toggle="modal" data-bs-target="#add-project-modal">
+			Nouveau Projet
+			<i class="bi bi-plus-lg mx-2"></i>
+		</button>
+
+	</div>
+
+	{% endif %}
+
+
+	</div>
+</div>
+
+
+  <script>
+	function showFloatingPlus(element) 
+	{
+		let plusOne = document.createElement("div");
+		plusOne.textContent = "+1";
+		plusOne.classList.add("floating-plus");
+
+		// Position the floating +1 in the center of the div
+		plusOne.style.left = "50%";
+		plusOne.style.top = "50%";
+		plusOne.style.transform = "translate(-50%, -50%)";
+
+		element.appendChild(plusOne);
+
+		// Remove after animation completes
+		setTimeout(() => {
+			plusOne.remove();
+		}, 1000);
+	}
+</script>
+
+
+<script>
+	let selectedOption = null;
+	let selectedEmployeeId = null;
+
+	document.getElementById("dropdownSearch").addEventListener("keyup", function() {
+		let filter = this.value.toLowerCase();
+		let items = document.querySelectorAll(".dropdown-menu .dropdown-item");
+
+		items.forEach(item => {
+			let text = item.textContent.toLowerCase();
+			item.style.display = text.includes(filter) ? "" : "none";
+		});
+	});
+
+	function selectOption(element) 
+	{
+		selectedEmployeeId = element.getAttribute("data-id");
+
+		document.getElementById("employee-dropdown-title").textContent = element.textContent;
+		document.getElementById("dropdownMenuButton").classList.remove("btn-warning");
+		document.getElementById("dropdownMenuButton").classList.add("btn-primary");
+		document.getElementById("errorMessage").style.display = "none";
+		selectedOption = element.textContent; // Store selected value
+
+		document.getElementById("selectedEmployeeId").value = selectedEmployeeId;
+	}
+
+	function validateSelection() 
+	{
+        if (!selectedOption) {
+            document.getElementById("dropdownMenuButton").textContent = "Option Non Valide";
+            document.getElementById("dropdownMenuButton").classList.remove("btn-primary");
+            document.getElementById("dropdownMenuButton").classList.add("btn-warning");
+            document.getElementById("errorMessage").style.display = "block";
+        }
+
+	/*
+	else 
+	{
+            alert("You selected: " + selectedOption);
+        }
+	*/
+    }
+
+</script>
+
+<script>
+	document.body.className += ' custom-scrollbar';
+</script>
+
+
+<script>
+
+	const toastTrigger     = document.getElementById('liveToastBtn');
+	const toastLiveExample = document.getElementById('liveToast');
+
+	if (toastTrigger) 
+	{
+		const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+
+		toastTrigger.addEventListener('click', () => 
+		{
+			toastBootstrap.show()
+		}
+		)
+	}
+
+</script>
+
+
+
+
+<script>
+        window.addEventListener("load", function () {
+            document.body.classList.add('loaded');
+        });
+</script>
+
+
+
+<!-- SCRIPT FOR DELETING TASK -->
+<script>
+document.addEventListener("DOMContentLoaded", function () 
+{
+
+	//
+	const task_route_path      = '{{ path('app_task_index') }}';
+	
+	//
+	document.querySelectorAll(".task-delete-button").forEach(button => 
+	{
+		button.addEventListener("click", function () 
+		{
+
+			console.log("Deleting Task");
+			
+			let task_id = this.getAttribute("data-id");
+
+			let task_delete_modal_path = task_route_path + `/${task_id}/delete_modal`;
+
+			//  {method : "POST"}
+			fetch(task_delete_modal_path)
+			.then(response => response.text())
+			.then(html => 
+			{
+				console.log(html);
+				document.getElementById("delete-task-modal-container").innerHTML = html;
+				
+				let modalElement = document.getElementById("delete-task-modal");
+
+				let modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+				modal.show();
+				
+				
+			});
+		});
+		});
+
+		document.addEventListener("submit", function (event) {
+		if (event.target.matches("#delete-task-form")) 
+		{
+			event.preventDefault();
+
+			let form 	     = event.target;
+			let task_id 	     = form.getAttribute("data-id");
+
+			let form_data 	     = new FormData(form);
+
+			let task_delete_path = task_route_path + `/${task_id}`;
+
+
+			fetch(task_delete_path,
+			{
+				method: "POST",
+				headers: { "X-Requested-With": "XMLHttpRequest" },
+				body: form_data
+			})
+			.then(response => response.json())
+
+			// ** TODO ** //
+			.then(data => 
+			{
+				if (data.success) 
+				{
+
+					//alert(data.message);
+
+					let modalElement = document.getElementById("delete-task-modal");
+					let modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+					modal.hide();
+
+					const toastTrigger     = document.getElementById('liveToastBtn')
+					const toastLiveExample = document.getElementById('liveToast');
+
+					let toast_body = document.querySelector("#liveToast .toast-body");
+
+					toast_body.innerHTML = "Tache Supprimé"
+
+					const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+					toastBootstrap.show();
+
+
+					// remove and avoid reload
+					document.getElementById("task-"+task_id).classList.add("removing");
+					
+					setTimeout(() => {
+						document.getElementById("task-"+task_id).remove();
+					}, 300); 
+
+					//location.reload();
+
+				} 
+				else 
+				{
+					alert(data.message);
+				}
+			});
+    	}
+})
+
+});
+
+</script>
+<!-- SCRIPT FOR DELETING TASK -->
+
+
+
+
+
+<!-- SCRIPT FOR EDITING TASK -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () 
+{
+
+	//
+	const task_route_path      = '{{ path('app_task_index') }}';
+	
+	// Load Edit Modal via AJAX
+	document.querySelectorAll(".task-edit-button").forEach(button => 
+	{
+		button.addEventListener("click", function () 
+		{
+
+			console.log("Editing Task");
+			
+			let task_id = this.getAttribute("data-id");
+
+			let task_edit_modal_path = task_route_path + `/${task_id}/edit_modal`;
+
+			//  {method : "POST"}
+			fetch(task_edit_modal_path)
+			.then(response => response.text())
+			.then(html => {
+				console.log(html);
+				document.getElementById("edit-task-modal-container").innerHTML = html;
+				
+				let modalElement = document.getElementById("edit-task-modal");
+				/*
+				if(modalElement)
+				{
+					console.log("getting modal");
+					let modal = new bootstrap.Modal(document.getElementById(modalElement));
+					modal.show();
+					console.log("Modal is showing");
+				}
+				else
+				{
+					console.error("Modal Not Found")
+				}
+				*/
+				let modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+				modal.show();
+				
+				
+			});
+		});
+		});
+
+		document.addEventListener("submit", function (event) {
+		if (event.target.matches("#edit-task-form")) 
+		{
+			event.preventDefault();
+
+			let form 	= event.target;
+			let task_id 	= form.getAttribute("data-id");
+
+			let task_edit_path = task_route_path + `/${task_id}/edit`;
+
+			// Convert FormData to JSON
+			let formData = Object.fromEntries(new FormData(form));
+
+			console.log(JSON.stringify(formData));
+
+			fetch(task_edit_path, 
+			{
+				method: "POST",
+				headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest"},
+				body: JSON.stringify(formData)
+			})
+			.then(response => response.json())
+
+			// ** TODO ** //
+			.then(data => {
+				if (data.success) 
+				{
+					const toastTrigger     = document.getElementById('liveToastBtn')
+					const toastLiveExample = document.getElementById('liveToast');
+
+					let toast_body = document.querySelector("#liveToast .toast-body");
+
+					toast_body.innerHTML = "Tache mis a jour !"
+
+					const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+					toastBootstrap.show();
+
+					document.getElementById("task-text-"+task_id).innerText = formData.name;
+
+					//alert("Task updated successfully");
+					let modalElement = document.getElementById("edit-task-modal");
+					let modal 	 = bootstrap.Modal.getOrCreateInstance(modalElement);
+					modal.hide();
+					//location.reload();
+
+					
+
+					
+				} 
+				else 
+				{
+					alert("Error updating task");
+				}
+			});
+    	}
+})
+
+});
+</script>
+<!-- SCRIPT FOR EDITING TASK -->
+
+
+<!-- SCRIPT FOR ADDING TASK -->
+<script>
+
+	//
+	const task_route_path      = '{{ path('app_task_index') }}';
+
+	document.addEventListener("DOMContentLoaded", function () 
+	{
+		document.addEventListener("submit", function (event) 
+		{
+			if (event.target.matches("#add-task-form")) 
+			{
+				event.preventDefault();
+
+				let form 	  = event.target;
+
+				let task_add_path = task_route_path + "/new";
+
+				// Convert FormData to JSON
+				let formData = Object.fromEntries(new FormData(form));
+
+				// Adding employee
+				// formData["employee"] = document.getElementById("selectedEmployeeId").value;
+
+				console.log("adding_task_form_data:", formData);
+
+				console.log(JSON.stringify(formData));
+
+				fetch(task_add_path, 
+				{
+					method: "POST",
+					headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest"},
+					body: JSON.stringify(formData)
+				})
+				.then(response => response.json())
+
+				// ** TODO ** //
+				.then(data => {
+					if (data.success) 
+					{
+						// INCREMENT TASK
+						const pending_tasks     = document.querySelector(".pending-count");
+						pending_tasks.innerHTML = (Number(pending_tasks.innerHTML) + 1).toString();
+						showFloatingPlus(pending_tasks);
+						
+						const toastTrigger      = document.getElementById('liveToastBtn')
+						const toastLiveExample  = document.getElementById('liveToast');
+
+						let toast_body = document.querySelector("#liveToast .toast-body");
+
+						toast_body.innerHTML = "Tache Ajouté !";
+
+						const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+						toastBootstrap.show();
+
+						//alert("Task updated successfully");
+						let modalElement = document.getElementById("add-task-modal");
+						let modal 	 = bootstrap.Modal.getOrCreateInstance(modalElement);
+						modal.hide();
+
+
+						// Hacky way to show the toast before reloading
+                                                setTimeout(() => {
+						        location.reload();
+					        }, 1250); 
+
+						
+
+						
+					} 
+					else 
+					{
+						alert("Error Adding task");
+					}
+				});
+			}
+			
+		})
+	})
+</script>
+
+
+<script>
+    // Bootstrap custom validation script
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+</script>
+
+<script>
+
+let selectedTask = null;
+
+document.addEventListener('DOMContentLoaded', () => 
+{
+  const boxes 	  = document.querySelectorAll('.task-button');
+  const dropzones = document.querySelectorAll('.tasks-wrapper');
+
+  let draggedBox = null;
+
+  // Add event listeners for drag start
+  boxes.forEach(box => 
+  	{
+		box.addEventListener('dragstart', (e) => {
+		draggedBox = e.target;
+		draggedBox.classList.add('dragging');
+		e.dataTransfer.setData('text/plain', draggedBox.id);
+    });
+
+    box.addEventListener('dragend', () => 
+    {
+      // Reset styles and remove the dragging class
+      draggedBox.classList.remove('dragging');
+      draggedBox.style.opacity = '1'; // Ensure opacity is reset
+      draggedBox = null;
+    });
+  });
+
+  // Add event listeners for drag over and drop
+  dropzones.forEach(zone => 
+  {
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      const afterElement = getDragAfterElement(zone, e.clientY);
+      const hoveredBox   = document.elementFromPoint(e.clientX, e.clientY);
+
+      // Add hover effect to boxes in proximity
+      boxes.forEach(box => {
+        if (box === hoveredBox && box !== draggedBox) 
+	{
+        	box.classList.add('hovered');
+        } 
+	else 
+	{
+        	box.classList.remove('hovered');
+        }
+      });
+
+      if (afterElement == null) 
+      {
+		zone.appendChild(draggedBox);
+      } 
+      else 
+      {
+		zone.insertBefore(draggedBox, afterElement);
+      }
+    });
+
+    zone.addEventListener('drop', (e) => 
+    {
+	e.preventDefault();
+	const id 	 = e.dataTransfer.getData('text/plain');
+	const droppedBox = document.getElementById(id);
+
+	const droppedBoxId = droppedBox.getAttribute('data-id');
+
+	showFloatingPlus(e.currentTarget);
+
+      // UPDATING TASK STATE
+
+      //
+      const set_task_state_path = '{{ path('app_task_index') }}'+"/set_state/"+droppedBoxId ;
+
+      let new_task_state = null;
+
+      if      (zone.classList.contains("pending"))  { new_task_state = 0}
+      else if (zone.classList.contains("ongoing"))  { new_task_state = 1}
+      else if (zone.classList.contains("complete")) { new_task_state = 2}
+
+      console.log("new_task_state: ", new_task_state);
+      
+      // UPDATING TASK STATE
+
+
+      zone.appendChild(droppedBox);
+      boxes.forEach(box => box.classList.remove('hovered'));
+
+      fetch(set_task_state_path, 
+	{
+		method: "POST",
+		headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest"},
+		body: JSON.stringify({ state: new_task_state })
+	})
+	.then(response => response.json())
+
+	// ** TODO ** //
+	.then(data => 
+	{
+		if (data.success) 
+		{
+			console.log(data);
+
+			document.querySelector('.progress-bar').style.width 	 = data.completion + "%";
+			if(data.completion < 100)
+				{ document.querySelector('.progress-percentage').innerHTML = "Progression: "+ Math.round((data.completion + Number.EPSILON) * 100) / 100 + "%"; }
+			else 
+			{ document.querySelector('.progress-percentage').innerHTML = "Projet Accompli !"}
+
+			console.log(Math.round(data.completion * 100) / 100 + "%");
+
+
+			if(data.projectDone)
+			{
+				console.log("projectDone: ", data.projectDone);
+			}
+
+			console.log("task state changed");
+			
+		} 
+		else 
+		{
+			alert("Error Adding task");
+		}
+	});
+    });
+  });
+
+  // Helper function to determine where to insert the dragged element
+  function getDragAfterElement(container, y) {
+    const draggableElements = [...container.querySelectorAll('.box:not(.dragging)')];
+
+    return draggableElements.reduce((closest, child) => {
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height / 2;
+
+      if (offset < 0 && offset > closest.offset) {
+        return { offset: offset, element: child };
+      } else {
+        return closest;
+      }
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+  }
+});
+
+</script>
+
+<script>
+const iconMap = {
+    '01d': 'wi-day-sunny',       // Clear sky (day)
+    '01n': 'wi-night-clear',     // Clear sky (night)
+    '02d': 'wi-day-cloudy',      // Few clouds (day)
+    '02n': 'wi-night-cloudy',    // Few clouds (night)
+    '03d': 'wi-cloud',           // Scattered clouds
+    '03n': 'wi-cloud',
+    '04d': 'wi-cloudy',          // Broken clouds
+    '04n': 'wi-cloudy',
+    '09d': 'wi-showers',         // Shower rain
+    '09n': 'wi-showers',
+    '10d': 'wi-day-rain',        // Rain (day)
+    '10n': 'wi-night-rain',      // Rain (night)
+    '11d': 'wi-thunderstorm',    // Thunderstorm
+    '11n': 'wi-thunderstorm',
+    '13d': 'wi-snow',           // Snow
+    '13n': 'wi-snow',
+    '50d': 'wi-fog',            // Mist/fog
+    '50n': 'wi-fog',
+};
+
+const apiKey = '[REDACTED]'; // Replace with your OpenWeatherMap API key
+const city = 'Tunis'; // Replace with your desired city
+const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+
+const weatherContainer = document.getElementById('weather-container');
+
+async function fetchWeather() {
+    try {
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+
+        if (data.cod !== '200') {
+            throw new Error(data.message);
+        }
+
+        displayWeather(data.list);
+    } catch (error) {
+        weatherContainer.innerHTML = `<p>Error: ${error.message}</p>`;
+    }
+}
+
+function displayWeather(weatherList) {
+    const dailyWeather = {};
+
+    // Group weather data by day
+    weatherList.forEach(entry => {
+        const date = new Date(entry.dt * 1000).toLocaleDateString();
+        if (!dailyWeather[date]) {
+            dailyWeather[date] = {
+                temp: entry.main.temp,
+                description: entry.weather[0].description,
+                icon: entry.weather[0].icon,
+            };
+        }
+    });
+
+    // Display weather for each day
+    weatherContainer.innerHTML = '';
+    Object.keys(dailyWeather).forEach(date => {
+        const weather = dailyWeather[date];
+        const weatherDay = document.createElement('div');
+        weatherDay.className = 'weather-day';
+        weatherDay.innerHTML = `
+            <p><strong>${date}</strong></p>
+            <p>${weather.temp}°C</p>
+            <p>${weather.description}</p>
+            <i class="wi ${iconMap[weather.icon]}"></i>
+        `;
+        weatherContainer.appendChild(weatherDay);
+    });
+}
+
+fetchWeather();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js">
+</script>
+
+<!-- BURNDOWN CHART SCRIPT -->
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
+		fetch("{{ path('project_progress', {'id': current_project.id}) }}")
+		.then(response => response.json())
+		.then(data => {
+			const labels = data.map(item => item.date);
+			const completionData = data.map(item => item.completion);
+
+			const ctx = document.getElementById('progressChart').getContext('2d');
+			new Chart(ctx, {
+			type: 'line', 
+			data: {
+				labels: labels,
+				datasets: [{
+				label: 'Progres (%)',
+				data: completionData,
+				borderColor: 'rgb(128, 231, 149)',
+				backgroundColor: 'rgba(61, 219, 166, 0.35)',
+				fill: true,
+				tension: 0.4
+				}]
+			},
+			options: {
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Burndown Chart', 
+                            font: {
+                                family: 'Poppins', 
+                                size: 20, 
+                                weight: 'normal' 
+                            },
+                            color: 'white' 
+                        },
+			legend: {
+                            labels: {
+                                color: 'white',
+				usePointStyle: true 
+                            }
+                        }
+                    
+                    },
+		    
+                     scales: {
+                        x: {
+                            ticks: {
+                                color: 'white',
+                                font: {
+                                    family: 'Poppins', // Custom font for x-axis
+                                    size: 10
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: 'white',
+                                font: {
+                                    family: 'Poppins', // Custom font for y-axis
+                                    size: 14
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Error loading data:', error));
+});
+</script>
+<!-- BURNDOWN CHART SCRIPT -->
+
+
+
+<!-- PROJECTS DONE THROUGH TIME -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch("{{ path('projects_completed_over_time') }}")
+        .then(response => response.json())
+        .then(data => {
+            // Prepare the chart data
+            const labels = data.map(item => item.date); // Dates of completion
+            const completedData = data.map(item => item.completed); // Cumulative number of completed projects
+
+            const ctx = document.getElementById('projectsCompletionChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'line', // Line chart
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Nombre Des Projects',
+                        data: completedData,
+                        borderColor: 'rgb(44, 205, 81)', // Line color
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)', // Fill color
+                        fill: true, // Fill the area under the curve
+                        tension: 0.4 // Smooth curve
+                    }]
+                },
+                options: {
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Projects Accomplis', 
+                            font: {
+                                family: 'Poppins', 
+                                size: 20, 
+                                weight: 'normal' 
+                            },
+                            color: 'black' 
+                        },
+			legend: {
+                            labels: {
+                                color: 'grey',
+				usePointStyle: true 
+                            }
+                        }
+                    
+                    },
+		    
+                     scales: {
+                        x: {
+                            ticks: {
+                                color: 'grey',
+                                font: {
+                                    family: 'Poppins', // Custom font for x-axis
+                                    size: 10
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: 'grey',
+                                font: {
+                                    family: 'Poppins', // Custom font for y-axis
+                                    size: 14
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Error loading data:', error));
+});
+</script>
+
+<!-- PROJECTS DONE THROUGH TIME -->
+
+<!-- FULLCALENDAR -->
+<script type="module">
+	let current_project = '{{ current_project.name }}'
+	let start_date      = '{{ current_project.startDate|date("Y-m-d") }}'
+	let deadline        = '{{ current_project.deadline|date("Y-m-d") }}'
+
+	console.log(start_date);
+	const { createCalendar, viewWeek, createViewMonthGrid, createViewMonthAgenda } = window.SXCalendar;
+	const { createDragAndDropPlugin } = window.SXDragAndDrop;
+ 
+    const plugins = [
+      createDragAndDropPlugin(),
+    ]
+ 
+    const calendar = createCalendar({
+	theme: 'shadcn',
+	views: [createViewMonthGrid()],
+	events: [
+	{
+		id: '1',
+		title: "Depart - Deadline",
+		start:  start_date,
+		end: deadline
+	},
+
+	],
+	}, plugins)
+ 
+    calendar.render(document.querySelector('.calendar'))
+  </script>
+<!-- FULLCALENDAR -->
+
+
+<!-- EMPLOYEE EFFICIENCY -->
+
+
+<script>
+	let currentPage = 1;
+let totalPages = 1; // Total number of pages, will be updated when data is fetched
+let employeeEfficiencyChart = null; // Store the chart instance globally
+
+function loadPage(page) {
+    if (page < 1 || page > totalPages) return;  // Do nothing if the page is out of bounds
+    currentPage = page;
+    fetchEfficiencyData();
+}
+
+function fetchEfficiencyData() {
+    // Update the page number display
+    document.getElementById('pageNumber').innerText = 'Page ' + currentPage;
+
+    // Fetch efficiency data for the current page
+    fetch('{{ path('employee_efficiency') }}?page=' + currentPage)
+        .then(response => response.json())
+        .then(data => {
+            totalPages = data.total_pages; // Update total pages
+
+            // Enable or disable the pagination buttons
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages;
+
+            // Prepare data for Chart.js
+            const employeeNames = data.data.map(item => item.employee);
+            const pendingTasks = data.data.map(item => item.efficiency.pending);
+            const inProgressTasks = data.data.map(item => item.efficiency.inProgress);
+            const completeTasks = data.data.map(item => item.efficiency.complete);
+
+            // If a chart already exists, destroy it before creating a new one
+            if (employeeEfficiencyChart) {
+                employeeEfficiencyChart.destroy();
+            }
+
+            // Chart.js configuration
+            const ctx = document.getElementById('employeeEfficiencyChart').getContext('2d');
+            employeeEfficiencyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: employeeNames,  // Employee names on x-axis
+                    datasets: [
+                        {
+                            label: 'Taches En Attente',
+                            data: pendingTasks,
+                            backgroundColor: 'rgba(29, 95, 201, 0.9)', // Red for Pending
+                            borderColor: 'rgb(41, 135, 193)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Taches En Cours',
+                            data: inProgressTasks,
+                            backgroundColor: 'rgb(238, 164, 53)', // Orange for In Progress
+                            borderColor: 'rgba(255, 159, 64, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Taches Accompli',
+                            data: completeTasks,
+                            backgroundColor: 'rgb(36, 202, 91)', // Green for Complete
+                            borderColor: 'rgb(75, 192, 120)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+		    
+                    scales: {
+                        x: {
+				ticks: {
+                                color: 'grey',
+                                font: {
+                                    family: 'Poppins', // Custom font for x-axis
+                                    size: 10
+                                }
+                            },
+                            beginAtZero: true
+                        },
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+			title: {
+                            display: true,
+                            text: 'Efficacité Des Employés', 
+                            font: {
+                                family: 'Poppins', 
+                                size: 20, 
+                                weight: 'normal' 
+                            },
+                            color: 'black' 
+                        },
+			legend: {
+                            labels: {
+                                color: 'grey',
+				usePointStyle: true 
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(tooltipItem) {
+                                    return tooltipItem.raw + ' Taches';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+}
+
+// Initial data load
+loadPage(1);
+</script>
+
+
+
+<!-- EMPLOYEE EFFICIENCY -->
+
+
+{% endblock %}

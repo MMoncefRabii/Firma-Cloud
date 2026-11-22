@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+{% block title %}Collaborateur index{% endblock %}
+
+{% block body %}
+
+<section id="chefs" class="chefs section">
+    <div class="container section-title" data-aos="fade-up">
+        <h2>collaborateurs</h2>
+        <p><span class="description-title">{{ titre }}<br></span></p>
+    </div>
+
+    <div class="container">
+        <div class="row gy-4">
+            {% for collaborateur in collaborateurs %}
+                <div class="col-lg-4 d-flex align-items-stretch" data-aos="fade-up" data-aos-delay="300">
+                    <div class="team-member">
+                        <div class="member-img">
+                            <img src="{{ asset('uploads/' ~ collaborateur.image) }}" class="img-fluid" alt="Collaborateur">
+                            <div class="social">
+                                <a href=""><i class="bi bi-twitter-x"></i></a>
+                                <a href=""><i class="bi bi-facebook"></i></a>
+                                <a href=""><i class="bi bi-instagram"></i></a>
+                                <a href=""><i class="bi bi-linkedin"></i></a>
+                            </div>
+                        </div>
+                        <div class="member-info">
+                            <h4 style="color:#4E4E59;">{{ collaborateur.nomCollaborateur }} {{ collaborateur.prenomCollaborateur }}</h4>
+                            <span>Fonction</span>
+                            <p style="color: #6D906D;">
+                                email: {{ collaborateur.emailCollaborateur }} </br>
+                                téléphone: {{ collaborateur.telephoneCollaborateur }} </br>
+                                adresse: {{ collaborateur.adresseCollaborateur }} </br>
+                            </p>
+                            <!-- Bouton d'envoi d'email -->
+                           
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p>Aucun expert trouvé.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}

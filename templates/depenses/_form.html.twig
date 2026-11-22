@@ -1,0 +1,63 @@
+{{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+<div class="mb-3">
+    {{ form_label(form.typeDepense, 'Type', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.typeDepense, { 
+        'attr': {'class': form.typeDepense.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Type de la dépense'} 
+    }) }}
+    {% if form.typeDepense.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.typeDepense) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.dateDepense, 'Date', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.dateDepense, { 
+        'attr': {'class': form.dateDepense.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'YYYY-MM-DD', 'type': 'date'} 
+    }) }}
+    {% if form.dateDepense.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.dateDepense) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.descriptionDepense, 'Description', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.descriptionDepense, { 
+        'attr': {'class': form.descriptionDepense.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Description'} 
+    }) }}
+    {% if form.descriptionDepense.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.descriptionDepense) }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.montantDepense, 'Montant', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.montantDepense, { 
+        'attr': {'class': form.montantDepense.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Montant de la dépense'} 
+    }) }}
+    {% if form.montantDepense.vars.errors|length > 0 %}
+        <div class="invalid-feedback">
+            {{ form_errors(form.montantDepense) }}
+        </div>
+        
+    {% endif %}
+</div>
+
+ <div class="mb-3">
+                        {{ form_label(form.idProduction, 'production', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.idProduction, { 'attr': {'class': 'form-control', 'placeholder': 'Revenu pour la recolte '} }) }}
+                     
+                     
+                      </div>
+
+
+<button class="btn btn-primary" type="submit">
+    Enregistrer
+</button>
+{{ form_end(form) }}
+

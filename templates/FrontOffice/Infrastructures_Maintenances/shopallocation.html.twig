@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Équipements{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2 class="mb-4">Liste des Équipements</h2>
+
+    <!-- Search and Sort Form -->
+    <form method="get" action="{{ path('aloue') }}" class="mb-4" id="search-sort-form">
+        <div class="row g-3">
+            <!-- Search Input -->
+            <div class="col-md-8 col-lg-9">
+                <div class="input-group">
+                    <span class="input-group-text" id="search-addon">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher par nom d'équipement" value="{{ app.request.query.get('search') }}" id="search-input">
+                </div>
+            </div>
+
+            <!-- Sort Dropdown -->
+            <div class="col-md-4 col-lg-3">
+                <select name="order" class="form-select" id="order">
+                    <option value="ASC" {% if order == 'ASC' %}selected{% endif %}>Croissant</option>
+                    <option value="DESC" {% if order == 'DESC' %}selected{% endif %}>Décroissant</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Apply Button (Optional if you want a dedicated button to apply the filter) -->
+     
+    </form>
+
+    <!-- Loading Spinner -->
+    <div id="spinner" style="display:none; text-align: center;">
+        <img src="{{ asset('images/spinner.gif') }}" alt="Loading...">
+    </div>
+
+    <!-- Equipment List -->
+    <div class="row" id="equipements-list">
+        {% for equipement in equipements %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <img src="{{ asset(equipement.imagePath) }}" class="card-img-top" alt="{{ equipement.name }}">
+                    <div class="card-body">
+                        <p class="text-muted">Propriétaire: {{ equipement.IdUserP.username }}</p>
+                        <h5 class="card-title">{{ equipement.name }}</h5>
+                        <p class="card-text">{{ equipement.descriptionE }}</p>
+                        <p class="fw-bold">Prix par jour: {{ equipement.pricePerDay }} dt</p>
+                        <p class="text-muted">Localisation: {{ equipement.localisation }}</p>
+                        <p>
+                            <span class="badge bg-{% if equipement.isAvailable %}success{% else %}danger{% endif %}">
+                                {% if equipement.isAvailable %}Disponible{% else %}Indisponible{% endif %}
+                            </span>
+                        </p>
+
+                        {% if equipement.IdUserP != app.user %}
+                            <a href="{{ path('app_reservations_new', { 'id': equipement.id }) }}" class="btn btn-primary">
+                                Réserver
+                            </a>
+                        {% else %}
+                            <button class="btn btn-secondary" disabled>Vous ne pouvez pas réserver votre propre équipement</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-center">Aucun équipement disponible.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- JavaScript for AJAX Search and Sorting -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.querySelector('#search-input');
+        const orderSelect = document.querySelector('#order');
+        const form = document.querySelector('#search-sort-form');
+        const resultContainer = document.querySelector('#equipements-list');
+        const spinner = document.querySelector('#spinner');
+
+        // Function to fetch data via AJAX
+        const fetchResults = () => {
+            const searchQuery = searchInput.value;
+            const order = orderSelect.value;
+
+            // Show the spinner
+            spinner.style.display = 'block';
+
+            // Create the URL with query parameters
+            const url = new URL(window.location.href);
+            url.searchParams.set('search', searchQuery);
+            url.searchParams.set('order', order);
+
+            // Fetch the new content
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    // Extract the new results from the response
+                    const parser = new DOMParser();
+                    const htmlDoc = parser.parseFromString(data, 'text/html');
+                    const newResults = htmlDoc.querySelector('#equipements-list').innerHTML;
+                    resultContainer.innerHTML = newResults;
+                })
+                .finally(() => {
+                    // Hide the spinner once data is loaded
+                    spinner.style.display = 'none';
+                });
+        };
+
+        // Listen for input and order changes
+        searchInput.addEventListener('input', fetchResults);
+        orderSelect.addEventListener('change', fetchResults);
+    });
+</script>
+
+{% endblock %}

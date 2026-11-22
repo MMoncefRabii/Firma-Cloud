@@ -1,0 +1,408 @@
+:root {
+    --primary-green: #2E7D32;
+    --secondary-green: #4CAF50;
+    --text-dark: #212121;
+    --border-radius: 12px;
+    --spacing: 0.75rem;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #87CEEB 0%, #E8F5E9 100%);
+    font-family: 'Poppins', sans-serif;
+    padding: 1rem;
+}
+
+.signup-card {
+    background: white;
+    border-radius: 24px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 800px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    margin: auto;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: var(--spacing);
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 0.5rem;
+}
+
+.custom-input {
+    width: 100%;
+    padding: 0.875rem 3rem 0.875rem 0.875rem;
+    border: 2px solid #e0e0e0;
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.custom-input:focus {
+    border-color: var(--primary-green);
+    outline: none; 
+    box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+}
+
+.password-container {
+    margin: 0.5rem 0;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 15px; 
+    margin-top: -3%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+.password-toggle svg {
+    width: 22px;
+    height: 22px;
+    stroke: var(--text-dark);
+    transition: stroke 0.3s ease;
+    pointer-events: none;
+}
+
+.password-toggle:hover svg {
+    stroke: var(--primary-green);
+}
+
+.password-strength {
+    height: 4px;
+    background: #eee;
+    border-radius: 2px;
+    margin-top: 0.4rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.strength-bar {
+    height: 100%;
+    width: 0;
+    background: #ff4444;
+    transition: all 0.3s ease;
+}
+
+.password-recommendations {
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--text-dark);
+}
+
+.recommendation-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.2rem 0;
+}
+
+.recommendation-item span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.55rem;
+}
+
+.invalid {
+    color: #ff4444;
+}
+
+.invalid span {
+    background: #ff4444;
+    color: white;
+}
+
+.valid {
+    color: var(--primary-green);
+}
+
+.valid span {
+    background: var(--primary-green);
+    color: white;
+}
+
+.submit-button {
+    width: 100%;
+    padding: 0.875rem;
+    background: var(--primary-green);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    margin-top: 0.75rem;
+}
+
+.submit-button:hover {
+    background: var(--secondary-green);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+}
+
+.spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+}
+
+@keyframes spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.button-text {
+    transition: opacity 0.3s ease;
+}
+
+.loading .button-text {
+    opacity: 0;
+}
+
+.loading .spinner {
+    display: block;
+}
+
+.role-select {
+    appearance: none;
+    background: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") no-repeat right 1rem center/14px;
+}
+
+.role-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.role-option {
+    position: relative;
+    border: 2px solid transparent; /* Inicialmente transparente */
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.role-option input {
+    display: none;
+}
+
+.role-option .role-label {
+    display: block;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.role-option .checkmark {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.role-option input:checked + .role-label + .checkmark {
+    opacity: 1;
+}
+
+/* Colores de borde cuando no están seleccionados */
+.role-option[data-role="agriculteur"] {
+    border-color: #2E7D32; /* Verde */
+}
+
+.role-option[data-role="fournisseur"] {
+    border-color: #1565C0; /* Azul */
+}
+
+.role-option[data-role="client"] {
+    border-color: #EF6C00; /* Naranja */
+}
+
+/* Colores de fondo y borde cuando están seleccionados */
+.role-option[data-role="agriculteur"]:has(input:checked) {
+    border-color: #2E7D32;
+    color: #2E7D32;
+    background-color: rgba(76, 175, 80, 0.1);
+}
+
+.role-option[data-role="fournisseur"]:has(input:checked) {
+    border-color: #1565C0;
+    color: #1565C0;
+    background-color: rgba(33, 150, 243, 0.1);
+}
+
+.role-option[data-role="client"]:has(input:checked) {
+    border-color: #EF6C00;
+    color: #EF6C00;
+    background-color: rgba(255, 152, 0, 0.1);
+}
+
+.brand-logo {
+    width: 140px;
+    margin: 0 auto 1rem;
+    display: block;
+}
+
+.slogan {
+    color: var(--text-dark);
+    text-align: center;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.password-match {
+    font-size: 0.8rem;
+    margin-top: 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.match-success {
+    color: var(--primary-green);
+}
+
+.match-error {
+    color: #ff4444;
+}
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .signup-card {
+        padding: 1rem;
+        max-width: 500px;
+    }
+    
+    .brand-logo {
+        width: 120px;
+    }
+}
+
+.password-strength {
+    height: 4px;
+    background-color: #eee;
+    margin-top: 8px;
+    border-radius: 2px;
+}
+
+.strength-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 2px;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.recommendation-item.valid {
+    color: #4CAF50;
+}
+
+.recommendation-item.valid span {
+    background: #4CAF50;
+    border-color: #4CAF50;
+}
+
+.global-error {
+    background-color: #fee;
+    border: 1px solid #fcc;
+    padding: 10px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    text-align: center;
+}
+
+/* Estilo para el contenedor de recomendaciones de contraseña */
+.password-recommendations {
+    margin-top: 8px;
+    padding: 10px;
+    background-color: #f0f4f8;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: #333;
+}
+
+/* Eliminar viñetas y ajustar la lista */
+.password-recommendations ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Cada ítem de la lista con un pequeño indicador */
+.password-recommendations li::before {
+    content: '• ';
+    color: #e63946;
+}
+
+/* Mensaje de contraseña segura */
+.pass-strong {
+    color: #2a9d8f;
+    font-weight: bold;
+}
+
+/* Estilos mejorados para mensajes de error de input */
+.error-message {
+    background-color: #ffe6e6;
+    border: 1px solid #e63946;
+    padding: 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+    color: #e63946;
+    font-size: 0.85em;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-80%);
+    cursor: pointer;
+    color: #333;
+    font-size: 1.1em;
+}

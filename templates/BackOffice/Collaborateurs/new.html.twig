@@ -1,0 +1,66 @@
+{% extends 'basebackofficeAdmin.html.twig' %}
+
+{% block title %}Ajouter Collaborateur
+{% endblock %}
+
+{% block body %}
+	<div
+		class="px-3">
+		<!-- Start Content-->
+		<div
+			class="container-fluid">
+			<!-- start page title -->
+			<div class="py-3 py-lg-4">
+				<div class="row">
+					<div class="col-lg-6">
+						<h4 class="page-title mb-0">Ajout Collaborateur
+						</h4>
+					</div>
+					<div class="col-lg-6">
+						<div class="d-none d-lg-block">
+							<ol class="breadcrumb m-0 float-end">
+								<li class="breadcrumb-item">
+									<a href="javascript: void(0);">Gestion</a>
+								</li>
+								<li class="breadcrumb-item active">Ajout</li>
+							</ol>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- end page title -->
+
+			<div class="row">
+				<div class="col-lg-6">
+					<div class="card">
+						<div class="card-body">
+							<h4 class="header-title">Formulaire d'ajout</h4>
+							<p class="sub-header"></p>
+
+							{{ include('BackOffice/Collaborateurs/_form.html.twig') }}
+						</br>
+						<a href="{{ path('app_collaborateur_index') }}" class="text-success">
+							<i class="mdi mdi-arrow-left"></i>
+							Retour à la liste
+						</a>
+						<!-- end card-body-->
+					</div>
+					<!-- end card-->
+				</div>
+				<!-- end col-->
+				<div class="col-lg-6">
+					<div style="background-image: url('{{ asset('assets/images/finance.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+				</div>
+			</div>
+			<!-- end row-->
+		</div>
+	</div>
+{% endblock %}
+
+{% block javascripts %}
+	
+
+    <!-- App js -->
+    <script src="{{ asset('assets/js/vendor.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+{% endblock %}

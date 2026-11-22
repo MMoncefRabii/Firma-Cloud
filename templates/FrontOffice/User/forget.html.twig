@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+		<link rel="stylesheet" href="{{ asset('assets/User/css/forget.css')}}"/>
+		<style>:root
+		{
+			--primary-green: #2E7D32;
+			--secondary-green: #4CAF50;
+			--hover-green: #1B5E20;
+			--sky-blue: #87CEEB;
+			--light-green: #E8F5E9;
+			--text-dark: #212121;
+			--error-red: #D32F2F;
+			--border-radius: 12px;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		main {
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: linear-gradient(180deg, var(--sky-blue) 0%, var(--light-green) 100%);
+			font-family: 'Poppins', sans-serif;
+			padding: 1rem;
+			color: var(--text-dark);
+		}
+	</style>
+	{% block title %}
+		<title>FIRMA - Réinitialiser le mot de passe</title>
+	{% endblock %}
+</head>
+
+
+<main>
+	<div class="reset-card">
+		<img src="{{ asset('assets/User/images/logoFirma.png') }}" alt="FIRMA Logo" class="brand-logo"/>
+		<h1 class="slogan">Réinitialiser votre mot de passe</h1>
+
+		<form id="resetForm">
+			<div class="input-group">
+				<input class="custom-input" placeholder="Email"/>
+			</div>
+
+			<button type="submit" class="submit-button">
+				Envoyer le lien de réinitialisation
+			</button>
+		</form>
+
+		<!-- Animación de confirmación -->
+		<div class="confirmation" id="confirmation">
+			<div class="checkmark">
+				<svg viewbox="0 0 24 24" fill="none" stroke="currentColor">
+					<path d="M20 6L9 17l-5-5"/>
+				</svg>
+			</div>
+			<div class="confirmation-text">Lien de réinitialisation envoyé !</div>
+		</div>
+	</div>
+</main>
+
+<script src="{{ asset('assets/User/js/reset_password_check_card.js')}}"></script></html>

@@ -1,0 +1,532 @@
+{% block head %}
+<head>
+    <title>Shopping Cart</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link href='http://fonts.googleapis.com/css?family=Open+Sans' rel='stylesheet' type='text/css'>
+    {% block stylesheets %}
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets/Produit/bootstrap.min.css')}}"/>
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets/Produit/custom.css')}}"/>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {% endblock %} 
+
+    <style>
+        /* Styles généraux */
+body {
+    font-family: 'Open Sans', sans-serif;
+    background-color: #f8f8f8;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* Navbar */
+.navbar {
+    background-color: #4a7c59;
+    padding: 15px;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.navbar .navbar-right {
+    float: right;
+}
+
+/* Breadcrumb */
+.breadcrumbBox {
+    background-color: #e7f0da;
+    padding: 15px;
+    margin: 20px 0;
+}
+
+.breadcrumb li {
+    display: inline;
+    font-size: 18px;
+    color: #4a7c59;
+}
+
+.breadcrumb li a {
+    color: #4a7c59;
+    text-decoration: none;
+}
+
+.breadcrumb .active {
+    font-weight: bold;
+}
+
+/* Shopping Cart */
+h1 {
+    font-size: 32px;
+    color: #2d2d2d;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+.bigcart {
+    width: 100%;
+    height: 120px;
+    background-image: url('../images/cart-icon.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative;
+}
+.bigcart img {
+    width: 350px; /* Augmente la taille de l’image */
+    height: auto;
+    display: block;
+    margin: 10px auto; /* Centre l’image */
+    border-radius: 8px; /* Adoucit les coins si nécessaire */
+    margin-left: -70px;
+    background: transparent;
+    mix-blend-mode: multiply; 
+    position: relative;
+    z-index: 1; /* Assure que l’image est en arrière-plan */
+}
+
+/* Liste des articles du panier */
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+.columnCaptions {
+    font-weight: bold;
+    margin: 30px auto;
+    font-size: 18px;
+    color: #4a7c59;
+}
+
+li.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: white;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+li.row span {
+    flex: 1;
+    text-align: center;
+    font-size: 16px;
+}
+
+/* Styles pour l'input de quantité */
+.quantity-input {
+    width: 60px;
+    text-align: center;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+/* Boutons de suppression et modification */
+.popbtn {
+    cursor: pointer;
+}
+
+.popbtn a {
+    text-decoration: none;
+    font-size: 18px;
+    color: #d9534f;
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.popbtn a:hover {
+    background-color: #d9534f;
+    color: white;
+}
+
+
+
+/* Total et bouton Commander */
+li.totals {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+
+.order {
+    background-color:rgb(143, 218, 157);
+    color: #4a7c59;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    border: none;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+.totals .order {
+    flex: 1;
+    text-align: right;
+}
+
+
+/* Popover (boutons d'édition/suppression) */
+#popover {
+    position: absolute;
+    background-color: white;
+    border: 1px solid #ddd;
+    padding: 10px;
+    display: none;
+}
+
+#popover a {
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+    margin-right: 10px;
+}
+
+#popover a:hover {
+    color: white;
+    background-color: #ff6b6b;
+}
+
+.quantity {
+    width: 60px;
+    text-align: center;
+}
+
+.total {
+    width: 80px;
+    text-align: right;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+.totals span {
+    flex: 1;
+    text-align: center;
+}
+
+.row.totals {
+    font-weight: bold;
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-bottom: none;
+    width: 100%;
+    margin-left: 1px;
+    position: relative;
+    display: flex;
+}
+    </style>      
+</head>
+{% endblock %}
+
+{% block body %}
+<body>
+
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="#">Votre pannier </a>
+            <div class="navbar-right">
+                <div class="container minicart">
+                    <span id="cart-count">{{ app.session.get('panier', [])|length }}</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container text-center">
+        <div class="col-md-5 col-sm-12">
+          <div class="bigcart">
+            <img src="{{ asset('assets/img/cart.jpg') }}" alt="Panier" >
+          </div>  
+        </div>
+        
+        <div class="col-md-7 col-sm-12 text-left">
+            <ul id="cart-items">
+                <li class="row list-inline columnCaptions">
+                    <span>Quantité</span>
+                    <span>Produit</span>
+                    <span>prix unitaire</span>
+                    <span>Total</span>
+                    <span>Action</span>
+                </li>
+                {% for id, item in app.session.get('panier', []) %}
+                    <li class="row">
+                        <span class="quantity">
+                            <input type="number" class="quantity-input" data-id="{{ id }}" value="{{ item.quantite }}" min="1">
+                        </span>
+                        <span class="itemName">{{ item.nom }}</span>
+                        <span class="price">{{ item.prix }} Dt</span>
+                        <span class="total">{{ item.prix * item.quantite }} Dt</span>
+                        <span class="popbtn">
+                            <a href="#" class="remove-item" data-id="{{ id }}">Supprimer</a>
+                        </span>
+                    </li>
+                {% endfor %}
+                <li class="row totals">
+                    <span class="quantity"></span>
+                    <span class="itemName">Total:</span>
+                    <span class="price" id="cart-total">
+                        {{ app.session.get('panier', [])|reduce((carry, item) => carry + (item.prix * item.quantite), 0) }} Dt
+                    </span>
+                    <span class="popbtn"></span>
+                    
+                    <span class="order">
+                    <select id="modePaiement" class="form-control" style="margin-bottom: 10px;">
+                            <option value="livraison">Paiement à la livraison</option>
+                            <option value="carte">Paiement par carte bancaire</option>
+                        </select>
+                     <a class="text-center">Commander</a></span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- JavaScript includes -->
+    <script src="https://code.jquery.com/jquery-1.11.0.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ asset('assets/Produit/bootstrap.min.js')}}"></script>
+    <script>
+    $(document).ready(function() {
+        // Gestion de l'ajout au panier
+        $(".add-to-cart").click(function(e) {
+            e.preventDefault(); // Empêche le comportement par défaut du lien
+
+            let productId = $(this).data("id");
+            let productName = $(this).data("nom");
+            let productPrice = $(this).data("prix");
+            let quantity = parseInt($("#quantity").val()); // Récupère la quantité sélectionnée
+
+            // Vérifier la quantité disponible
+            $.ajax({
+                url: "/verifier-quantite/" + productId,
+                method: "GET",
+                success: function(response) {
+                    if (quantity > response.quantiteDisponible) {
+                        alert("La quantité demandée dépasse la quantité disponible.");
+                        return;
+                    }
+
+                    // Ajouter au panier si la quantité est disponible
+                    $.ajax({
+                        url: "/ajouter-au-panier",
+                        method: "POST",
+                        contentType: "application/json",
+                        data: JSON.stringify({
+                            id: productId,
+                            nom: productName,
+                            prix: productPrice,
+                            quantite: quantity
+                        }),
+                        success: function(response) {
+                            if (response.success) {
+                                alert("Produit ajouté au panier !");
+                                updateCartUI(response.cart);
+                            }
+                        }
+                    });
+                },
+                error: function(xhr, status, error) {
+                    alert("Une erreur s'est produite lors de la vérification de la quantité.");
+                }
+            });
+        });
+
+        // Mettre à jour la quantité
+        $(document).on('change', '.quantity-input', function() {
+            let productId = $(this).data('id');
+            let quantity = $(this).val();
+
+            // Vérifier la quantité disponible
+            $.ajax({
+                url: "/verifier-quantite/" + productId,
+                method: "GET",
+                success: function(response) {
+                    if (quantity > response.quantiteDisponible) {
+                        alert("La quantité demandée dépasse la quantité disponible.");
+                        $(this).val(response.quantiteDisponible); // Réinitialiser la quantité
+                        return;
+                    }
+
+                    // Mettre à jour le panier si la quantité est disponible
+                    $.ajax({
+                        url: '/mettre-a-jour-panier',
+                        method: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({
+                            id: productId,
+                            quantite: quantity
+                        }),
+                        success: function(response) {
+                            if (response.success) {
+                                updateCartUI(response.cart);
+                            }
+                        }
+                    });
+                },
+                error: function(xhr, status, error) {
+                    alert("Une erreur s'est produite lors de la vérification de la quantité.");
+                }
+            });
+        });
+
+        // Supprimer un produit
+        $(document).on('click', '.remove-item', function(e) {
+            e.preventDefault();
+
+            let productId = $(this).data('id');
+
+            $.ajax({
+                url: '/supprimer-du-panier',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    id: productId
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        updateCartUI(response.cart);
+                        alert('Produit supprimé du panier !');
+                        location.reload(); // Recharger la page pour mettre à jour l'affichage
+                    }
+                }
+            });
+        });
+
+        // Gestion du bouton "Commander"
+        $(".order").click(function(e) {
+            e.preventDefault(); // Empêche le comportement par défaut du lien
+
+            // Récupérer le mode de paiement sélectionné
+            const modePaiement = $("#modePaiement").val();
+
+             // Récupérer le panier depuis la session
+    const panier = {{ app.session.get('panier', {})|json_encode|raw }};
+
+    // Vérifier si la quantité est disponible pour tous les produits
+    if (verifierQuantiteDisponible(panier)) {
+        // Passer la commande
+
+            // Passer la commande sans vérifier l'authentification
+            $.ajax({
+                url: "{{ path('app_commander') }}", // URL pour passer la commande
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    panier: {{ app.session.get('panier', {})|json_encode|raw }},
+                    modePaiement: modePaiement
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        // Afficher l'alerte SweetAlert2
+                        Swal.fire({
+                            title: "Commande réussie !",
+                            text: response.message,
+                            icon: "success",
+                            confirmButtonText: "OK"
+                        });
+                        // Vider le panier après la commande
+                    localStorage.removeItem('panier');
+                    window.location.reload(); // Recharger la page pour mettre à jour l'affichage
+                    } else {
+                        // Afficher une alerte d'erreur si la commande échoue
+                        Swal.fire({
+                            title: "Erreur",
+                            text: response.message,
+                            icon: "error",
+                            confirmButtonText: "OK"
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // Afficher une alerte en cas d'erreur serveur
+                    Swal.fire({
+                        title: "Erreur",
+                        text: "Une erreur s'est produite lors de la commande.",
+                        icon: "error",
+                        confirmButtonText: "OK"
+                    });
+                    console.error(xhr.responseText); // Afficher les détails de l'erreur
+                }
+            });
+         }
+        });
+    });
+
+    function updateCartUI(cart) {
+        let cartContainer = $("#cart-items");
+        cartContainer.empty().append(`
+            <li class="row list-inline columnCaptions">
+                <span>QTY</span>
+                <span>ITEM</span>
+                <span>Price</span>
+                <span>Total</span>
+                <span>Action</span>
+            </li>
+        `);
+
+        let total = 0;
+        for (let id in cart) {
+            let item = cart[id];
+            let itemTotal = item.prix * item.quantite;
+            total += itemTotal;
+
+            cartContainer.append(`
+            <li class="row">
+                <span class="quantity">
+                    <input type="number" class="quantity-input" data-id="${id}" value="${item.quantite}" min="1" max="${item.quantiteDisponible}">
+                </span>
+                <span class="itemName">${item.nom}</span>
+                <span class="price">${item.prix} Dt</span>
+                <span class="total">${itemTotal} Dt</span>
+                <span class="popbtn">
+                    <a href="#" class="remove-item" data-id="${id}">Supprimer</a>
+                </span>
+            </li>
+        `);
+    }
+
+        cartContainer.append(`
+        <li class="row totals">
+            <span class="itemName">Total:</span>
+            <span class="price" id="cart-total">${total} Dt</span>
+            <span class="order"> <a class="text-center">Commander</a></span>
+        </li>
+    `);
+    $("#cart-count").text(Object.keys(cart).length);
+}
+
+
+    function verifierQuantiteDisponible(panier) {
+    let isValid = true;
+    for (let id in panier) {
+        let item = panier[id];
+        // Vérifier si la quantité demandée est disponible
+        if (item.quantite > item.quantiteDisponible) {
+            isValid = false;
+            alert(`Quantité non disponible pour le produit ${item.nom}.`);
+        }
+    }
+    return isValid;
+}
+</script>
+
+</body>
+{% endblock %}

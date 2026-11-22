@@ -1,0 +1,321 @@
+{% extends 'basebackofficeAdmin.html.twig' %}
+
+{% block title %}Tableau de Bord{% endblock %}
+
+{% block body %}
+
+    <style>
+:root
+	{
+		--primary-green: #3a5a40;
+		--secondary-green: #97BC62;
+		--accent-brown: #a3b18a;
+		--background-light: #F0F4F1;
+		--text-dark: #333;
+	}
+
+	body {
+		background-color: var(--background-light);
+		font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+	}
+
+	.dashboard-container {
+		padding: 3rem;
+		background: linear-gradient(135deg, rgba(44, 95, 45, 0.05) 0%, rgba(151, 188, 98, 0.05) 100%);
+	}
+
+	.eco-card {
+        padding: 20px;
+		border: none;
+		border-radius: 12px;
+		box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+		transition: all 0.3s ease;
+		overflow: hidden;
+		background-color: white;
+	}
+
+	.eco-card:hover {
+		transform: translateY(-10px);
+		box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+	}
+
+	.eco-card-header {
+		background-color: var(--primary-green);
+		color: white;
+		padding: 1rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.eco-card-header h4 {
+		margin: 0;
+		font-weight: 300;
+		font-size: 1.2rem;
+	}
+
+	.stat-number {
+		font-size: 3rem;
+		font-weight: 700;
+		color: var(--primary-green);
+		text-align: center;
+		padding: 1.5rem 0;
+	}
+
+	.chart-container {
+		height: 300px;
+		position: relative;
+	}
+
+	.page-title {
+		color: var(--primary-green);
+		text-align: center;
+		margin-bottom: 2rem;
+		font-weight: 300;
+	}
+
+	.leaf-icon {
+		width: 30px;
+		height: 30px;
+		fill: var(--secondary-green);
+	}
+
+	@media(max-width: 768px) {
+		.dashboard-container {
+			padding: 1rem;
+		}
+	}
+	
+    </style>
+    <div class="dashboard-container">
+       
+        <h1 class="page-title">Taux de Réapprovisionnement</h1>
+        
+
+
+        <!-- Première Ligne : Statistiques des Ventes et Produits Populaires -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="eco-card">
+                    <div class="card-header">
+                        Statistiques des Ventes (Mois)
+                    </div>
+                    <div class="card-body">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="eco-card">
+                    <div class="card-header">
+                        Produits Populaires
+                    </div>
+                    <div class="card-body">
+                        <canvas id="popularProductsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deuxième Ligne : Performances des Promotions et Produits les Plus Achetés -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="eco-card">
+                    <div class="card-header">
+                        Produits les Plus Achetés
+                    </div>
+                    <div class="card-body">
+                        <canvas id="mostPurchasedProductsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="eco-card">
+                    <div class="card-header">
+                        Taux de Conversion
+                    </div>
+                    <div class="card-body">
+                        <canvas id="conversionRateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Troisième Ligne : Chiffre d'Affaires par Catégorie et Taux de Conversion -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="eco-card">
+                    <div class="card-header">
+                        Chiffre d'Affaires par Catégorie
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueByCategoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Statistiques des Ventes
+        const salesData = {{ salesStatistics|json_encode|raw }};
+        const salesLabels = salesData.map(item => `${item.year}-${item.month}-${item.day}`);
+        const salesTotals = salesData.map(item => item.total);
+
+        new Chart(document.getElementById('salesChart'), {
+            type: 'line',
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: 'Ventes',
+                    data: salesTotals,
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Statistiques des Ventes (Mois)'
+                    }
+                }
+            }
+        });
+
+        // Produits Populaires
+        const popularProductsData = {{ popularProducts|json_encode|raw }};
+        const productNames = popularProductsData.map(item => item.name);
+        const productTotals = popularProductsData.map(item => item.total);
+
+        new Chart(document.getElementById('popularProductsChart'), {
+            type: 'bar',
+            data: {
+                labels: productNames,
+                datasets: [{
+                    label: 'Quantité Vendue',
+                    data: productTotals,
+                    backgroundColor: 'rgba(153, 102, 255, 0.2)',
+                    borderColor: 'rgba(153, 102, 255, 1)',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Produits Populaires'
+                    }
+                }
+            }
+        });
+
+        // Produits les Plus Achetés
+        const mostPurchasedProductsData = {{ mostPurchasedProducts|json_encode|raw }};
+        const mostPurchasedNames = mostPurchasedProductsData.map(item => item.name);
+        const mostPurchasedTotals = mostPurchasedProductsData.map(item => item.total);
+
+        new Chart(document.getElementById('mostPurchasedProductsChart'), {
+            type: 'bar',
+            data: {
+                labels: mostPurchasedNames,
+                datasets: [{
+                    label: 'Quantité Achetée',
+                    data: mostPurchasedTotals,
+                    backgroundColor: 'rgba(255, 159, 64, 0.2)',
+                    borderColor: 'rgba(255, 159, 64, 1)',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Produits les Plus Achetés'
+                    }
+                }
+            }
+        });
+
+        // Chiffre d'Affaires par Catégorie
+        const revenueByCategoryData = {{ revenueByCategory|json_encode|raw }};
+        const categoryNames = revenueByCategoryData.map(item => item.category);
+        const categoryTotals = revenueByCategoryData.map(item => item.total);
+
+        new Chart(document.getElementById('revenueByCategoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: categoryNames,
+                datasets: [{
+                    label: 'Chiffre d\'Affaires',
+                    data: categoryTotals,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(255, 206, 86, 0.2)',
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                    ],
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Chiffre d\'Affaires par Catégorie'
+                    }
+                }
+            }
+        });
+
+        // Taux de Conversion
+        const conversionRateData = {{ conversionRate|json_encode|raw }};
+        const conversionLabels = conversionRateData.map(item => item.label);
+        const conversionRates = conversionRateData.map(item => item.rate);
+
+        new Chart(document.getElementById('conversionRateChart'), {
+            type: 'line',
+            data: {
+                labels: conversionLabels,
+                datasets: [{
+                    label: 'Taux de Conversion',
+                    data: conversionRates,
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Taux de Conversion'
+                    }
+                }
+            }
+        });
+    </script>
+{% endblock %}

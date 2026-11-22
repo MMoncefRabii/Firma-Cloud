@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Revenus;
+use App\Form\RevenuType;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Request;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Security\Csrf\CsrfToken;
+
+
+
+final class RevenusController extends AbstractController
+{
+    #[Route('/revenus', name: 'app_revenus')]
+    public function index(): Response
+    {
+        return $this->render('BackOffice/Plan_Affaires/listRevenus.html.twig', [
+            'controller_name' => 'RevenusController',
+          
+        ]);
+    }
+   #[Route('/revenus/add', name: 'revenus_add')]
+public function addRevenu(Request $request, EntityManagerInterface $entityManager): Response
+{
+    $revenu = new Revenus();
+    $form = $this->createForm(RevenuType::class, $revenu, [
+        'user' => $this->getUser(), // Pass the logged-in user to the form
+    ]);
+
+    $form->handleRequest($request);
+    if ($form->isSubmitted() && $form->isValid()) {
+        $entityManager->persist($revenu);
+        $entityManager->flush();
+        $this->addFlash('success', 'Revenu ajouté avec succès!');
+
+        return $this->redirectToRoute('revenus_add'); // Redirect to the add page or another relevant page
+    } else {
+        // Collect validation errors and store them in a flash message
+        $errors = [];
+        foreach ($form->getErrors(true) as $error) {
+            $fieldName = $error->getOrigin()?->getName() ?: 'Global';
+            $errors[$fieldName][] = $error->getMessage();
+        }
+    }
+
+    return $this->render('BackOffice/Plan_Affaires/addRevenus.html.twig', [
+        'form' => $form->createView(),
+        'errors' => $errors,
+    ]);
+}
+
+   #[Route('/revenus/list', name: 'list_revenus')]
+public function listRevenus(EntityManagerInterface $entityManager): Response
+{
+    $user = $this->getUser();
+
+    $revenus = $entityManager->getRepository(Revenus::class)->findByUser($user);
+
+    return $this->render('BackOffice/Plan_Affaires/listRevenus.html.twig', [
+        'revenus' => $revenus,
+    ]);
+}
+    #[Route('/revenu/{id}/edit', name: 'revenu_edit')]
+public function editRevenus(Request $request, Revenus $revenu, EntityManagerInterface $entityManager): Response
+{
+    $form = $this->createForm(RevenuType::class, $revenu);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        $entityManager->flush();
+        return $this->redirectToRoute('list_revenus');
+    }
+
+    return $this->render('BackOffice/Plan_Affaires/editRevenu.html.twig', [
+        'form' => $form->createView(),
+    ]);
+}
+#[Route('/revenu/{id}/delete', name: 'revenu_delete')]
+public function deleteRevenu($id, EntityManagerInterface $entityManager): Response
+{
+    $revenu = $entityManager->getRepository(Revenus::class)->find($id);
+
+    if (!$revenu) {
+        throw $this->createNotFoundException('Le revenu demandé n\'existe pas.');
+    }
+
+    $entityManager->remove($revenu);
+    $entityManager->flush();
+
+    return $this->redirectToRoute('list_revenus'); // Ou la route que tu veux après la suppression
+}
+
+
+}

@@ -1,0 +1,505 @@
+{% extends 'basebackofficeAdmin.html.twig' %}
+
+{% block javascripts %}
+            {{ encore_entry_script_tags('app') }}
+            {#% block importmap %}{{ importmap('app') }}{% endblock %#}
+{% endblock %}
+
+
+
+
+
+
+{% block body %}
+
+{% block stylesheets %}
+        {{ encore_entry_link_tags('app') }}
+{% endblock %}
+
+<style>
+
+        th {
+                cursor: pointer;
+        }
+        th.asc::after
+         {
+                content: ' ▲';
+        }
+        th.desc::after 
+        {
+                content: ' ▼';
+        }
+        .fixed-width
+        {
+                width: 100px;
+        }
+
+        .fixed-width-2
+        {
+                width: 150px;
+        }
+        .extended-height
+        {
+                height : 54px;
+        }
+        #table-body tr
+        {
+                height: 35px;
+        }
+        .extended-height th
+        {
+                height: 35px;
+                font-weight: 500;
+                align-items: center;
+        }
+        .container-desired-width
+        {
+                width: 100% !important;  
+        }
+        .min-w
+        {
+                min-width: 100% !important;
+        }
+        .big-icon
+        {
+                font-size: 200;
+        }
+        .smaller-font
+        {
+                font-size: small;
+        }
+        .bolder-font
+        {
+                font-weight: 500;
+        }
+        .thinner-font
+        {
+                font-weight: 200;
+        }
+        .linear-light-bg
+        {
+                background: linear-gradient(.5turn,rgb(252, 252, 252),rgb(233, 233, 233));
+        }
+        .linear-green-bg
+        {
+                background: linear-gradient(.25turn,rgb(25, 224, 68),rgb(22, 183, 81));
+        }
+        .modal-icon-container
+        {
+                width  : 300px;
+                height : 300px;
+        }
+        .first-table-row
+        {
+                font-weight: 500;
+                background: linear-gradient(.25turn,rgb(25, 224, 68),rgb(22, 183, 81));
+        }
+        .first-table-row th
+        {
+                font-weight: 500;
+        }
+        .projects-title-container
+        {
+                display: flex;
+                justify-content: space-between;
+                background: linear-gradient(.25turn,rgb(25, 224, 68),rgb(22, 183, 81));
+                padding: 30px;
+                color: white;
+                border-bottom: solid 1px #fefefe;
+        }
+        .projects-icon
+        {
+                font-size: xx-large;
+        }
+        .projects-title
+        {
+                font-size: xx-large;
+        }
+        .project-row
+        {
+                cursor: pointer;
+        }
+        .text-orange
+        {
+                color: rgb(234, 138, 12) !important;
+        }
+        .text-green
+        {
+                color: rgb(5, 216, 72) !important;
+        }
+        .text-blue
+        {
+                color: rgb(40, 130, 247) !important;
+        }
+        .bg-orange
+        {
+                background-color: rgb(255, 237, 215) !important;
+        }
+        .bg-green
+        {
+                background-color: rgb(225, 246, 228) !important;
+        }
+        .bg-blue
+        {
+                background-color: rgb(225, 237, 249) !important;
+        }
+
+</style>
+
+
+
+<div class="container container-desired-width min-w p-5 my-1">
+
+<!--
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">Home</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Library</li>
+  </ol>
+</nav>
+-->
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Taches</h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Taches</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+<div class="container-fluid bg-light p-5 my-1 border">
+
+		 <div class="projects-title-container">
+                        <div class="projects-title-wrapper">
+                                <i class="projects-icon bi bi-kanban"></i>
+                                <div class="vertical-line bg-light"></div>
+                                <span class="projects-title">SOMMAIRE DES TÂCHES</span>
+                        </div>
+
+                </div>
+
+		<!--
+                <hr/>
+                -->
+
+                <!-- STATEBADGES -->
+                <!--
+                <span class="badge bg-warning-subtle border border-warning-subtle text-warning-emphasis rounded-pill">Warning</span>
+                -->
+                <!-- STATEBADGES -->
+
+                <!-- TABLE -->
+                {% if projects|length > 0 %}
+                <table id="taskTable" class="table table-bordered table-hover">
+                        <thead class="thead-dark table-dark bg-primary">
+                                <tr class="first-table-row">
+                                        <th scope="col"><i class="bi bi-list-ol"></i></th>
+                                        <th scope="col">Projet</th>
+                                        <th scope="col">User</th>
+                                        <th scope="col">Budget</th>
+                                        <th scope="col">Tâche</th>
+                                        <th scope="col">Employé</th>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Depart</th>
+                                        <th scope="col">Deadline</th>
+                                        <th scope="col">Etat</th>
+                                        <th scope="col">Type</th>
+                                        <th scope="col">Priorité</th>
+                                </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                                {% set taskCounter = 1 %}
+                                {% for project in projects %}
+                                {% for task in project.tasks %}
+
+                                        <tr id="project-{{ project.id }}" class="project-row thinner-font" >
+                                                <th scope="row">{{ taskCounter }}</th>
+                                                {% set taskCounter = taskCounter + 1 %}
+                                                <td> {{ project.name }} </td>
+                                                <td class="bolder-font"> {{ project.user.username }} </td>
+                                                <td class="fixed-width"> {{ project.budget ~ ' TND'}} </td>
+                                                <td class="bolder-font"> {{ task.name }} </td>
+                                                {% if task.employe is not null %}
+                                                <td> {{ task.employe.nomEmploye }} </td>
+                                                {% else %}
+                                                <td> Non Assigné </td>
+                                                {% endif %}
+                                                <td class="smaller-font"> {{ task.description|slice(0, 50) ~ '...' }} </td>
+
+                                                <td class="fixed-width smaller-font"> {{project.startDate|date("Y-m-d")}} </td>
+
+                                                <td class="fixed-width smaller-font"> {{project.deadline|date("Y-m-d")}} </td>
+
+                                                <td>
+                                                        {% if task.state.value == 0 %}
+                                                               <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center bg-green border border-success-subtle text-green rounded-pill p-2">
+                                                                        <i class="bi bi-clock-history mx-1"></i>
+                                                                        <span>En Attente</span>
+                                                                </span>
+                                                        {% elseif task.state.value == 1 %}
+                                                                <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center bg-orange border border-warning-subtle text-orange rounded-pill p-2">
+                                                                        <i class="bi bi-hourglass-split mx-1"></i>
+                                                                        <span>En Cours</span>
+                                                                </span>
+                                                        {% elseif task.state.value == 2 %}
+                                                                <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center border border-primary-subtle bg-blue text-blue rounded-pill p-2">
+                                                                        <i class="bi bi-check-circle mx-1"></i>
+                                                                        <span>Accompli</span>
+                                                                </span>
+                                                        {% else %}
+                                                                <p>Invalid state code</p>
+                                                        {% endif %}
+                                                </td>
+
+                                                <td>
+                                                        {% if task.type.value == 0 %}
+                                                               <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center bg-green border border-success-subtle text-green rounded-pill p-2">
+                                                                        <span>Agriculturel</span>
+                                                                </span>
+                                                        {% elseif task.type.value == 1 %}
+                                                                <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center bg-orange border border-warning text-orange rounded-pill p-2">
+                                                                        <span>Medical</span>
+                                                                </span>
+                                                        {% elseif task.type.value == 2 %}
+                                                                <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center border border-primary-subtle bg-blue text-blue rounded-pill p-2">
+                                                                        <span>Maintenance</span>
+                                                                </span>
+                                                        {% else %}
+                                                                <p>Invalid state code</p>
+                                                        {% endif %}
+                                                </td>
+                                                <td>
+                                                        {% if task.priority.value == 0 %}
+                                                               <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center bg-green border border-success-subtle text-green rounded-pill p-2">
+                                                                        <span>Faible</span>
+                                                                </span>
+                                                        {% elseif task.priority.value == 1 %}
+                                                                <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center bg-orange border border-warning text-orange rounded-pill p-2">
+                                                                        <span>Moyenne</span>
+                                                                </span>
+                                                        {% elseif task.priority.value == 2 %}
+                                                                <span class="badge bolder-font fixed-width d-flex justify-content-center align-items-center border border-primary-subtle bg-blue text-blue rounded-pill p-2">
+                                                                        <span>Elevé</span>
+                                                                </span>
+                                                        {% else %}
+                                                                <p>Invalid state code</p>
+                                                        {% endif %}
+                                                </td>
+                                        </tr>
+                                {% endfor %}
+                                {% endfor %}
+
+                        </tbody>
+                </table>
+
+                <!-- PAGINATION -->
+                <nav class="d-flex justify-content-center" aria-label="Page navigation example">
+                        <ul class="pagination">
+                                <li class="page-item"><a class="page-link disabled" href="#">Previous</a></li>
+                                <li class="page-item"><a class="page-link" href="#">1</a></li>
+                                <li class="page-item"><a class="page-link disabled" href="#">Next</a></li>
+                        </ul>
+                </nav>
+                <!-- PAGINATION -->
+
+                <!-- TABLE -->
+
+
+
+                        <!-- Pagination Controls -->
+                        <!--
+                        <nav>
+                                <ul class="pagination">
+                                        <li class="page-item"><button class="page-link" onclick="prevPage()">Previous</button></li>
+                                        <li class="page-item"><span class="page-link" id="page-info">Page 1</span></li>
+                                        <li class="page-item"><button class="page-link" onclick="nextPage()">Next</button></li>
+                                </ul>
+                        </nav>
+                        -->
+                        <!-- Pagination Controls -->
+
+                <!-- NEW TABLE -->
+
+
+                {% else %}
+
+                <div class="container-fluid border w-100 h-100 linear-light-bg d-flex flex-column justify-content-center align-items-center">
+                        <i class="bi text-dark big-icon bi-box-seam"></i>
+                        <hr/>
+                        <span class="bolder-font" style="color: #555"> Aucune Tache Trouvé !</span>
+
+                </div>
+
+                {% endif %}
+
+</div>
+</div>
+
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const table = document.getElementById('taskTable');
+    const headers = table.querySelectorAll('th');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    headers.forEach((header, index) => {
+        header.addEventListener('click', function() {
+            sortTable(index);
+        });
+    });
+
+    function sortTable(columnIndex) {
+        const isAscending = !headers[columnIndex].classList.contains('asc');
+        headers.forEach(header => header.classList.remove('asc', 'desc'));
+        headers[columnIndex].classList.toggle('asc', isAscending);
+        headers[columnIndex].classList.toggle('desc', !isAscending);
+
+        rows.sort((a, b) => {
+            const aValue = a.children[columnIndex].textContent.trim();
+            const bValue = b.children[columnIndex].textContent.trim();
+            if (isAscending) {
+                return aValue.localeCompare(bValue, undefined, { numeric: true });
+            } else {
+                return bValue.localeCompare(aValue, undefined, { numeric: true });
+            }
+        });
+
+        tbody.innerHTML = '';
+        rows.forEach(row => tbody.appendChild(row));
+    }
+});
+</script>
+
+<!-- Add this script at the end of your HTML file or in a separate JS file -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const table = document.getElementById('taskTable');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const rowsPerPage = 10; // Number of rows to display per page
+    let currentPage = 1;
+
+    function displayRows(page) {
+        const start = (page - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+        rows.forEach((row, index) => {
+            row.style.display = (index >= start && index < end) ? '' : 'none';
+        });
+    }
+
+    function updatePagination() {
+        const pageCount = Math.ceil(rows.length / rowsPerPage);
+        const pagination = document.querySelector('.pagination');
+        pagination.innerHTML = '';
+
+        // Previous button
+        const prevButton = document.createElement('li');
+        prevButton.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
+        prevButton.innerHTML = '<a class="page-link" href="#">Previous</a>';
+        prevButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (currentPage > 1) {
+                currentPage--;
+                displayRows(currentPage);
+                updatePagination();
+            }
+        });
+        pagination.appendChild(prevButton);
+
+        // Page numbers with ellipsis
+        const maxVisiblePages = 5; // Maximum number of visible page numbers
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(pageCount, startPage + maxVisiblePages - 1);
+
+        if (endPage - startPage < maxVisiblePages - 1) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+
+        if (startPage > 1) {
+            const firstPageItem = document.createElement('li');
+            firstPageItem.className = 'page-item';
+            firstPageItem.innerHTML = `<a class="page-link" href="#">1</a>`;
+            firstPageItem.addEventListener('click', function(e) {
+                e.preventDefault();
+                currentPage = 1;
+                displayRows(currentPage);
+                updatePagination();
+            });
+            pagination.appendChild(firstPageItem);
+
+            if (startPage > 2) {
+                const ellipsisItem = document.createElement('li');
+                ellipsisItem.className = 'page-item disabled';
+                ellipsisItem.innerHTML = '<a class="page-link" href="#">...</a>';
+                pagination.appendChild(ellipsisItem);
+            }
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            const pageItem = document.createElement('li');
+            pageItem.className = 'page-item' + (i === currentPage ? ' active' : '');
+            pageItem.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+            pageItem.addEventListener('click', function(e) {
+                e.preventDefault();
+                currentPage = i;
+                displayRows(currentPage);
+                updatePagination();
+            });
+            pagination.appendChild(pageItem);
+        }
+
+        if (endPage < pageCount) {
+            if (endPage < pageCount - 1) {
+                const ellipsisItem = document.createElement('li');
+                ellipsisItem.className = 'page-item disabled';
+                ellipsisItem.innerHTML = '<a class="page-link" href="#">...</a>';
+                pagination.appendChild(ellipsisItem);
+            }
+
+            const lastPageItem = document.createElement('li');
+            lastPageItem.className = 'page-item';
+            lastPageItem.innerHTML = `<a class="page-link" href="#">${pageCount}</a>`;
+            lastPageItem.addEventListener('click', function(e) {
+                e.preventDefault();
+                currentPage = pageCount;
+                displayRows(currentPage);
+                updatePagination();
+            });
+            pagination.appendChild(lastPageItem);
+        }
+
+        // Next button
+        const nextButton = document.createElement('li');
+        nextButton.className = 'page-item' + (currentPage === pageCount ? ' disabled' : '');
+        nextButton.innerHTML = '<a class="page-link" href="#">Next</a>';
+        nextButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (currentPage < pageCount) {
+                currentPage++;
+                displayRows(currentPage);
+                updatePagination();
+            }
+        });
+        pagination.appendChild(nextButton);
+    }
+
+    displayRows(currentPage);
+    updatePagination();
+});
+</script>
+
+{% endblock %}

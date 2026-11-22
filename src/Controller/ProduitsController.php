@@ -1,0 +1,440 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\User;
+use App\Entity\Produit;
+use App\Form\ProduitsType;
+use Symfony\Component\Mime\Email;
+use App\Service\NotificationService;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Security\Core\Security;
+
+
+//lina***********************************************************
+use App\Entity\Productions;
+use App\Form\ProduitProductionType;
+use App\Repository\ProductionsRepository;
+//lina***********************************************************
+
+
+final class ProduitsController extends AbstractController
+{
+    #[Route('/app_produits', name: 'app_produits')]
+    public function index(EntityManagerInterface $entityManager): Response
+    {
+        // Récupérer tous les produits depuis la base de données
+        $produits = $entityManager->getRepository(Produit::class)->findAll();
+
+        // Passer les produits au template
+        return $this->render('/FrontOffice/produits/Produit.html.twig', [
+            'produits' => $produits, 
+        ]);
+    }
+
+    #[Route('/produits/add', name: 'app_produits_add', methods: ['GET', 'POST'])]
+    public function add(Request $request, EntityManagerInterface $entityManager, Security $security): Response
+    {
+        $produit = new Produit();
+        
+        // Get the current logged-in user
+        $user = $security->getUser();
+        
+        // Set the 'id_vendeur' to the currently logged-in user
+        if ($user) {
+            $produit->setidVendeur($user); // Assuming 'setVendeur' method accepts a User object or user ID
+        }
+    
+        $form = $this->createForm(ProduitsType::class, $produit, [
+            'validation_groups' => ['create']
+        ]);
+        $form->handleRequest($request);
+    
+        if ($form->isSubmitted() && $form->isValid()) {
+            $imageFile = $form->get('imageFile')->getData();
+    
+            // Si un fichier image a été uploadé
+            if ($imageFile) {
+                $newFilename = uniqid().'.'.$imageFile->guessExtension();
+    
+                // Déplacez le fichier dans le répertoire où les images sont stockées
+                $uploadDirectory = $this->getParameter('images_directory');
+                $imageFile->move($uploadDirectory, $newFilename);
+    
+                // Enregistrez le chemin de l'image dans la base de données
+                $produit->setImage('/uploads/images/' . $newFilename);
+            } else {
+                // Définir une image par défaut si aucun fichier n'est uploadé
+                $produit->setImage('/uploads/images/default_image.png');
+            }
+    
+            // Enregistrement du produit dans la base de données
+            $entityManager->persist($produit);
+            $entityManager->flush();
+    
+            // Message de succès
+            $this->addFlash('success', 'Produit ajouté avec succès !');
+            return $this->redirectToRoute('ProduitsPage');
+        }
+    
+        if ($form->isSubmitted() && !$form->isValid()) {
+            // Récupérer les erreurs
+            foreach ($form->getErrors() as $error) {
+                // Ajouter le message d'erreur
+                $this->addFlash('error', $error->getMessage());
+            }
+        }
+    
+        return $this->render('BackOffice/Ventes/addProduit.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+   
+    
+
+    #[Route('/produits/edit/{id}', name: 'app_produits_edit', methods: ['GET', 'POST'])]
+public function edit(Request $request, Produit $produit, EntityManagerInterface $entityManager, ValidatorInterface $validator, NotificationService $notificationService, Security $security): Response
+{
+    $oldImage = $produit->getImage();
+    $oldQuantite = $produit->getQuantiteProduit(); // Récupérer l'ancienne quantité
+
+    // Créer le formulaire de modification
+    $form = $this->createForm(ProduitsType::class, $produit, [
+        'validation_groups' => ['update'],
+        'is_edit' => true, // Indiquer que le formulaire est en mode édition
+    ]);
+
+    // Traiter la soumission du formulaire
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        // Vérifier si le vendeur est connecté et lui affecter le produit
+        $user = $security->getUser();
+        if ($user) {
+            $produit->setIdVendeur($user); // Assigner l'utilisateur connecté comme vendeur
+        } else {
+            // Si l'utilisateur n'est pas connecté, vous pouvez rediriger vers la page de connexion ou gérer le cas autrement
+            return $this->redirectToRoute('app_login'); // Rediriger vers la page de connexion
+        }
+
+        // Gérer l'image
+        $imageFile = $form->get('imageFile')->getData();
+
+        if ($imageFile) {
+            // Générer un nom de fichier unique
+            $newFilename = uniqid().'.'.$imageFile->guessExtension();
+
+            // Déplacer le fichier dans le répertoire des images
+            $uploadDirectory = $this->getParameter('images_directory');
+            $imageFile->move($uploadDirectory, $newFilename);
+
+            // Mettre à jour le chemin de l'image dans l'entité
+            $produit->setImage('/uploads/images/' . $newFilename);
+
+            // Supprimer l'ancienne image si elle existe
+            if ($oldImage && file_exists($uploadDirectory . '/' . $oldImage)) {
+                unlink($uploadDirectory . '/' . $oldImage);
+            }
+        } else {
+            $produit->setImage($oldImage);
+        }
+
+        // Vérifier si la quantité est épuisée
+        if ($produit->getQuantiteProduit() <= 0 && $oldQuantite > 0) {
+            $notificationService->notifyVendeurStockEpuise($produit);
+        }
+
+        // Enregistrer les modifications
+        $entityManager->flush();
+
+        // Rediriger avec un message de succès
+        $this->addFlash('success', 'Le produit a été modifié avec succès.');
+        return $this->redirectToRoute('ProduitsPage');
+    }
+
+    // Afficher le formulaire d'édition dans le template
+    return $this->render('BackOffice/Ventes/editProduit.html.twig', [
+        'form' => $form->createView(),
+        'produit' => $produit,
+    ]);
+}
+
+
+    #[Route('/produits/delete/{id}', name: 'app_produits_delete', methods: ['DELETE', 'POST'])]
+    public function delete(Request $request, int $id, ManagerRegistry $doctrine, NotificationService $notificationService): Response
+    {
+        // Vérifier le token CSRF
+        $submittedToken = $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('delete' . $id, $submittedToken)) {
+            throw $this->createAccessDeniedException('Token CSRF invalide.');
+        }
+
+        // Récupérer le produit à supprimer
+        $entityManager = $doctrine->getManager();
+        $produit = $entityManager->getRepository(Produit::class)->find($id);
+
+        if (!$produit) {
+            throw $this->createNotFoundException('Produit non trouvé.');
+        }
+
+        // Vérifier si la quantité est épuisée avant de supprimer
+    if ($produit->getQuantiteProduit() <= 0) {
+        $notificationService->notifyVendeurStockEpuise($produit);
+    }
+
+        // Supprimer le produit
+        $entityManager->remove($produit);
+        $entityManager->flush();
+
+        // Rediriger avec un message de succès
+        $this->addFlash('success', 'Le produit a été supprimé avec succès.');
+        return $this->redirectToRoute('ProduitsPage');
+    }
+
+    #[Route('/app_produits/details/{id}', name: 'app_produits_details')]
+    public function details(int $id, EntityManagerInterface $entityManager): Response
+    {
+        $produit = $entityManager->getRepository(Produit::class)->find($id);
+
+        if (!$produit) {
+            throw $this->createNotFoundException("Produit introuvable !");
+        }
+
+        return $this->render('FrontOffice/produits/produitdétails.html.twig', [
+            'produit' => $produit,
+        ]);
+    }
+
+    #[Route('/app_produits/card', name: 'app_produits_card')]
+    public function card(SessionInterface $session, EntityManagerInterface $entityManager): Response
+    {
+        $panier = $session->get('panier', []);
+        $produits = [];
+        $total = 0;
+
+        foreach ($panier as $id => $item) {
+            $produit = $entityManager->getRepository(Produit::class)->find($id);
+            if ($produit) {
+                $produits[] = [
+                    'produit' => $produit,
+                    'quantite' => $item['quantite'],
+                    'total' => $produit->getPrixUnitaire() * $item['quantite'],
+                ];
+                $total += $produit->getPrixUnitaire() * $item['quantite'];
+            }
+        }
+
+        return $this->render('FrontOffice/produits/card.html.twig', [
+            'produits' => $produits,
+            'total' => $total,
+        ]);
+    }
+
+    #[Route('/app_produits/{categorie}', name: 'app_produits_by_categorie')]
+    public function indexByCategorie(EntityManagerInterface $entityManager, string $categorie = null): Response
+    {
+        // Récupérer les produits par catégorie
+        $produits = $entityManager->getRepository(Produit::class)->findBy(['categorieCommande' => $categorie]);
+
+        // Passer les produits au template
+        return $this->render('/FrontOffice/produits/Produit.html.twig', [
+            'produits' => $produits,
+        ]);
+    }
+
+    #[Route('/ajouter-au-panier', name: 'app_ajouter_au_panier', methods: ['POST'])]
+    public function ajouterAuPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
+    {
+        // Récupérer les données du formulaire
+        $data = json_decode($request->getContent(), true);
+
+        $id = $data['id'];
+        $nom = $data['nom'];
+        $prix = $data['prix'];
+        $quantite = $data['quantite'];
+
+        // Récupérer le produit depuis la base de données
+        $produit = $entityManager->getRepository(Produit::class)->find($id);
+
+        if (!$produit) {
+            return new JsonResponse(['success' => false, 'message' => 'Produit non trouvé.'], 404);
+        }
+
+        // Vérifier si la quantité demandée est disponible
+        if ($quantite > $produit->getQuantiteProduit()) {
+            return new JsonResponse(['success' => false, 'message' => 'Quantité non disponible.'], 400);
+        }
+
+        // Vérifier si la quantité est supérieure à 0
+        if ($quantite <= 0) {
+            return new JsonResponse(['success' => false, 'message' => 'La quantité doit être supérieure à 0.'], 400);
+        }
+
+        // Récupérer le panier actuel depuis la session
+        $panier = $session->get('panier', []);
+
+        // Si le produit existe déjà dans le panier, mettre à jour la quantité
+        if (isset($panier[$id])) {
+            $panier[$id]['quantite'] += $quantite;
+        } else {
+            // Sinon, ajouter le produit au panier
+            $panier[$id] = [
+                'nom' => $nom,
+                'prix' => $prix,
+                'quantite' => $quantite,
+            ];
+        }
+
+        // Mettre à jour le panier dans la session
+        $session->set('panier', $panier);
+
+        // Retourner une réponse JSON
+        return new JsonResponse([
+            'success' => true,
+            'cart' => $panier,
+        ]);
+    }
+
+    #[Route('/mettre-a-jour-panier', name: 'app_mettre_a_jour_panier', methods: ['POST'])]
+    public function mettreAJourPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+
+        $id = $data['id'];
+        $quantite = $data['quantite'];
+
+        // Récupérer le produit depuis la base de données
+        $produit = $entityManager->getRepository(Produit::class)->find($id);
+
+        if (!$produit) {
+            return new JsonResponse(['success' => false, 'message' => 'Produit non trouvé.'], 404);
+        }
+
+        // Vérifier si la quantité demandée est disponible
+        if ($quantite > $produit->getQuantiteProduit()) {
+            return new JsonResponse(['success' => false, 'message' => 'Quantité non disponible.'], 400);
+        }
+
+        $panier = $session->get('panier', []);
+
+        if (isset($panier[$id])) {
+            if ($quantite > 0) {
+                $panier[$id]['quantite'] = $quantite;
+            } else {
+                unset($panier[$id]);
+            }
+        }
+
+        $session->set('panier', $panier);
+
+        return new JsonResponse([
+            'success' => true,
+            'cart' => $panier,
+        ]);
+    }
+
+    #[Route('/supprimer-du-panier', name: 'app_supprimer_du_panier', methods: ['POST'])]
+    public function supprimerDuPanier(Request $request, SessionInterface $session): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+
+        $id = $data['id'];
+
+        $panier = $session->get('panier', []);
+
+        if (isset($panier[$id])) {
+            unset($panier[$id]);
+        }
+
+        $session->set('panier', $panier);
+
+        return new JsonResponse([
+            'success' => true,
+            'cart' => $panier,
+        ]);
+    }
+
+    #[Route('/verifier-quantite/{id}', name: 'app_verifier_quantite', methods: ['GET'])]
+    public function verifierQuantite(int $id, EntityManagerInterface $entityManager): JsonResponse
+    {
+        $produit = $entityManager->getRepository(Produit::class)->find($id);
+
+        if (!$produit) {
+            return new JsonResponse(['success' => false, 'message' => 'Produit non trouvé.'], 404);
+        }
+
+        return new JsonResponse([
+            'success' => true,
+            'quantiteDisponible' => $produit->getQuantiteProduit(),
+        ]);
+    }
+
+    #[Route('/test-email', name: 'test_email')]
+    public function testEmail(MailerInterface $mailer): Response
+    {
+        $email = (new Email())
+            ->from('no-reply@yourstore.com')
+            ->to('vendeur@example.com')
+            ->subject('Test Email')
+            ->text('Ceci est un test d\'envoi d\'e-mail.');
+
+        $mailer->send($email);
+
+        return new Response('E-mail envoyé !');
+    }
+    #[Route('/produits/addProduction/{id}', name: 'app_produits_addProduction', methods: ['GET', 'POST'])]
+    public function addProduction(int $id, Request $request, EntityManagerInterface $entityManager, ProductionsRepository $ProdRepo): Response
+    {
+        // Récupérer la production
+        $production = $ProdRepo->find($id);
+    
+        if (!$production) {
+            throw $this->createNotFoundException('Production non trouvée.');
+        }
+    
+        // Créer un nouveau produit et pré-remplir avec les valeurs de la production
+        $produit = new Produit();
+    
+        // Extraire la catégorie et le vendeur à partir de la ressource
+        $ressource = $production->getRessource();
+        if ($ressource) {
+            $categorieCommande = $ressource ? $ressource->getTypeRessource() : null;
+            $idVendeur = $ressource ? $ressource->getIdUser() : null;
+            $produit->setCategorieCommande($categorieCommande);
+            $produit->setIdVendeur($idVendeur); 
+            
+        }
+    
+        // Créer le formulaire
+        $form = $this->createForm(ProduitProductionType::class, $produit);
+        $form->handleRequest($request);
+    
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($produit);
+            $entityManager->flush();
+    
+            $this->addFlash('success', 'Produit ajouté avec succès !');
+            return $this->redirectToRoute('ProduitsPage');
+        }
+    
+        return $this->render('BackOffice/Ressources_Production/Productions/addProduitFromProduction.html.twig', [
+            'form' => $form->createView(),
+            'production' => $production,
+            'categorieCommande' => $categorieCommande,
+            'idVendeur' => $idVendeur,
+        ]);
+    }
+    //lina***********************************************************
+
+
+
+}

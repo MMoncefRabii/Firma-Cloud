@@ -1,0 +1,127 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Infrastructure details{% endblock %}
+
+{% block body %}
+  
+    <div class="px-3">
+        <!-- Start Content-->
+        <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h4 class="page-title mb-0">Détails Infrastructure </h4>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="d-none d-lg-block">
+                            <ol class="breadcrumb m-0 float-end">
+                                <li class="breadcrumb-item">
+                                    <a href="javascript: void(0);">details</a>
+                                </li>
+                                <li class="breadcrumb-item active">Infrastructure</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="header-title">Infrastructure</h4>
+                            <p class="sub-header">
+                               <!-- Infrastructure details here -->
+                            </p>
+
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <th>Id</th>
+                                        <td>{{ infrastructure.id }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>nomInfrastructure</th>
+                                        <td>{{ infrastructure.nomInfrastructure }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>typeInfrastructure</th>
+                                        <td>{{ infrastructure.typeInfrastructure }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>descriptionInfrastructure</th>
+                                        <td>{{ infrastructure.descriptionInfrastructure }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>etatInfrastructure</th>
+                                        <td>{{ infrastructure.etatInfrastructure }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Maintenir Button -->
+                            <div class="mt-3 d-flex justify-content-start">
+                                <a href="{{ path('app_maintenances_new', { 'infrastructureId': infrastructure.id }) }}" 
+                                   class="btn btn-primary" title="appuyez pour maintenir cette infrastructure">
+                                    Maintenir
+                                    <span class="btn-label-right">
+                                        <i class="bx bx-plus"></i>
+                                    </span>
+                                </a>
+                            </div>
+
+                            <!-- Modifier Button -->
+                            <div class="mt-3 d-flex justify-content-end">
+                                <a href="{{ path('app_infrastructures_edit', {'id': infrastructure.id}) }}" title="appuyer pour modifier cette infrastructure">
+                                    <button type="submit" class="btn btn-info waves-effect waves-light">
+                                        Modifier
+                                        <span class="btn-label-right">
+                                            <i class="mdi mdi-alert-circle-outline"></i>
+                                        </span>
+                                    </button>
+                                </a>
+                            </div>
+
+                            <!-- Supprimer Button -->
+                            <div class="mt-3 d-flex justify-content-end">
+                                <a>
+                                    <form action="{{ path('app_infrastructures_delete', { 'id': infrastructure.id }) }}" method="post" onsubmit="return confirm('Voulez-vous vraiment supprimer cette ressource ?');" style="display: inline;" title="appuyer pour supprimer cette infrastructure">
+                                        <input type="hidden" name="_method" value="DELETE" {{ csrf_token('delete' ~ infrastructure.id)|raw }}>
+                                        <button type="submit" class="btn btn-danger waves-effect waves-light">
+                                            Supprimer
+                                            <span class="btn-label-right">
+                                                <i class="bx bx-trash"></i>
+                                            </span>
+                                        </button>
+                                    </form> 
+                                </a>
+                            </div>
+
+                            <!-- Voir les maintenances Button -->
+                            <div class="mt-3 d-flex justify-content-end">
+                                <a href="{{ path('app_infrastructure_maintenances', {'id': infrastructure.id}) }}" class="btn btn-primary" title="appuyer pour voir les maintenances de cette infrastructure">
+                                    <i class="fa fa-eye"></i> 
+                                </a>
+                            </div>
+
+                            <!-- Retour Button -->
+            <div class="mt-3 d-flex justify-content-start">
+    <a href="javascript:window.history.back();" style="background-color:#5C9A6D; color: white; font-size: 1rem; text-decoration: none; padding: 10px 20px; border-radius: 5px;" title="appuyer pour revenir a la liste">
+        <i class="fa fa-arrow-left"></i> 
+    </a>
+</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div style="background-image: url('{{ asset('assets/images/equipement.jpg') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{% endblock %}

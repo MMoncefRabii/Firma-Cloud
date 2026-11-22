@@ -1,0 +1,100 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Modifier Revenu{% endblock %}
+
+{% block body %}
+   
+<div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Modification Revenus </h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Modification</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Formulaire de modification</h4>
+                    <p class="sub-header">
+                      
+                    </p>   
+                {{ form_start(form, { 'attr': { 'novalidate': 'novalidate' } }) }}
+                <div class="mb-3">
+                 {{ form_label(form.typeRevenu, 'Type', { 'label_attr': {'class': 'form-label'} }) }}
+                 {{ form_widget(form.typeRevenu, { 'attr': {'class': form.typeRevenu.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Recolte'} }) }}
+                        {% if form.typeRevenu.vars.errors|length > 0 %}
+                        <div class="invalid-feedback"> {{ form_errors(form.typeRevenu) }}</div>
+                        {% endif %}
+                 </div>
+                <div class="mb-3">
+                 {{ form_label(form.dateRevenu, 'Date', { 'label_attr': {'class': 'form-label'} }) }}
+               
+                 {{ form_widget(form.dateRevenu, { 'attr': {'class': form.dateRevenu.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': '28/11/2024'} }) }}
+                         {% if form.dateRevenu.vars.errors|length > 0 %}
+                        <div class="invalid-feedback"> {{ form_errors(form.dateRevenu) }}</div>
+                        {% endif %}
+                   </div>
+                 <div class="mb-3">
+                {{ form_label(form.montantRevenu, 'Montant', { 'label_attr': {'class': 'form-label'} }) }}
+                
+                 {{ form_widget(form.montantRevenu, { 'attr': {'class':form.montantRevenu.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': '200'} }) }}
+                        {% if form.montantRevenu.vars.errors|length > 0 %}
+                        <div class="invalid-feedback">{{ form_errors(form.montantRevenu) }}</div>
+                        {% endif %}
+                   </div>
+                  <div class="mb-3">
+                 {{ form_label(form.descriptionRevenu, 'Description', { 'label_attr': {'class': 'form-label'} }) }}
+               
+                {{ form_widget(form.descriptionRevenu, { 'attr': {'class': form.descriptionRevenu.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': 'Revenu pour la recolte '} }) }}
+                        {% if form.descriptionRevenu.vars.errors|length > 0 %}
+                        <div class="invalid-feedback">{{ form_errors(form.descriptionRevenu) }}</div>
+                        {% endif %}
+                 </div>
+
+                   <div class="mb-3">
+                        {{ form_label(form.idProduction, 'production', { 'label_attr': {'class': 'form-label'} }) }}
+                        {{ form_widget(form.idProduction, { 'attr': {'class': 'form-control', 'placeholder': 'Revenu pour la recolte '} }) }}
+                     
+                     
+                      </div>
+          
+                <button type="submit" class="btn btn-success">Enregistrer</button>
+              </br>
+              </br>
+              <div>
+              <a href="{{ path('list_revenus') }}" class="text-success">
+                    <i class="mdi mdi-arrow-left"></i> Retour à la liste
+                </a>
+               </div>
+                
+               
+              <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/finance.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+                </div>
+               </div>
+              
+                  
+
+            
+        {{ form_end(form) }}
+        
+    </div>
+   
+{% endblock %}

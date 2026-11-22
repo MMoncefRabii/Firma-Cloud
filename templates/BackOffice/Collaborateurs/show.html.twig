@@ -1,0 +1,113 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Collaborateur
+{% endblock %}
+
+{% block body %}
+   <div class="px-3">
+          <!-- Start Content-->
+          <div class="container-fluid">
+            <!-- start page title -->
+            <div class="py-3 py-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h4 class="page-title mb-0">Détails Collaborateurs </h4>
+                </div>
+                <div class="col-lg-6">
+                  <div class="d-none d-lg-block">
+                    <ol class="breadcrumb m-0 float-end">
+                      <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Gestion</a>
+                      </li>
+                      <li class="breadcrumb-item active">Détails</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- end page title -->
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="header-title">Collaborateur</h4>
+                    <p class="sub-header">
+                      
+                    </p>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ collaborateur.id }}</td>
+            </tr>
+            <tr>
+                <th>NomCollaborateur</th>
+                <td>{{ collaborateur.nomCollaborateur }}</td>
+            </tr>
+            <tr>
+                <th>PrenomCollaborateur</th>
+                <td>{{ collaborateur.prenomCollaborateur }}</td>
+            </tr>
+            <tr>
+                <th>EmailCollaborateur</th>
+                <td>{{ collaborateur.emailCollaborateur }}</td>
+            </tr>
+            <tr>
+                <th>TelephoneCollaborateur</th>
+                <td>{{ collaborateur.telephoneCollaborateur }}</td>
+            </tr>
+            <tr>
+                <th>AdresseCollaborateur</th>
+                <td>{{ collaborateur.adresseCollaborateur }}</td>
+            </tr>
+             <tr>
+                <th>TypeCollaborateur</th>
+                <td>{{ collaborateur.TypeCollaborateur }}</td>
+            </tr>
+            <tr>
+                              <th><img src="{{ asset('uploads/' ~ collaborateur.image) }}" alt="{{ collaborateur.nomCollaborateur }}" style="max-width: 300px;"></th>
+                              <td>
+                              <div class="d-flex flex-column align-items-end gap-2">
+                                <a href="{{ path('app_collaborateur_edit', {'id': collaborateur.id}) }}">
+                                  <button type="submit" class="btn btn-info waves-effect waves-light">
+                                    Modifier
+                                    <span class="btn-label-right">
+                                      <i class="bx bx-edit-alt"></i>
+                                    </span>
+                                  </button>
+                                </a>
+                                <a>
+                                  {{ include('BackOffice/Collaborateurs/_delete_form.html.twig') }}
+                                </a>
+                                <a href="javascript:window.history.back();"
+                                style="color: #28a745; font-size: 1rem; text-decoration: underline;">
+                                  Retour à la liste
+                                </a>
+                              </div>
+                              </td>
+                            </tr>
+        </tbody>
+    </table>
+
+
+
+                    
+                
+                  </div>
+                  <!-- end card-body-->
+                </div>
+                <!-- end card-->
+              </div>
+              <!-- end col-->
+              <div class="col-lg-6">
+                <div style="background-image: url('{{ asset('assets/images/finance.png') }}'); width: 546px; height: 366px; background-size: cover;"></div>
+              </div>
+            </div>
+            <!-- end row-->            
+        </div>
+    </div>
+
+    
+{% endblock %}

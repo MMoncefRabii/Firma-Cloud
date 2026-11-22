@@ -1,0 +1,75 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Météo{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- City Selection Form -->
+            <div class="card shadow mb-4"> <!-- Add margin-bottom -->
+                <div class="card-body text-center">
+                    <h4 class="header-title mb-4">Choisissez une ville</h4>
+
+                    <!-- Dropdown for Cities -->
+                    <form action="{{ path('weather_show') }}" method="GET">
+                        <div class="form-group">
+                            <select class="form-control" name="city" id="city">
+                                <option value="">Sélectionnez une ville</option>
+                                <option value="Tunis">Tunis</option>
+                                <option value="Sfax">Sfax</option>
+                                <option value="Sousse">Sousse</option>
+                                <option value="Kairouan">Kairouan</option>
+                                <option value="Bizerte">Bizerte</option>
+                                <option value="Gabès">Gabès</option>
+                                <option value="Ariana">Ariana</option>
+                                <option value="Gafsa">Gafsa</option>
+                                <option value="Monastir">Monastir</option>
+                                <option value="Ben Arous">Ben Arous</option>
+                                <option value="Nabeul">Nabeul</option>
+                                <option value="Kasserine">Kasserine</option>
+                                <option value="Tozeur">Tozeur</option>
+                                <option value="Medenine">Medenine</option>
+                                <option value="Mahdia">Mahdia</option>
+                                <option value="Jendouba">Jendouba</option>
+                                <option value="Kef">Kef</option>
+                                <option value="Manouba">Manouba</option>
+                                <option value="Tataouine">Tataouine</option>
+                                <option value="Beja">Beja</option>
+                                <option value="Zaghouan">Zaghouan</option>
+                                <option value="Siliana">Siliana</option>
+                                <option value="Kebili">Kebili</option>
+                            </select>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary mt-3">Voir la météo</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Weather Display Card -->
+            {% if weather is defined %}
+                <div class="card shadow mt-4"> <!-- Add margin-top -->
+                    <div class="card-body text-center">
+                        <h4 class="header-title mb-4">Météo de {{ city }}</h4>
+
+                        <!-- Weather Information -->
+                        <div class="weather-info">
+                            <p class="mb-2"><strong>Température actuelle :</strong> {{ weather.current.temp_c }}°C</p>
+                            <p class="mb-2"><strong>Conditions :</strong> {{ weather.current.condition.text }}</p>
+                            <p class="mb-2"><strong>Humidité :</strong> {{ weather.current.humidity }}%</p>
+                            <p class="mb-4"><strong>Vitesse du vent :</strong> {{ weather.current.wind_kph }} km/h</p>
+                        </div>
+
+                        <!-- Weather Image -->
+                        <div class="weather-image">
+                            <img src="{{ asset('assets/images/meteo/' ~ weatherImage) }}" alt="Weather Image" class="img-fluid rounded" width="200">
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

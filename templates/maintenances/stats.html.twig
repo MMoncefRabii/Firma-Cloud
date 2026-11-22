@@ -1,0 +1,134 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block body %}
+<div class="container mt-5">
+<div class="row justify-content-center">
+    <h1 class="text-center mb-4 text-dark">📊 Statistiques des Maintenances</h1>
+
+    <div class="row">
+        <!-- Carte : Nombre total de maintenances -->
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+            <div class="card shadow-sm border-0 bg-primary text-white">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total Maintenances</h5>
+                    <p class="display-4 font-weight-bold">{{ totalMaintenances }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte : Coût moyen -->
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+            <div class="card shadow-sm border-0 bg-success text-white">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Coût Moyen (€)</h5>
+                    <p class="display-4 font-weight-bold">{{ averageCost|number_format(2, ',', ' ') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique des maintenances par type (Chart.js Doughnut) -->
+    <div class="card mt-4 shadow-lg border-0">
+        <div class="card-body">
+            <h5 class="card-title text-center font-weight-bold text-dark">Répartition des Maintenances par Type</h5>
+            <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                <canvas id="maintenancesByTypeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique des maintenances par état (Chart.js Bar) -->
+    <div class="card mt-4 shadow-lg border-0">
+        <div class="card-body">
+            <h5 class="card-title text-center font-weight-bold text-dark">Répartition des Maintenances par État</h5>
+            <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                <canvas id="maintenancesByEtatChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Données pour le graphique des maintenances par type
+    const typeLabels = {{ maintenancesByType|map(t => t.typeMaintenance)|json_encode()|raw }};
+    const typeData = {{ maintenancesByType|map(t => t.count)|json_encode()|raw }};
+    
+    // Graphique des maintenances par type (Doughnut)
+    const maintenancesByTypeChart = new Chart(document.getElementById('maintenancesByTypeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: typeLabels,
+            datasets: [{
+                data: typeData,
+                backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545'], // Add more colors if necessary
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#333',
+                    titleColor: '#fff',
+                    bodyColor: '#fff'
+                }
+            }
+        }
+    });
+
+    // Données pour le graphique des maintenances par état
+    const etatLabels = {{ maintenancesByEtat|map(e => e.etatMaintenance)|json_encode()|raw }};
+    const etatData = {{ maintenancesByEtat|map(e => e.count)|json_encode()|raw }};
+    
+    // Graphique des maintenances par état (Bar)
+    const maintenancesByEtatChart = new Chart(document.getElementById('maintenancesByEtatChart'), {
+        type: 'bar',
+        data: {
+            labels: etatLabels,
+            datasets: [{
+                label: 'Nombre de maintenances',
+                data: etatData,
+                backgroundColor: '#17a2b8', // Adjust the color as needed
+                borderRadius: 5,
+                barPercentage: 0.75
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        font: {
+                            size: 14
+                        }
+                    }
+                },
+                x: {
+                    ticks: {
+                        font: {
+                            size: 14
+                        }
+                    }
+                }
+            },
+            plugins: {
+                tooltip: {
+                    backgroundColor: '#333',
+                    titleColor: '#fff',
+                    bodyColor: '#fff'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

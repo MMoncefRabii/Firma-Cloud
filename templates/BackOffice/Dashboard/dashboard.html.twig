@@ -1,0 +1,540 @@
+{% extends 'basebackofficeAdmin.html.twig' %}
+
+{% block title %}Stats
+{% endblock %}
+
+{% block body %}
+	<style>
+	:root
+	{
+		--primary-green: #3a5a40;
+		--secondary-green: #97BC62;
+		--accent-brown: #a3b18a;
+		--background-light: #F0F4F1;
+		--text-dark: #333;
+	}
+
+	body {
+		background-color: var(--background-light);
+		font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+	}
+
+	.dashboard-container {
+		padding: 3rem;
+		background: linear-gradient(135deg, rgba(44, 95, 45, 0.05) 0%, rgba(151, 188, 98, 0.05) 100%);
+	}
+
+	.eco-card {
+		border: none;
+		border-radius: 12px;
+		box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+		transition: all 0.3s ease;
+		overflow: hidden;
+		background-color: white;
+	}
+
+	.eco-card:hover {
+		transform: translateY(-10px);
+		box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+	}
+
+	.eco-card-header {
+		background-color: var(--primary-green);
+		color: white;
+		padding: 1rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.eco-card-header h4 {
+		margin: 0;
+		font-weight: 300;
+		font-size: 1.2rem;
+	}
+	
+		.legend-circle-1 {
+			color: #D46A6A !important;
+		}
+		.legend-circle-2 {
+			color: #547D54 !important;
+		}
+		.legend-circle-3 {
+			color: #9EAD84 !important;
+		}
+		.legend-circle-4 {
+			color: #E1B80D !important;
+		}
+		.legend-circle-5 {
+			color: #8B5A2B !important;
+		}
+		.stats-container {
+			padding: 20px;
+			font-family: Arial, sans-serif;
+		}
+
+		.page-title {
+			color: var(--primary-green);
+			text-align: center;
+			margin-bottom: 2rem;
+			font-weight: 300;
+		}
+
+		.user-stats-card {
+			border: 1px solid #e0e0e0;
+			border-radius: 8px;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+			margin-bottom: 20px;
+		}
+
+		.card-body {
+			padding: 20px;
+		}
+
+		.header-title {
+			font-size: 18px;
+			margin-bottom: 10px;
+			color: #555;
+		}
+
+		.stat-number {
+			font-size: 36px;
+			font-weight: bold;
+			color: #444;
+			text-align: center;
+			margin-top: 20px;
+		}
+
+		#users-per-day-month-chart,
+		#most-common-roles-chart {
+			height: 300px;
+			width: 100%;
+			margin-top: 20px;
+		}
+	</style>
+
+	<div class="px-3">
+		<div class="container-fluid">
+			<div class="py-3 py-lg-4">
+				<h3 class="page-title mb-0">Indicateurs des Ressources & Productions</h3>
+			</div>
+
+			<!-- Stats Productions-->
+			<div class="row">
+				<h4> <br> </h4>
+				<h4 class="page-title mb-0">Productions Animales & Végétales</h4>
+				<h4> <br> </h4>
+			</br>
+			<!-- Stat1 Productions-->
+			<div class="col-lg-6">
+				<div class="eco-card" dir="ltr">
+					<div class="card-body">
+						<h4 class="header-title mb-3">Evolution Productions Animales & Végétales en 10 ans</h4>
+						<div id="morris-line-categorie" style="height: 350px" class="morris-chart"></div>
+						<div class="text-center">
+							<p class="text-muted font-size-15 mb-0">
+								<span class="mx-2">
+									<i class="mdi mdi-checkbox-blank-circle legend-circle-1"></i>
+									Animale</span>
+								<span class="mx-2">
+									<i class="mdi mdi-checkbox-blank-circle legend-circle-2"></i>
+									Végétale</span>
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- Stat2 Productions-->
+			<div class="col-lg-6">
+				<div class="eco-card">
+					<div class="card-body">
+						<h4 class="header-title">Top 3 Productions En Tunisie</h4>
+						<div id="apex-mixed-2-type" class="apex-charts pt-3"></div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+
+		<!-- Stats Ressources -->
+		<div class="row">
+			<h4> <br> </h4>
+			<h4 class="page-title mb-0">Ressources Animales & Végétales</h4>
+			<h4> <br> </h4>
+		</br>
+		<div class="col-xl-6">
+			<div class="eco-card">
+				<div class="card-body">
+					<h4 class="header-title">Evolution des Ressources Animales & Végétales par Région</h4>
+					<div id="production-chart"></div>
+				</div>
+			</div>
+		</div>
+		<div class="col-xl-6">
+			<div class="eco-card">
+				<div class="card-body">
+					<h4 class="header-title">Espérance de Vie des Ressources par Région</h4>
+					<div id="life-expectancy-chart" class="apex-charts pt-3"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Stats Employés -->
+	<div
+		class="row">
+		<!-- Stat1 Employés -->
+		<h4> <br> </h4>
+		<h4 class="page-title mb-0">Ressources Humaines</h4>
+		<h4> <br> </h4>
+	</br>
+	<div class="col-xl-6">
+		<div class="eco-card">
+			<div class="card-body">
+				<h4 class="header-title">Répartition des Ressources Humaines par Âge & Sexe</h4>
+
+				<div id="cardCollpase9" class="collapse show" dir="ltr">
+					<div id="apex-bar-2" class="apex-charts pt-3"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Stat2 Employés -->
+	<div class="col-lg-6">
+		<div class="eco-card" dir="ltr">
+			<div class="card-body">
+				<h4 class="header-title mb-3">Répartition des Ressources Humaines par Catégorie d'Âge</h4>
+				<div id="donut-age" style="height: 350px" class="morris-chart"></div>
+				<div class="text-center">
+					<p class="text-muted font-size-15 mb-0">
+						<span class="mx-2">
+							<i class="mdi mdi-checkbox-blank-circle legend-circle-4 text-primary"></i>
+							18-30 ans</span>
+						<span class="mx-2">
+							<i class="mdi mdi-checkbox-blank-circle legend-circle-3 text-info"></i>
+							31-50 ans</span>
+						<span class="mx-2">
+							<i class="mdi mdi-checkbox-blank-circle legend-circle-5 text-light"></i>
+							51+ ans</span>
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+</div>
+<!-- stats températures -->
+<h4> <br> </h4>
+<h4 class="page-title mb-0">Données Météorologiques</h4></br><div class="row">
+<h4> <br> </h4>
+<div class="eco-card">
+	<div class="card-body">
+		<h4 class="header-title">Températures quotidiennes
+			{{ currentMonth }}</h4>
+		<div id="temperature-chart" class="apex-charts"></div>
+	</div>
+</div></div></div></div>{% endblock %}{% block javascripts %}<!--stats Productions--><script>document.addEventListener("DOMContentLoaded", function () { // stats Evolution Productions Animales & Végétales en 10 ans
+var stats = JSON.parse('{{ stats|raw }}');
+var dates = Object.keys(stats);
+var animaleData = dates.map(date => stats[date]['animale']);
+var vegetaleData = dates.map(date => stats[date]['vegetale']);
+
+new Morris.Line({
+element: 'morris-line-categorie',
+data: dates.map(
+(date, index) => ({date: date, animale: animaleData[index], vegetale: vegetaleData[index]})
+),
+xkey: 'date',
+ykeys: [
+'animale', 'vegetale'
+],
+labels: [
+'Animale', 'Végétale'
+],
+lineColors: ['#D46A6A', '#4C9A2A']
+});
+
+// stats Top 3 Productions En Tunisie
+var statsByType = JSON.parse('{{ statsByType|raw }}');
+var years = Object.keys(statsByType);
+var dattesData = years.map(year => statsByType[year]['dattes']);
+var olivesData = years.map(year => statsByType[year]['olives']);
+var blesData = years.map(year => statsByType[year]['blés']);
+
+var options2 = {
+series: [
+{
+name: "Dattes",
+data: dattesData,
+type: 'line'
+}, {
+name: "Olives",
+data: olivesData,
+type: 'area'
+}, {
+name: "Blés",
+data: blesData,
+type: 'column'
+}
+],
+chart: {
+height: 350,
+stacked: false,
+type: 'line'
+},
+stroke: {
+curve: 'smooth',
+width: [3, 3, 0]
+},
+fill: {
+type: [
+'solid', 'gradient', 'solid'
+],
+gradient: {
+shadeIntensity: 1,
+opacityFrom: 0.6,
+opacityTo: 0.4,
+stops: [0, 90, 100]
+}
+},
+xaxis: {
+categories: years,
+labels: {
+format: 'yyyy'
+}
+},
+colors: ["#8B5A2B", "#9EAD84", "#E1B80D"]
+};
+
+var chart2 = new ApexCharts(document.querySelector("#apex-mixed-2-type"), options2);
+chart2.render();
+});</script><!--stats ressources--><script>// stats Evolution des Ressources Animales & Végetales par Région
+document.addEventListener("DOMContentLoaded", function () {
+var statsByRegion = {{ statsByRegion|raw }};
+
+var series = [];
+var categories = [];
+
+Object.keys(statsByRegion).forEach(region => {
+Object.keys(statsByRegion[region]).forEach(mois => {
+if (! categories.includes(mois)) {
+categories.push(mois);
+}
+});
+
+series.push({
+name: region + " (Animale)",
+data: Object.values(statsByRegion[region]).map(entry => entry.Animale || 0)
+});
+
+series.push({
+name: region + " (Végétale)",
+data: Object.values(statsByRegion[region]).map(entry => entry.Végétale || 0)
+});
+});
+
+var options = {
+series: series,
+chart: {
+type: "area",
+height: 350,
+stacked: true
+},
+dataLabels: {
+enabled: false
+},
+xaxis: {
+categories: categories
+},
+yaxis: {
+title: {
+text: "Quantité Produite"
+}
+},
+colors: [
+"#004488",
+"#8F2D56",
+"#D72638",
+"#22AA66",
+"#3CAEA3",
+"#FFB400"
+]
+};
+
+var chart = new ApexCharts(document.querySelector("#production-chart"), options);
+chart.render();
+});</script><script>// stats Espérance de Vie des Ressources par Région
+document.addEventListener("DOMContentLoaded", function () {
+var options = {
+series: [
+{
+name: "Espérance de vie - Animale",
+data: {{ animalAges|raw }}
+}, {
+name: "Espérance de vie - Végétale",
+data: {{ plantAges|raw }}
+}
+],
+chart: {
+type: "line",
+height: 350
+},
+xaxis: {
+categories: {{ regions|raw }}
+},
+stroke: {
+curve: "smooth"
+},
+colors: ["#D46A6A", "#4C9A2A"]
+};
+
+new ApexCharts(document.querySelector("#life-expectancy-chart"), options).render();
+});</script><!--stats employes--><script>// stats Répartition des Employés par Catégorie d'Âge
+document.addEventListener("DOMContentLoaded", function () {
+new Morris.Donut({
+element: 'donut-age',
+data: [
+{
+label: "18-30 ans",
+value: {{ young }}
+}, {
+label: "31-50 ans",
+value: {{ middleAged }}
+}, {
+label: "51+ ans",
+value: {{ senior }}
+}
+],
+colors: ["#E1B80D", "#9EAD84", "#8B5A2B"]
+});
+});</script><script>// stats Répartition des Employés par Âge & Sexe
+document.addEventListener("DOMContentLoaded", function () {
+var options = {
+series: [
+{
+name: "Hommes",
+data: [
+{{ employeesStats['18-22']['hommes']  * -1 }},
+{{ employeesStats['23-27']['hommes']  * -1 }},
+{{ employeesStats['28-32']['hommes']  * -1 }},
+{{ employeesStats['33-37']['hommes']  * -1 }},
+{{ employeesStats['38-42']['hommes']  * -1 }},
+{{ employeesStats['43-47']['hommes']  * -1 }},
+{{ employeesStats['48-52']['hommes']  * -1 }},
+{{ employeesStats['53-57']['hommes']  * -1 }},
+{{ employeesStats['58-62']['hommes']  * -1 }},
+{{ employeesStats['63+']['hommes']  * -1 }}
+]
+}, {
+name: "Femmes",
+data: [
+{{ employeesStats['18-22']['femmes'] }},
+{{ employeesStats['23-27']['femmes'] }},
+{{ employeesStats['28-32']['femmes'] }},
+{{ employeesStats['33-37']['femmes'] }},
+{{ employeesStats['38-42']['femmes'] }},
+{{ employeesStats['43-47']['femmes'] }},
+{{ employeesStats['48-52']['femmes'] }},
+{{ employeesStats['53-57']['femmes'] }},
+{{ employeesStats['58-62']['femmes'] }},
+{{ employeesStats['63+']['femmes'] }}
+
+]
+}
+],
+chart: {
+type: "bar",
+height: 350,
+stacked: true
+},
+plotOptions: {
+bar: {
+horizontal: true,
+columnWidth: "55%",
+endingShape: "rounded"
+}
+},
+dataLabels: {
+enabled: false
+},
+xaxis: {
+categories: [
+"18-22",
+"23-27",
+"28-32",
+"33-37",
+"38-42",
+"43-47",
+"48-52",
+"53-57",
+"58-62",
+"63+"
+],
+title: {
+text: "Nombre d'employés"
+},
+min: -10,
+max: 10,
+tickAmount: 10,
+labels: {
+formatter: function (val) {
+return Math.abs(val);
+}
+}
+},
+yaxis: {
+title: {
+text: "Tranches d'âge"
+}
+},
+colors: [
+"#4C9A2A", "#D46A6A"
+],
+tooltip: {
+enabled: true,
+formatter: function (val, opts) {
+return opts.seriesName + ": " + Math.abs(val);
+}
+}
+};
+
+var chart = new ApexCharts(document.querySelector("#apex-bar-2"), options);
+chart.render();
+});</script><!-- stats températures --><script src="https://cdn.jsdelivr.net/npm/apexcharts"></script><script>var options = {
+chart: {
+height: 350,
+type: 'line',
+toolbar: {
+show: false
+}
+},
+colors: [
+'#ff6384', '#4C9A2A'
+],
+series: [
+{
+name: 'Température Maximale',
+data: {{ maxTemps|json_encode|raw }}
+}, {
+name: 'Température Minimale',
+data: {{ minTemps|json_encode|raw }}
+}
+],
+xaxis: {
+categories: {{ days|json_encode|raw }},
+title: {
+text: 'Jours du mois'
+}
+},
+yaxis: {
+title: {
+text: 'Température (°C)'
+}
+},
+dataLabels: {
+enabled: true
+}
+};
+
+var chart = new ApexCharts(document.querySelector("#temperature-chart"), options);
+chart.render();</script><!-- Morris Chart --><script src={{ asset('assets/libs/morris.js06/morris.min.js') }}></script><script src={{ asset('assets/libs/raphael/raphael.min.js') }}></script><!-- ApexCharts --><script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Reservations{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+  <h1 class="mb-4">Reservations</h1>
+
+  <!-- Navigation Section for Status Filtering -->
+  <div class="row mt-2">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <ul class="nav nav-tabs card-header-tabs">
+            <li class="nav-item">
+              <a class="nav-link {% if status == 'accepté' %}active{% endif %}" href="{{ path('app_reservations_index', {'status': 'accepté'}) }}">accepté</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status == 'en attente' %}active{% endif %}" href="{{ path('app_reservations_index', {'status': 'en attente'}) }}">En attente</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status == 'annulé' %}active{% endif %}" href="{{ path('app_reservations_index', {'status': 'annulé'}) }}">Annulé</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status == 'rejeté' %}active{% endif %}" href="{{ path('app_reservations_index', {'status': 'rejeté'}) }}">rejeté</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reservation List -->
+  <div class="row mt-2">
+    <div class="col-12">
+      <h4 class="mb-3">Détails des réservations</h4>
+      <div class="row">
+        {% for reservation in reservations %}
+          <div class="col-lg-6">
+            <div class="card mb-3">
+              <div class="row g-0">
+                <!-- Left side: Reservation details -->
+                <div class="col-md-8">
+                  <div class="card-body">
+                    <h5 class="card-title">Réservation #{{ reservation.id }}</h5>
+                    <p class="card-text">
+                      <strong>Équipement :</strong> {{ reservation.equipement ? reservation.equipement.name : 'N/A' }}<br>
+                      <strong>Utilisateur :</strong> {{ reservation.equipement and reservation.equipement.IdUserP ? reservation.equipement.IdUserP.username : 'N/A' }}<br>
+                      <strong>Date de début :</strong> {{ reservation.dateDebut ? reservation.dateDebut|date('Y-m-d') : 'N/A' }}<br>
+                      <strong>Date de fin :</strong> {{ reservation.dateFin ? reservation.dateFin|date('Y-m-d') : 'N/A' }}<br>
+                      <strong>Prix total :</strong> {{ reservation.prixTotal }}<br>
+                      <strong>Status :</strong> 
+                      <span class="badge bg-{% if reservation.status == 'accepté' %}success{% elseif reservation.status == 'en attente' %}warning{% else %}danger{% endif %}">
+                        {{ reservation.status }}
+                      </span>
+                    </p>
+                  <div class="d-flex">
+  <a href="{{ path('app_reservations_show', {'id': reservation.id}) }}" class="btn btn-primary me-2">Voir</a>
+  <a href="{{ path('app_reservations_edit', {'id': reservation.id}) }}" class="btn btn-secondary me-2">Éditer</a>
+  
+ 
+    <form action="{{ path('app_reservations_payer', {'id': reservation.id}) }}" method="post" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('payer' ~ reservation.id) }}">
+    <button type="submit" class="btn btn-success">Payer en ligne</button>
+</form>
+  
+
+  {% if reservation.status == 'en attente' or reservation.status == 'confirmé' %}
+    <form action="{{ path('reservation_cancel', { 'id': reservation.id }) }}" method="post" onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
+      <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
+      <button type="submit" class="btn btn-danger btn-sm">Annuler</button>
+    </form>
+  {% endif %}
+</div>
+                  </div>
+                </div>
+                
+                <!-- Right side: Equipment Image -->
+                <div class="col-md-4">
+                  <img src="{{ asset(reservation.equipement.ImagePath ? reservation.equipement.ImagePath : 'assets/images/media/default.jpg') }}" alt="Image de l'équipement" class="img-fluid">
+                </div>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12">
+            <p>Aucune réservation trouvée pour ce statut.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
