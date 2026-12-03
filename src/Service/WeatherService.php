@@ -5,13 +5,10 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class WeatherService
 {
-    private $httpClient;
-    private $apiKey;
-
-    public function __construct(HttpClientInterface $httpClient)
-    {
-        $this->httpClient = $httpClient;
-        $this->apiKey = '[REDACTED]'; // Remplace par ta clé API
+    public function __construct(
+        private readonly HttpClientInterface $httpClient,
+        private readonly string $apiKey,
+    ) {
     }
 
     public function getWeather($city)

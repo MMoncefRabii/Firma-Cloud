@@ -1782,9 +1782,7 @@ const iconMap = {
     '50n': 'wi-fog',
 };
 
-const apiKey = '[REDACTED]'; // Replace with your OpenWeatherMap API key
-const city = 'Tunis'; // Replace with your desired city
-const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+const apiUrl = "{{ path('weather_forecast') }}";
 
 const weatherContainer = document.getElementById('weather-container');
 

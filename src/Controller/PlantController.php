@@ -10,6 +10,10 @@ use App\Form\PlantImageType;
 
 class PlantController extends AbstractController
 {
+    public function __construct(private readonly string $plantApiKey)
+    {
+    }
+
     #[Route("/plant/disease-detection", name:"plant_disease_detection")]
      
     public function diseaseDetection(Request $request): Response
@@ -47,7 +51,7 @@ class PlantController extends AbstractController
                     'Content-Type' => 'application/json',
                 ],
                 'json' => [
-                    'api_key' => '[REDACTED]', // Replace with your API key
+                    'api_key' => $this->plantApiKey,
                     'images' => [$imageContent],
                     'plant_details' => ['common_names', 'url', 'wiki_description', 'disease'],
                     "suggestions_count"=> 10,

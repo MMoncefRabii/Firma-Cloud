@@ -2,18 +2,29 @@
 namespace App\Controller;
 
 use App\Service\WeatherService;
+use App\Service\OpenWeatherService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
 class WeatherController extends AbstractController
 {
-    private $weatherService;
+    public function __construct(
+        private readonly WeatherService $weatherService,
+        private readonly OpenWeatherService $openWeatherService,
+    ) {
+    }
 
-    public function __construct(WeatherService $weatherService)
+    #[Route('/weather/forecast', name: 'weather_forecast', methods: ['GET'])]
+    public function forecast(): JsonResponse
     {
-        $this->weatherService = $weatherService;
+        if (!$this->getUser()) {
+            throw $this->createAccessDeniedException('You must be logged in to view the forecast.');
+        }
+
+        return $this->json($this->openWeatherService->getForecast('Tunis'));
     }
 
     #[Route('/weather', name: 'weather_show')]
