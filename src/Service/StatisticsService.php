@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\Enum\AccountStatus;
 use DateTime;
 use App\Service\WeatherService;
 use App\Repository\UserRepository;
@@ -300,20 +301,20 @@ class StatisticsService
 
     public function getBannedUsersCount(): int
     {
-        return $this->userRepository->count(['is_banned' => true]);
+        return $this->userRepository->count(['accountStatus' => AccountStatus::BANNED]);
     }
     public function getOnlineUsersCount(): int
     {
-        return $this->userRepository->count(['is_online' => true]);
+        return $this->userRepository->countByOnlineStatus(true);
     }
     public function getOfflineUsersCount(): int
     {
-        return $this->userRepository->count(['is_online' => false]);
+        return $this->userRepository->countByOnlineStatus(false);
     }
 
     public function getArchivedUsersCount(): int
     {
-        return $this->userRepository->count(['is_archived' => true]);
+        return $this->userRepository->count(['accountStatus' => AccountStatus::ARCHIVED]);
     }
 
     public function getMostCommonRoles(): array

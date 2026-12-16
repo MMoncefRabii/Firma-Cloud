@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+    <h1>Restore your Firma account</h1>
+    <p>Your account can be restored during its 90-day grace period. Use the secure link below to reactivate it:</p>
+    <p><a href="{{ url('account_restore_confirm', {token: resetToken.token}) }}">Restore account</a></p>
+    <p>This link expires in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.</p>
+</body>
+</html>

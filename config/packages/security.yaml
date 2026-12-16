@@ -18,6 +18,7 @@ security:
             
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\AccountStatusUserChecker
             form_login:
                 # "app_login" is the name of the route created previously
                 login_path: app_login
@@ -37,6 +38,8 @@ security:
     access_control:
         - { path: '^/(?:user/login|user/register|loginPage|registerPage|forgotpasswordPage)$', roles: PUBLIC_ACCESS }
         - { path: '^/reset-password(?:/|$)', roles: PUBLIC_ACCESS }
+        - { path: '^/account/restore(?:/|$)', roles: PUBLIC_ACCESS }
+        - { path: '^/account/archive$', roles: ROLE_USER }
         - { path: '^/user/oauth/connect/[^/]+$', roles: PUBLIC_ACCESS }
         - { path: '^/auth/check/[^/]+$', roles: PUBLIC_ACCESS }
         - { path: '^/(?:userBanned|userArchived|error|access-denied)$', roles: PUBLIC_ACCESS }

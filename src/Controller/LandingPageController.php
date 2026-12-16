@@ -8,6 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Core\User\UserInterface;
 use App\Entity\User;
+use App\Entity\Enum\AccountStatus;
 
 final class LandingPageController extends AbstractController
 {
@@ -15,8 +16,11 @@ final class LandingPageController extends AbstractController
     #[Route('/homepage', name: 'HomePage')]
     public function index(User $user): Response
     {
-        if ($user->getIsBanned()) {
+        if ($user->getAccountStatus() === AccountStatus::BANNED) {
             return $this->redirectToRoute('is_banned');
+        }
+        if ($user->getAccountStatus() === AccountStatus::ARCHIVED) {
+            return $this->redirectToRoute('is_archived');
         }
 
         return $this->render('FrontOffice/index.html.twig', [

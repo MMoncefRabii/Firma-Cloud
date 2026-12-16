@@ -3,6 +3,7 @@
 namespace App\Security\OauthRegistrationService;
 
 use App\Repository\UserRepository;
+use App\Entity\Enum\AccountStatus;
 use League\OAuth2\Client\Provider\GoogleUser;
 use App\Entity\User;
 
@@ -19,9 +20,8 @@ class OauthRegistrationService
             ->setSurnameUser($resourceOwner->getLastName()) // Apellido del usuario
             ->setRoles(['ROLE_USER'])
             ->setGoogleId($resourceOwner->getId()) // Establecer el ID de Google
-            ->setIsBanned(false) // Inicialmente el usuario no está baneado
             ->setIsOnline(true) // Inicialmente, el usuario está en línea
-            ->setIsArchived(false); // Inicialmente, el usuario no está archivado
+            ->setAccountStatus(AccountStatus::ACTIVE);
         // Persistir el nuevo usuario en la base de datos
         $userRepository->addOauth($user, true); // Supone que tu repositorio tiene un método `save`
 

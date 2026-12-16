@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Entity\Enum\AccountStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -100,13 +101,16 @@ final class LoginController extends AbstractController
         }
 
         if ($user instanceof User ) {
-            if ($user->getIsBanned()) {
+            if ($user->getAccountStatus() === AccountStatus::BANNED) {
                 return $this->redirectToRoute('is_banned');
             }
             // En tus controladores o servicios de seguridad
-            if ($user->getIsArchived()) {
+            if ($user->getAccountStatus() === AccountStatus::ARCHIVED) {
                 // Redirigir o mostrar mensaje de acceso denegado
                 return $this->redirectToRoute('is_archived');
+            }
+            if ($user->getAccountStatus() === AccountStatus::DELETED) {
+                return $this->redirectToRoute('app_login');
             }
             $user->setIsOnline(true);
           

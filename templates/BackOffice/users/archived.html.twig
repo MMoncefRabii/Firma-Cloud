@@ -388,15 +388,15 @@
 								<i class="fas fa-leaf"></i>
 								<div>
 									<strong>Important :</strong>
-									Votre compte est en cours de vérification.
-									<br>Accès limité à la plateforme pendant cette période.
+									Votre compte est archivé et son accès est désactivé.
+									<br>Vous pouvez le restaurer pendant les 90 prochains jours. Après ce délai, les données personnelles seront supprimées.
 								</div>
 							</div>
 
 							<div class="d-grid gap-3">
-								<a href="#" class="eco-button btn-eco-primary" id="profileButton">
-									<i class="fas fa-plant-wilt eco-icon-button"></i>
-									<span>Voir le profil</span>
+								<a href="{{ path('account_restore_request') }}" class="eco-button btn-eco-primary">
+									<i class="fas fa-rotate-left eco-icon-button"></i>
+									<span>Restaurer mon compte</span>
 								</a>
 							</div>
 
@@ -445,78 +445,12 @@
 		</div>
 	</div>
 
-	<!-- Modal Structure -->
-	<div id="profileModal" class="modal">
-		<div class="modal-content">
-			<span class="close">&times;</span>
-			<h2>Détails du Compte</h2>
-			<table class="modal-table">
-				<tr>
-					<th>Nom</th>
-					<td>Magrey</td>
-				</tr>
-				<tr>
-					<th>Email</th>
-					<td>larrymclarens@gmail.com</td>
-				</tr>
-				<tr>
-					<th>Téléphone</th>
-					<td>+216 56 181 520</td>
-				</tr>
-				<tr>
-					<th>Adresse</th>
-					<td>Residence el amen, Ariana</td>
-				</tr>
-				<tr>
-					<th>Date de Naissance</th>
-					<td>02/03/2005</td>
-				</tr>
-			</table>
-		</div>
-	</div>
-
 	<script>
-		document.addEventListener('DOMContentLoaded', function () { // Add animation class to card
-setTimeout(function () {
-document.querySelector('.eco-card').classList.add('fadeIn');
-}, 100);
-
-// Add hover effect for buttons
-const buttons = document.querySelectorAll('.eco-button');
-buttons.forEach(button => {
-button.addEventListener('mouseenter', function () {
-this.style.transform = 'translateY(-2px)';
-});
-button.addEventListener('mouseleave', function () {
-this.style.transform = 'translateY(0)';
-});
-});
-
-// Get the modal
-const modal = document.getElementById("profileModal");
-
-// Get the button that opens the modal
-const btn = document.getElementById("profileButton");
-
-// Get the <span> element that closes the modal
-const span = document.getElementsByClassName("close")[0];
-
-// When the user clicks the button, open the modal
-btn.onclick = function () {
-modal.style.display = "block";
-}
-
-// When the user clicks on <span> (x), close the modal
-span.onclick = function () {
-modal.style.display = "none";
-}
-
-// When the user clicks anywhere outside of the modal, close it
-window.onclick = function (event) {
-if (event.target == modal) {
-modal.style.display = "none";
-}
-}
-});
+		document.addEventListener('DOMContentLoaded', () => {
+			document.querySelectorAll('.eco-button').forEach(button => {
+				button.addEventListener('mouseenter', () => button.style.transform = 'translateY(-2px)');
+				button.addEventListener('mouseleave', () => button.style.transform = 'translateY(0)');
+			});
+		});
 	</script>
 </body></html>

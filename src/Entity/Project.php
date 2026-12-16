@@ -176,9 +176,15 @@ class Project
 
     public function setUser(User $user): static
     {
+        if ($this->user !== null && $this->user !== $user) {
+            $this->user->removeProject($this);
+        }
+
         $this->user = $user;
+        if (!$user->getProjects()->contains($this)) {
+            $user->addProject($this);
+        }
 
         return $this;
-
     }
 }

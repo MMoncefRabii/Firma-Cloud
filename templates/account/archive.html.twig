@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Archive account</title>
+    <style>
+        body { font-family: sans-serif; margin: 3rem auto; max-width: 38rem; padding: 0 1rem; }
+        form { margin-top: 1.5rem; }
+        button, a { margin-right: .75rem; }
+    </style>
+</head>
+<body>
+    <h1>Archive your account?</h1>
+    <p>Your account will be inaccessible immediately. You can restore it using a link sent to your email within 90 days. After that, personal account data will be permanently removed.</p>
+    <form method="post" action="{{ path('account_archive') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('archive_account') }}">
+        <button type="submit">Archive account</button>
+        <a href="{{ path('app_home') }}">Cancel</a>
+    </form>
+</body>
+</html>

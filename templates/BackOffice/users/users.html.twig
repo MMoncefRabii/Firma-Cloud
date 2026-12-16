@@ -93,17 +93,12 @@
 											</td>
 
 											<td>
-												{% if user.isBanned %}
-													<span class="badge badge-danger">🔒</span>
-												{% else %}
-													<span class="badge badge-success">🔓</span>
-												{% endif %}
-
-												{% if user.isArchived %}
-													<span class="badge badge-warning">✅</span>
-												{% else %}
-													<span class="badge badge-primary">❌</span>
-												{% endif %}
+												<span class="badge
+													{% if user.accountStatus.value == 'banned' %}badge-danger
+													{% elseif user.accountStatus.value == 'archived' %}badge-warning
+													{% else %}badge-success{% endif %}">
+													{{ user.accountStatus.value|capitalize }}
+												</span>
 											</td>
 
 											<td>

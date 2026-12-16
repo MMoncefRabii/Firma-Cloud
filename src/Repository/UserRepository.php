@@ -2,9 +2,11 @@
 
 namespace App\Repository;
 
+use App\Entity\Enum\AccountStatus;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use DateTimeImmutable;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
@@ -41,15 +43,44 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         }
     }
     
-    public function findArchivedUser($userId, $googleId = null)
+    public function findArchivedUser($userId, $googleId = null): ?User
     {
         return $this->createQueryBuilder('u')
             ->where('u.id = :userId OR u.googleId = :googleId')
-            ->andWhere('u.isArchived = true')
+            ->andWhere('u.accountStatus = :status')
             ->setParameter('userId', $userId)
             ->setParameter('googleId', $googleId)
+            ->setParameter('status', AccountStatus::ARCHIVED)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    /**
+     * @return list<User>
+     */
+    public function findExpiredArchivedUsers(DateTimeImmutable $cutoff, int $limit = 100): array
+    {
+        return $this->createQueryBuilder('u')
+            ->andWhere('u.accountStatus = :status')
+            ->andWhere('u.archivedAt <= :cutoff')
+            ->setParameter('status', AccountStatus::ARCHIVED)
+            ->setParameter('cutoff', $cutoff)
+            ->orderBy('u.archivedAt', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countByOnlineStatus(bool $online): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.is_online = :online')
+            ->andWhere('u.accountStatus != :deleted')
+            ->setParameter('online', $online)
+            ->setParameter('deleted', AccountStatus::DELETED)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
 

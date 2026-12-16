@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Entity\Enum\AccountStatus;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use App\Entity\User;
@@ -23,6 +24,7 @@ class UserVoter extends Voter
             return false;
         }
 
-        return in_array('ROLE_USER', $user->getRoles(), true) && !$user->getIsBanned();
+        return in_array('ROLE_USER', $user->getRoles(), true)
+            && $user->getAccountStatus() === AccountStatus::ACTIVE;
     }
 }

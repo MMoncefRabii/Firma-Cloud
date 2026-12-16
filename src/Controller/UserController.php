@@ -11,6 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
+use App\Entity\Enum\AccountStatus;
 use App\Form\UserType;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -136,9 +137,8 @@ final class UserController extends AbstractController
                         ->setUserPhone($data['telephone'])
                         ->setRoles([$selectedRole])
                         ->setEmail($data['email'])
-                        ->setIsBanned(false)
                         ->setIsOnline(true)
-                        ->setIsArchived(false)
+                        ->setAccountStatus(AccountStatus::ACTIVE)
                         ->setIsVerified(true)
                         ->setPassword($passwordHasher->hashPassword($user, $data['password']));
                         
@@ -184,8 +184,9 @@ final class UserController extends AbstractController
         $users = $em->getRepository(User::class)->findAll();
 
         // Filtramos usuarios que no tienen el rol ROLE_ADMIN
-        $filteredUsers = array_filter($users, function ($user) {
-            return !in_array('ROLE_ADMIN', $user->getRoles());
+        $filteredUsers = array_filter($users, function (User $user) {
+            return !in_array('ROLE_ADMIN', $user->getRoles(), true)
+                && $user->getAccountStatus() !== AccountStatus::DELETED;
         });
 
         return $this->render('BackOffice/users/users.html.twig', [
@@ -197,7 +198,8 @@ final class UserController extends AbstractController
     public function userListType(EntityManagerInterface $em, Request $request, string $type = null): Response
     {
     $users = $em->getRepository(User::class)->findAll();
-    $filteredUsers = array_filter($users, fn($user) => !in_array('ROLE_ADMIN', $user->getRoles()));
+    $filteredUsers = array_filter($users, fn(User $user) => !in_array('ROLE_ADMIN', $user->getRoles(), true)
+        && $user->getAccountStatus() !== AccountStatus::DELETED);
 
     // Define role mapping
     $roleTypes = [
@@ -223,10 +225,9 @@ final class UserController extends AbstractController
     public function archive(User $user, EntityManagerInterface $em): Response
     {
         // Cambiamos a una actualización en lugar de eliminación
-        $conn = $em->getConnection();
-        $sql = 'UPDATE user SET is_archived = true WHERE id = :id';
-        $stmt = $conn->prepare($sql);
-        $stmt->execute(['id' => $user->getId()]);
+        $user->setAccountStatus(AccountStatus::ARCHIVED);
+        $user->setIsOnline(false);
+        $em->flush();
 
         return $this->redirectToRoute('app_admin');
     }
@@ -240,7 +241,7 @@ final class UserController extends AbstractController
         }
 
         // Desbanear al usuario
-        $user->setIsArchived(false); // Ajusta este método según tu Entity
+        $user->setAccountStatus(AccountStatus::ACTIVE);
 
         // Persistir los cambios en la base de datos
         $em->persist($user);
@@ -256,7 +257,8 @@ final class UserController extends AbstractController
         // Asumimos que $user es un objeto de tipo User que ya has recuperado a través de la inyección de dependencias o un método.
 
         // Establecer el estado de baneo
-        $user->setIsBanned(true); // Ajusta este método según tu Entity
+        $user->setAccountStatus(AccountStatus::BANNED);
+        $user->setIsOnline(false);
 
         // Persistir los cambios en la base de datos
         $em->persist($user);
@@ -275,7 +277,7 @@ final class UserController extends AbstractController
         }
 
         // Desbanear al usuario
-        $user->setIsBanned(false); // Ajusta este método según tu Entity
+        $user->setAccountStatus(AccountStatus::ACTIVE);
 
         // Persistir los cambios en la base de datos
         $em->persist($user);

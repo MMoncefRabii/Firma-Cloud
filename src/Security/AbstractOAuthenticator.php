@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Entity\Enum\AccountStatus;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use League\OAuth2\Client\Token\AccessToken;
@@ -96,11 +97,14 @@ public function authenticate(Request $request): SelfValidatingPassport
 
     // ❌ Verificamos si el usuario está baneado o archivado
     if ($user instanceof User) {
-        if ($user->getIsBanned()) {
+        if ($user->getAccountStatus() === AccountStatus::BANNED) {
             throw new CustomUserMessageAuthenticationException('Votre compte a été suspendu');
         }
-        if ($user->getIsArchived()) {
+        if ($user->getAccountStatus() === AccountStatus::ARCHIVED) {
             throw new CustomUserMessageAuthenticationException('Votre compte a été déposé');
+        }
+        if ($user->getAccountStatus() === AccountStatus::DELETED) {
+            throw new CustomUserMessageAuthenticationException('Votre compte a été supprimé');
         }
     }
 

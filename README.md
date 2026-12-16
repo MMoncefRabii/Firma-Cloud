@@ -74,6 +74,18 @@ Cette automatisation aide les agriculteurs à prendre des décisions basées sur
 4. Lancer le serveur local :  
    `symfony serve`
 
+### Cycle de vie des comptes
+
+Les comptes archivés peuvent être restaurés par leur propriétaire via le lien envoyé à l'adresse e-mail du compte pendant les 90 jours suivant l'archivage. Après ce délai, la commande `php bin/console app:users:purge-expired-archived` supprime les données personnelles et privées, et conserve les commandes ou réservations partagées en anonymisant leur propriétaire. Les fichiers téléversés privés sont également supprimés; les échecs de suppression sont conservés pour une nouvelle tentative lors de la prochaine exécution.
+
+Pour automatiser la purge, planifiez cette commande une fois par jour avec le planificateur du serveur (par exemple, une tâche cron quotidienne ou une tâche planifiée Windows). Exemple cron, à adapter au chemin d'installation :
+
+```cron
+15 2 * * * cd /path/to/Firma-Cloud && php bin/console app:users:purge-expired-archived
+```
+
+La migration refuse les comptes qui sont simultanément bannis et archivés, car ces deux états ne peuvent pas être représentés ensemble par le nouveau statut unique. Résolvez ces cas avant d'appliquer la migration.
+
 ## 🧰 Technologies utilisées
 
 ![PHPMyAdmin](https://img.shields.io/badge/PHPMyAdmin-6C78AF?style=for-the-badge&logo=mysql&logoColor=white)

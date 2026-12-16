@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Enum\AccountStatus;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -14,12 +15,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[ORM\HasLifecycleCallbacks]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id;
+    private ?int $id = null;
 
     #[ORM\Column(type:"string", length:255, nullable:true)]
     private $googleId;
@@ -44,15 +46,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
 
     #[ORM\Column]
-    private ?bool $is_verified = false; // boolean for verification
+    private bool $is_verified = false;
+
     #[ORM\Column]
-    private ?bool $is_banned = false; // boolean for ban
-    
-    #[ORM\Column]
-    private ?bool $is_online = false; // boolean for status
-    
-    #[ORM\Column]
-    private ?bool $is_archived = true; // boolean for archive 
+    private bool $is_online = false;
+
+    #[ORM\Column(type: Types::STRING, length: 16, enumType: AccountStatus::class)]
+    private AccountStatus $accountStatus = AccountStatus::ACTIVE;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $archivedAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\Column(length: 50)]
     #[Assert\NotBlank(message:'Ce champ ne doit pas être vide')] 
@@ -97,9 +106,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private Collection $IdInfrastructure;
 
     /**
-     * @var Collection<int, Projets>
+     * @var Collection<int, Project>
      */
-
     #[ORM\OneToMany(targetEntity: Project::class, mappedBy: 'user', orphanRemoval: true)]
     private Collection $projects;
 
@@ -139,58 +147,117 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->idRessource = new ArrayCollection();
         $this->idEmploye = new ArrayCollection();
         $this->IdInfrastructure = new ArrayCollection();
+        $this->projects = new ArrayCollection();
         $this->produits = new ArrayCollection();
         $this->commandes = new ArrayCollection();
         $this->equipements = new ArrayCollection();
         $this->reservations = new ArrayCollection();
         $this->notifications = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updatedAt = $this->createdAt;
     }
 
     public function getId(): ?int
     {
         return $this->id;
     }
-    public function getIsVerified(): ?bool
+    public function getIsVerified(): bool
     {
         return $this->is_verified;
     }
+
     public function setIsVerified(bool $is_verified): static
     {
         $this->is_verified = $is_verified;
 
         return $this;
     }
-    public function getIsBanned(): ?bool
-    {
-        return $this->is_banned;
-    }
-    public function setIsBanned(bool $is_banned): static
-    {
-        $this->is_banned = $is_banned;
-
-        return $this;
-    }
-    public function getIsOnline(): ?bool
+    public function getIsOnline(): bool
     {
         return $this->is_online;
     }
+
     public function setIsOnline(bool $is_online): static
     {
         $this->is_online = $is_online;
 
         return $this;
     }
-    public function getIsArchived(): ?bool
+
+    public function getAccountStatus(): AccountStatus
     {
-        return $this->is_archived;
+        return $this->accountStatus;
     }
-    public function setIsArchived(bool $is_archived): static
+
+    public function setAccountStatus(AccountStatus $accountStatus): static
     {
-        $this->is_archived = $is_archived;
+        if ($accountStatus === AccountStatus::ARCHIVED
+            && ($this->accountStatus !== AccountStatus::ARCHIVED || $this->archivedAt === null)
+        ) {
+            $this->archivedAt = new \DateTimeImmutable();
+        } elseif ($accountStatus !== AccountStatus::ARCHIVED) {
+            $this->archivedAt = null;
+        }
+
+        $this->accountStatus = $accountStatus;
 
         return $this;
     }
-    
+
+    public function getArchivedAt(): ?\DateTimeImmutable
+    {
+        return $this->archivedAt;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    #[ORM\PrePersist]
+    public function initializeTimestamps(): void
+    {
+        $now = new \DateTimeImmutable();
+        $this->createdAt ??= $now;
+        $this->updatedAt ??= $now;
+    }
+
+    #[ORM\PreUpdate]
+    public function updateTimestamp(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    /**
+     * @return Collection<int, Project>
+     */
+    public function getProjects(): Collection
+    {
+        return $this->projects;
+    }
+
+    public function addProject(Project $project): static
+    {
+        if (!$this->projects->contains($project)) {
+            $this->projects->add($project);
+            $project->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeProject(Project $project): static
+    {
+        // The owner column is non-null, so orphanRemoval deletes detached projects.
+        $this->projects->removeElement($project);
+
+        return $this;
+    }
 
     public function getEmail(): ?string
     {

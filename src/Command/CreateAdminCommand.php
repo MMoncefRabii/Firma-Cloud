@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Entity\User;
+use App\Entity\Enum\AccountStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -57,9 +58,8 @@ final class CreateAdminCommand extends Command
             ->setSurnameUser('Administrator')
             ->setRoles(['ROLE_ADMIN'])
             ->setIsVerified(true)
-            ->setIsBanned(false)
             ->setIsOnline(false)
-            ->setIsArchived(false);
+            ->setAccountStatus(AccountStatus::ACTIVE);
         $admin->setPassword($this->passwordHasher->hashPassword($admin, $password));
 
         $this->entityManager->persist($admin);

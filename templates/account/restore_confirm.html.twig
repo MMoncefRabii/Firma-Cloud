@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Confirm account restoration</title>
+</head>
+<body>
+    <main>
+        {% if canRestore %}
+            <h1>Restore your account</h1>
+            <p>Restoring will reactivate your account and cancel its scheduled deletion.</p>
+            <form method="post">
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <button type="submit">Restore account</button>
+            </form>
+        {% else %}
+            <h1>This restoration link is unavailable</h1>
+            <p>The link may have expired, or the account may no longer be eligible for restoration.</p>
+            <p><a href="{{ path('account_restore_request') }}">Request a new link</a></p>
+        {% endif %}
+    </main>
+</body>
+</html>
