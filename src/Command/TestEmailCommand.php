@@ -2,16 +2,19 @@
 
 namespace App\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
+#[AsCommand(
+    name: 'app:test-email',
+    description: 'Test sending an email.',
+)]
 class TestEmailCommand extends Command
 {
-    protected static $defaultName = 'app:test-email';
-
     private $mailer;
 
     public function __construct(MailerInterface $mailer)
@@ -21,15 +24,9 @@ class TestEmailCommand extends Command
         parent::__construct();
     }
 
-    protected function configure(): void
+    protected function execute(InputInterface $_input, OutputInterface $output): int
     {
-        $this
-            ->setDescription('Test sending an email.')
-            ->setHelp('This command sends a test email.');
-    }
-
-    protected function execute(InputInterface $input, OutputInterface $output): int
-    {
+        unset($_input);
         $email = (new Email())
             ->from('no-reply@yourstore.com')
             ->to('vendeur@example.com')

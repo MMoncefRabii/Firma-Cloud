@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Maintenances;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -40,28 +41,59 @@ class MaintenancesRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
-    public function getCountByType(): array
+    public function countForOwner(?User $owner = null): int
+    {
+        $queryBuilder = $this->createQueryBuilder('m')
+            ->select('COUNT(m.id)');
+
+        if ($owner !== null) {
+            $queryBuilder->join('m.infrastructure', 'i')
+                ->andWhere('i.idUser = :owner')
+                ->setParameter('owner', $owner);
+        }
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
+    }
+
+    public function getCountByType(?User $owner = null): array
 {
-    return $this->createQueryBuilder('m')
+    $queryBuilder = $this->createQueryBuilder('m')
         ->select('m.typeMaintenance, COUNT(m.id) as count')
-        ->groupBy('m.typeMaintenance')
-        ->getQuery()
-        ->getResult();
+        ->groupBy('m.typeMaintenance');
+    if ($owner !== null) {
+        $queryBuilder->join('m.infrastructure', 'i')
+            ->andWhere('i.idUser = :owner')
+            ->setParameter('owner', $owner);
+    }
+
+    return $queryBuilder->getQuery()->getResult();
 }
 
-public function getCountByEtat(): array
+public function getCountByEtat(?User $owner = null): array
 {
-    return $this->createQueryBuilder('m')
+    $queryBuilder = $this->createQueryBuilder('m')
         ->select('m.etatMaintenance, COUNT(m.id) as count')
-        ->groupBy('m.etatMaintenance')
-        ->getQuery()
-        ->getResult();
+        ->groupBy('m.etatMaintenance');
+    if ($owner !== null) {
+        $queryBuilder->join('m.infrastructure', 'i')
+            ->andWhere('i.idUser = :owner')
+            ->setParameter('owner', $owner);
+    }
+
+    return $queryBuilder->getQuery()->getResult();
 }
 
-public function getAverageCost(): float
+public function getAverageCost(?User $owner = null): float
 {
-    return (float) $this->createQueryBuilder('m')
-        ->select('AVG(m.coutMaintenance) as avgCost')
+    $queryBuilder = $this->createQueryBuilder('m')
+        ->select('COALESCE(AVG(m.coutMaintenance), 0) as avgCost');
+    if ($owner !== null) {
+        $queryBuilder->join('m.infrastructure', 'i')
+            ->andWhere('i.idUser = :owner')
+            ->setParameter('owner', $owner);
+    }
+
+    return (float) $queryBuilder
         ->getQuery()
         ->getSingleScalarResult();
 }

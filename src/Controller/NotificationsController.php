@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 
 #[Route('/notifications')]
 class NotificationsController extends AbstractController
@@ -34,10 +34,7 @@ class NotificationsController extends AbstractController
     #[Route('/mark-as-read/{id}', name: 'app_notifications_mark_as_read', methods: ['POST'])]
     public function markAsRead(Notification $notification, EntityManagerInterface $entityManager, Security $security): JsonResponse
     {
-        $user = $security->getUser();
-        if ($notification->getUser() !== $user) {
-            return new JsonResponse(['error' => 'Unauthorized'], Response::HTTP_FORBIDDEN);
-        }
+        $this->denyAccessUnlessGranted('OWNER', $notification);
 
         $notification->setViewed(true);
         $entityManager->flush();
@@ -48,10 +45,7 @@ class NotificationsController extends AbstractController
     #[Route('/delete/{id}', name: 'app_notifications_delete', methods: ['POST'])]
     public function delete(Notification $notification, EntityManagerInterface $entityManager, Security $security): JsonResponse
     {
-        $user = $security->getUser();
-        if ($notification->getUser() !== $user) {
-            return new JsonResponse(['error' => 'Unauthorized'], Response::HTTP_FORBIDDEN);
-        }
+        $this->denyAccessUnlessGranted('OWNER', $notification);
 
         $entityManager->remove($notification);
         $entityManager->flush();

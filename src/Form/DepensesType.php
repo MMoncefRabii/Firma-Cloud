@@ -16,6 +16,7 @@ class DepensesType extends AbstractType
    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $user = $options['user'];
+        $includeAll = $options['include_all'];
 
         $builder
             ->add('typeDepense')
@@ -27,11 +28,15 @@ class DepensesType extends AbstractType
             ->add('idProduction', EntityType::class, [
                 'class' => Productions::class,
                 'choice_label' => 'nomProduction',
-                'query_builder' => function (EntityRepository $er) use ($user) {
-                    return $er->createQueryBuilder('p')
-                        ->join('p.ressource', 'r')
-                        ->where('r.idUser = :user')
-                        ->setParameter('user', $user);
+                'query_builder' => function (EntityRepository $er) use ($user, $includeAll) {
+                    $queryBuilder = $er->createQueryBuilder('p');
+                    if (!$includeAll) {
+                        $queryBuilder->join('p.ressource', 'r')
+                            ->where('r.idUser = :user')
+                            ->setParameter('user', $user);
+                    }
+
+                    return $queryBuilder;
                 },
             ]);
     }
@@ -42,6 +47,7 @@ class DepensesType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Depenses::class,
             'user' => null,
+            'include_all' => false,
         ]);
     }
 }

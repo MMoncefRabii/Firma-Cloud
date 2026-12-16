@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Employes;
+use App\Entity\User;
 use App\Service\EfficiencyService;
 use App\Form\EmployesType;
 use App\Repository\EmployesRepository;
@@ -11,7 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -30,6 +31,9 @@ final class EmployesController extends AbstractController
     public function index(EmployesRepository $employesRepository, Security $security): Response
     {
         $user = $security->getUser(); // Récupérer l'utilisateur connecté
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
 
         return $this->render('BackOffice/Ressources_Production/Employes/index.html.twig', [
             'employes' => $employesRepository->findBy(['idUser' => $user, ]),
@@ -42,6 +46,9 @@ final class EmployesController extends AbstractController
         $employe = new Employes();
 
         $user = $security->getUser(); // Récupérer l'utilisateur connecté
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to create an employee.');
+        }
         $employe->setIdUser($user); // Associer l employe à l'utilisateur
 
         $form = $this->createForm(EmployesType::class, $employe);
@@ -74,6 +81,7 @@ final class EmployesController extends AbstractController
     #[Route('/ressources/humaines/{id}', name: 'app_employes_show', methods: ['GET'])]
     public function show(Employes $employe): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $employe);
         return $this->render('BackOffice/Ressources_Production/Employes/show.html.twig', [
             'employe' => $employe,
         ]);
@@ -82,6 +90,7 @@ final class EmployesController extends AbstractController
     #[Route('/ressources/humaines/{id}/edit', name: 'app_employes_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Employes $employe, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $employe);
         $form = $this->createForm(EmployesType::class, $employe);
         $form->handleRequest($request);
 
@@ -100,6 +109,7 @@ final class EmployesController extends AbstractController
     #[Route('/ressources/humaines/{id}', name: 'app_employes_delete', methods: ['POST'])]
     public function delete(Request $request, Employes $employe, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $employe);
         if ($this->isCsrfTokenValid('delete'.$employe->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($employe);
             $entityManager->flush();

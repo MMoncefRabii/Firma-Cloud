@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Enum\State;
 use App\Entity\Project;
+use App\Entity\User;
 use App\Form\ProjectType;
 use App\Repository\ProjectRepository;
 use App\Repository\TaskRepository;
@@ -29,8 +30,15 @@ final class ProjectController extends AbstractController
     #[Route(name: 'app_project_index', methods: ['GET'])]
     public function index(ProjectRepository $projectRepository): Response
     {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
         return $this->render('project/index.html.twig', [
-            'projects' => $projectRepository->findAll(),
+            'projects' => $this->isGranted('ROLE_ADMIN')
+                ? $projectRepository->findAll()
+                : $projectRepository->findBy(['user' => $user]),
         ]);
     }
 
@@ -39,7 +47,15 @@ final class ProjectController extends AbstractController
     public function getProjectsCompleted(EntityManagerInterface $em)
     {
         // Query to get all completed projects (assuming "completed" status)
-        $projects = $em->getRepository(Project::class)->findBy(['state' => State::COMPLETE], ['endDate' => 'ASC']);
+        $criteria = ['state' => State::COMPLETE];
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            $user = $this->getUser();
+            if (!$user instanceof User) {
+                throw $this->createAccessDeniedException();
+            }
+            $criteria['user'] = $user;
+        }
+        $projects = $em->getRepository(Project::class)->findBy($criteria, ['endDate' => 'ASC']);
 
         // Prepare data for Chart.js: count projects per date
         $completionData = [];
@@ -73,7 +89,15 @@ final class ProjectController extends AbstractController
     #[Route("/project-completion", name:"project_completion")]
     public function getProjectCompletion(EntityManagerInterface $em)
     {
-        $projects = $em->getRepository(Project::class)->findBy([], ['endDate' => 'ASC']);
+        $criteria = [];
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            $user = $this->getUser();
+            if (!$user instanceof User) {
+                throw $this->createAccessDeniedException();
+            }
+            $criteria['user'] = $user;
+        }
+        $projects = $em->getRepository(Project::class)->findBy($criteria, ['endDate' => 'ASC']);
 
         // Prepare data for Chart.js
         $completionData = [];
@@ -91,6 +115,7 @@ final class ProjectController extends AbstractController
     #[Route('/project/{id}/progress', name: 'project_progress')]
     public function projectProgress(Project $project, TaskRepository $taskRepository): JsonResponse
     {
+        $this->denyAccessUnlessGranted('OWNER', $project);
         $tasks = $taskRepository->findBy(['project' => $project]);
 
         $progressData = [];
@@ -120,7 +145,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
 {
     $user = $security->getUser();
 
-    if (!$user) {
+    if (!$user instanceof User) {
         return $this->json(['error' => 'You must be logged in to create a project.'], 403);
     }
 
@@ -201,6 +226,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
     #[Route('/{id}', name: 'app_project_show', methods: ['GET'])]
     public function show(Project $project): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $project);
         return $this->render('project/show.html.twig', [
             'project' => $project,
         ]);
@@ -209,6 +235,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
     #[Route('/{id}/edit_modal', name: 'app_project_modal_edit', methods: ['GET'])]
     public function edit_modal(Project $project): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $project);
         return $this->render('BackOffice/Activites/project_edit_modal.html.twig', [
             'project' => $project,
         ]);
@@ -217,6 +244,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
     #[Route('/{id}/edit', name: 'app_project_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Project $project, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $project);
         $data = json_decode($request->getContent(), true);
 
         if($data == null)
@@ -305,6 +333,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
     #[Route('/{id}/delete_modal', name: 'app_project_delete_modal', methods: ['GET'])]
     public function delete_modal(Project $project, LoggerInterface $logger): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $project);
         $logger->info("getting delete modal ...");
 
         return $this->render('BackOffice/Activites/project_delete_modal.html.twig', [
@@ -315,6 +344,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
     #[Route('/{id}', name: 'app_project_delete', methods: ['POST'])]
     public function delete(Request $request, Project $project, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $project);
         if ($this->isCsrfTokenValid('delete'.$project->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($project);
             $entityManager->flush();

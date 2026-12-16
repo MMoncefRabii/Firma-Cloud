@@ -48,21 +48,16 @@ services:
     App\Service\WeatherService:
         arguments:
             $httpClient: '@http_client'
-            $apiKey: '%env(WEATHER_API_KEY)%'
     App\Service\OpenWeatherService:
         arguments:
             $httpClient: '@http_client'
-            $apiKey: '%env(OPENWEATHER_API_KEY)%'
     App\Controller\WeatherController:
         arguments:
             $openWeatherService: '@App\Service\OpenWeatherService'
-    App\Controller\PlantController:
-        arguments:
-            $plantApiKey: '%env(PLANT_API_KEY)%'
     App\Service\AuthService:
         arguments:
             $kernel: '@kernel'
-    App\Command\TestAuthCommand:
+    App\Command\AuthCommand:
         tags: ['console.command']
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

@@ -6,12 +6,15 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Form\PlantImageType;
 
 class PlantController extends AbstractController
 {
-    public function __construct(private readonly string $plantApiKey)
-    {
+    public function __construct(
+        #[Autowire('%env(PLANT_API_KEY)%')]
+        private readonly string $plantApiKey,
+    ) {
     }
 
     #[Route("/plant/disease-detection", name:"plant_disease_detection")]

@@ -1,15 +1,15 @@
 <?php
 namespace App\Command;
 
-# symfony server --no-tls 
 use App\Service\AuthService;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-class TestAuthCommand extends Command
+#[AsCommand(name: 'app:test-auth', description: 'Test authentication service')]
+class AuthCommand extends Command
 {
-    protected static $defaultName = 'app:test-auth';
     private AuthService $authService;
 
     public function __construct(AuthService $authService)
@@ -18,8 +18,9 @@ class TestAuthCommand extends Command
         $this->authService = $authService;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    protected function execute(InputInterface $_input, OutputInterface $output): int
     {
+        unset($_input);
         try {
             $data = $this->authService->fetchData();
             $output->writeln("Respuesta: " . $data);

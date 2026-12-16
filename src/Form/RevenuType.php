@@ -14,6 +14,7 @@ class RevenuType extends AbstractType
     {
         // Get the user from the options
         $user = $options['user'];
+        $includeAll = $options['include_all'];
 
         $builder
             ->add('typeRevenu')
@@ -25,11 +26,15 @@ class RevenuType extends AbstractType
             ->add('idProduction', EntityType::class, [
                 'class' => Productions::class,
                 'choice_label' => 'nomProduction',
-                'query_builder' => function ($er) use ($user) {
-                    return $er->createQueryBuilder('p')
-                        ->innerJoin('p.ressource', 'r') // Join the Ressource table
-                        ->where('r.idUser = :user') // Filter by the user associated with the resource
-                        ->setParameter('user', $user);
+                'query_builder' => function ($er) use ($user, $includeAll) {
+                    $queryBuilder = $er->createQueryBuilder('p');
+                    if (!$includeAll) {
+                        $queryBuilder->innerJoin('p.ressource', 'r')
+                            ->where('r.idUser = :user')
+                            ->setParameter('user', $user);
+                    }
+
+                    return $queryBuilder;
                 },
             ]);
     }
@@ -39,6 +44,7 @@ class RevenuType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Revenus::class,
             'user' => null, // Define the user option here
+            'include_all' => false,
         ]);
     }
 }

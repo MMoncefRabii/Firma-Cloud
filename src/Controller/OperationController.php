@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Operation;
+use App\Entity\User;
 
 use App\Form\OperationType;
 use App\Repository\OperationRepository;
@@ -19,22 +20,40 @@ final class OperationController extends AbstractController
     #[Route(name: 'app_operation_index', methods: ['GET'])]
     public function index(OperationRepository $operationRepository): Response
     {
+        $operations = $this->operationsVisibleToCurrentUser($operationRepository);
         return $this->render('operation/index.html.twig', [
-            'operations' => $operationRepository->findAll(),
+            'operations' => $operations,
         ]);
     }
 
     #[Route('/new', name: 'app_operation_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-       
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
         $operation = new Operation();
-        $form = $this->createForm(OperationType::class, $operation);
+        $form = $this->createForm(OperationType::class, $operation, [
+            'user' => $user,
+            'include_all' => $this->isGranted('ROLE_ADMIN'),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            if ($data->getIdRevenu() === null && $data->getIdDepense() === null) {
+                $this->addFlash('error', 'An operation must be linked to an owned income or expense.');
+
+                return $this->render('operation/new.html.twig', [
+                    'operation' => $operation,
+                    'form' => $form,
+                    'errors' => ['operation' => ['An operation must be linked to an owned income or expense.']],
+                ]);
+            }
             if ($data->getIdRevenu() !== null) {
+                $this->denyAccessUnlessGranted('OWNER', $data->getIdRevenu());
                 $operation->setIdRevenu($data->getIdRevenu());
                 $operation->setDateOperation($data->getIdRevenu()->getDateRevenu()); 
                 
@@ -43,6 +62,7 @@ final class OperationController extends AbstractController
     
             // Si une dépense est sélectionnée, on ne lie pas de revenu
             if ($data->getIdDepense() !== null) {
+                $this->denyAccessUnlessGranted('OWNER', $data->getIdDepense());
                 $operation->setIdDepense($data->getIdDepense());
                 $operation->setDateOperation($data->getIdDepense()->getDateDepense()); 
                 //$operation->setIdDepense(null); // S'assurer qu'il n'y a pas de revenu lié
@@ -72,6 +92,7 @@ final class OperationController extends AbstractController
     #[Route('/{id}', name: 'app_operation_show', methods: ['GET'])]
     public function show(Operation $operation): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $operation);
         return $this->render('operation/show.html.twig', [
             'operation' => $operation,
         ]);
@@ -80,10 +101,24 @@ final class OperationController extends AbstractController
     #[Route('/{id}/edit', name: 'app_operation_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Operation $operation, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(OperationType::class, $operation);
+        $this->denyAccessUnlessGranted('OWNER', $operation);
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+        $form = $this->createForm(OperationType::class, $operation, [
+            'user' => $user,
+            'include_all' => $this->isGranted('ROLE_ADMIN'),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($operation->getIdRevenu() !== null) {
+                $this->denyAccessUnlessGranted('OWNER', $operation->getIdRevenu());
+            }
+            if ($operation->getIdDepense() !== null) {
+                $this->denyAccessUnlessGranted('OWNER', $operation->getIdDepense());
+            }
             $entityManager->flush();
 
             return $this->redirectToRoute('app_operation_index', [], Response::HTTP_SEE_OTHER);
@@ -98,6 +133,7 @@ final class OperationController extends AbstractController
     #[Route('/{id}', name: 'app_operation_delete', methods: ['POST'])]
     public function delete(Request $request, Operation $operation, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $operation);
         if ($this->isCsrfTokenValid('delete'.$operation->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($operation);
             $entityManager->flush();
@@ -111,7 +147,7 @@ final class OperationController extends AbstractController
     #[Route('/statistiques', name: 'app_operation_statistiques', methods: ['GET'])]
     public function statistiques(OperationRepository $operationRepository): JsonResponse
     {
-        $operations = $operationRepository->findAll();
+        $operations = $this->operationsVisibleToCurrentUser($operationRepository);
         $revenus = [];
         $depenses = [];
     
@@ -122,6 +158,27 @@ final class OperationController extends AbstractController
         }
     
         return new JsonResponse(['revenus' => $revenus, 'depenses' => $depenses]);
+    }
+
+    /**
+     * @return list<Operation>
+     */
+    private function operationsVisibleToCurrentUser(OperationRepository $operationRepository): array
+    {
+        $operations = $operationRepository->findAll();
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return $operations;
+        }
+
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return array_values(array_filter(
+            $operations,
+            fn (Operation $operation): bool => $this->isGranted('OWNER', $operation)
+        ));
     }
     
 

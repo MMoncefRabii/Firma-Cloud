@@ -3,8 +3,6 @@
 namespace App\Form;
 
 use App\Entity\Produit;
-use App\Entity\User;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -117,12 +115,6 @@ class ProduitProductionType extends AbstractType
                         'groups' => ['create']
                     ]),
                 ],
-            ])
-            ->add('idVendeur', EntityType::class, [
-                'class' => User::class,
-                'required' => true,
-                'choice_label' => 'username', 
-                'disabled' => true,
             ])
         ;
     }

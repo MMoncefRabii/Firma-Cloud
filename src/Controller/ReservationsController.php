@@ -5,11 +5,12 @@ use Stripe\StripeClient;
 use App\Entity\Equipements;
 use App\Entity\Notification;
 use App\Entity\Reservations;
+use App\Entity\User;
 use App\Form\ReservationsType;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\ReservationsRepository;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -40,7 +41,17 @@ final class ReservationsController extends AbstractController
         $status = $request->query->get('status', 'confirmed');
         
         // Fetch reservations based on the status (or all reservations for the user)
-        $reservations = $reservationsRepository->findBy(['user' => $user, 'status' => $status]);
+        $queryBuilder = $reservationsRepository->createQueryBuilder('reservation')
+            ->leftJoin('reservation.equipement', 'equipment')
+            ->andWhere('reservation.status = :status')
+            ->setParameter('status', $status);
+        if ($this->isGranted('ROLE_ADMIN')) {
+            $reservations = $queryBuilder->getQuery()->getResult();
+        } else {
+            $queryBuilder->andWhere('reservation.user = :user OR equipment.idUserP = :user')
+                ->setParameter('user', $user);
+            $reservations = $queryBuilder->getQuery()->getResult();
+        }
     
         return $this->render('reservations/index.html.twig', [
             'reservations' => $reservations,
@@ -55,6 +66,7 @@ final class ReservationsController extends AbstractController
         if (!$reservation) {
             throw $this->createNotFoundException('Réservation non trouvée.');
         }
+        $this->denyAccessUnlessGranted('OWNER', $reservation);
     
         $prixTotal = $reservation->getPrixTotal() * 100; // Stripe attend le montant en centimes
     
@@ -90,6 +102,7 @@ final class ReservationsController extends AbstractController
         if (!$reservation) {
             throw $this->createNotFoundException('Reservation not found');
         }
+        $this->denyAccessUnlessGranted('OWNER', $reservation);
     
         // Render the template and pass the reservation object to it
         return $this->render('reservations/success.html.twig', [
@@ -113,6 +126,7 @@ public function generateRecuPdf(ReservationsRepository $reservationsRepository, 
     if (!$reservation) {
         throw $this->createNotFoundException('Réservation non trouvée.');
     }
+    $this->denyAccessUnlessGranted('OWNER', $reservation);
 
     // Configuration de DomPDF
     $pdfOptions = new Options();
@@ -149,7 +163,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Equ
 {
     // Get the currently authenticated user
     $user = $security->getUser();
-    if (!$user) {
+    if (!$user instanceof User) {
         throw $this->createAccessDeniedException('You need to be logged in to make a reservation.');
     }
 
@@ -236,6 +250,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Equ
     #[Route('/{id}', name: 'app_reservations_show', methods: ['GET'])]
     public function show(Reservations $reservation): Response
     {
+        $this->denyAccessUnlessGranted('RESERVATION_PARTICIPANT', $reservation);
         return $this->render('reservations/show.html.twig', [
             'reservation' => $reservation,
         ]);
@@ -244,6 +259,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Equ
     #[Route('/{id}/edit', name: 'app_reservations_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Reservations $reservation, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $reservation);
         $form = $this->createForm(ReservationsType::class, $reservation);
         $form->handleRequest($request);
 
@@ -262,6 +278,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Equ
     #[Route('/{id}', name: 'app_reservations_delete', methods: ['POST'])]
     public function delete(Request $request, Reservations $reservation, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $reservation);
         if ($this->isCsrfTokenValid('delete'.$reservation->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($reservation);
             $entityManager->flush();
@@ -279,9 +296,9 @@ public function new(Request $request, EntityManagerInterface $entityManager, Equ
         
         if (!$reservation) {
             // Si la réservation n'existe pas
-            $this->addFlash('error', 'Reservation not found.');
-          //  return $this->redirectToRoute('reservation_list');
+            throw $this->createNotFoundException('Reservation not found.');
         }
+        $this->denyAccessUnlessGranted('EQUIPMENT_OWNER', $reservation);
 
         // Récupérer l'équipement associé à la réservation
         $equipment = $reservation->getEquipement();
@@ -319,9 +336,9 @@ public function rejectReservation($id, EntityManagerInterface $entityManager): R
     $reservation = $reservationRepository->find($id);
     
     if (!$reservation) {
-        $this->addFlash('error', 'Reservation not found.');
-      //  return $this->redirectToRoute('app_reservations_index');
+        throw $this->createNotFoundException('Reservation not found.');
     }
+    $this->denyAccessUnlessGranted('EQUIPMENT_OWNER', $reservation);
 
     // Récupérer l'équipement associé
     $equipment = $reservation->getEquipement();

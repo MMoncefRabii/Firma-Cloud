@@ -40,11 +40,9 @@ class Project
     #[ORM\OneToMany(mappedBy: "project", targetEntity: Task::class, cascade: ['remove'], orphanRemoval: true)]
     private Collection $tasks;
 
-    // ** TODO: change nullable to false* when user is set properly **
-    // ============================================================== 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: "projects")]
-    #[ORM\JoinColumn(nullable: true)]
-    private ?User $user;
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $user = null;
 
 
     public function __construct()
@@ -176,7 +174,7 @@ class Project
         return $this->user;
     }
 
-    public function setUser(?User $user): static
+    public function setUser(User $user): static
     {
         $this->user = $user;
 

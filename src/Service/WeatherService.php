@@ -1,12 +1,14 @@
 <?php
 namespace App\Service;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class WeatherService
 {
     public function __construct(
         private readonly HttpClientInterface $httpClient,
+        #[Autowire('%env(WEATHER_API_KEY)%')]
         private readonly string $apiKey,
     ) {
     }

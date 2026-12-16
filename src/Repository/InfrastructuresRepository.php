@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Infrastructures;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -40,21 +41,27 @@ class InfrastructuresRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
-    public function countInfrastructuresByType(): array
+    public function countInfrastructuresByType(?User $owner = null): array
 {
-    return $this->createQueryBuilder('i')
+    $queryBuilder = $this->createQueryBuilder('i')
         ->select('i.typeInfrastructure, COUNT(i.id) AS count')
-        ->groupBy('i.typeInfrastructure')
-        ->getQuery()
-        ->getResult();
+        ->groupBy('i.typeInfrastructure');
+    if ($owner !== null) {
+        $queryBuilder->andWhere('i.idUser = :owner')->setParameter('owner', $owner);
+    }
+
+    return $queryBuilder->getQuery()->getResult();
 }
 
-public function countInfrastructuresByEtat(): array
+public function countInfrastructuresByEtat(?User $owner = null): array
 {
-    return $this->createQueryBuilder('i')
+    $queryBuilder = $this->createQueryBuilder('i')
         ->select('i.etatInfrastructure, COUNT(i.id) AS count')
-        ->groupBy('i.etatInfrastructure')
-        ->getQuery()
-        ->getResult();
+        ->groupBy('i.etatInfrastructure');
+    if ($owner !== null) {
+        $queryBuilder->andWhere('i.idUser = :owner')->setParameter('owner', $owner);
+    }
+
+    return $queryBuilder->getQuery()->getResult();
 }
 }

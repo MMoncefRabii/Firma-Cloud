@@ -29,6 +29,11 @@ final class CommandesController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Le panier est vide.'], 400);
         }
 
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to place an order.');
+        }
+
          // Récupérer le mode de paiement depuis la requête
     $data = json_decode($request->getContent(), true);
     $modePaiement = $data['modePaiement'] ?? 'livraison'; // Par défaut, 'livraison'
@@ -41,12 +46,7 @@ final class CommandesController extends AbstractController
         $commande->setModePaiement($modePaiement); // Ajouter le mode de paiement
 
 
-        // Simuler un utilisateur pour la commande
-        $user = $entityManager->getRepository(User::class)->find(1); // Remplacez 1 par l'ID d'un utilisateur existant
-        if (!$user) {
-            return new JsonResponse(['success' => false, 'message' => 'Aucun utilisateur trouvé.'], 404);
-        }
-        $commande->setIdAcheteur($user); // Associer l'utilisateur simulé
+        $commande->setIdAcheteur($user);
 
         // Calculer le total de la commande
         $total = 0;
@@ -116,6 +116,7 @@ final class CommandesController extends AbstractController
             $this->addFlash('error', 'Commande non trouvée.');
             return $this->redirectToRoute('app_commandes');
         }
+        $this->denyAccessUnlessGranted('OWNER', $commande);
 
         // Check if the CSRF token is valid
         if ($this->isCsrfTokenValid('delete' . $commande->getId(), $request->request->get('_token'))) {
@@ -137,6 +138,7 @@ final class CommandesController extends AbstractController
     #[Route('/commandes/edit/{id}', name: 'app_commandes_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Commande $commande, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $commande);
         $form = $this->createForm(CommandesType::class, $commande);
         $form->handleRequest($request);
 

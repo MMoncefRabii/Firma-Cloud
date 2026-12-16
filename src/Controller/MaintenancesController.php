@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Infrastructures;
 use App\Entity\Maintenances;
+use App\Entity\User;
 use App\Form\MaintenancesType;
 use App\Repository\MaintenancesRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -11,7 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 use App\Repository\InfrastructuresRepository;
 
 #[Route('/maintenances')]
@@ -21,9 +22,13 @@ final class MaintenancesController extends AbstractController
 public function index(MaintenancesRepository $maintenancesRepository, InfrastructuresRepository $infrastructureRepository, Security $security): Response
 {
     $user = $security->getUser();
+    if (!$user instanceof User) {
+        throw $this->createAccessDeniedException();
+    }
 
-    // Get infrastructures belonging to the user
-    $infrastructures = $infrastructureRepository->findBy(['idUser' => $user]);
+    $infrastructures = $infrastructureRepository->findBy(
+        $security->isGranted('ROLE_ADMIN') ? [] : ['idUser' => $user]
+    );
 
     // Extract infrastructure IDs
     $infrastructureIds = array_map(fn($infra) => $infra->getId(), $infrastructures);
@@ -36,19 +41,25 @@ public function index(MaintenancesRepository $maintenancesRepository, Infrastruc
     ]);
 }
 #[Route('/stats', name: 'app_maintenances_stats', methods: ['GET'])]
-public function stats(MaintenancesRepository $maintenancesRepository): Response
+public function stats(MaintenancesRepository $maintenancesRepository, Security $security): Response
 {
+    $user = $security->getUser();
+    if (!$user instanceof User) {
+        throw $this->createAccessDeniedException();
+    }
+    $owner = $security->isGranted('ROLE_ADMIN') ? null : $user;
+
     // Nombre total de maintenances
-    $totalMaintenances = $maintenancesRepository->count([]);
+    $totalMaintenances = $maintenancesRepository->countForOwner($owner);
 
     // Nombre de maintenances par type
-    $maintenancesByType = $maintenancesRepository->getCountByType();
+    $maintenancesByType = $maintenancesRepository->getCountByType($owner);
 
     // Nombre de maintenances par état
-    $maintenancesByEtat = $maintenancesRepository->getCountByEtat();
+    $maintenancesByEtat = $maintenancesRepository->getCountByEtat($owner);
 
     // Moyenne du coût de maintenance
-    $averageCost = $maintenancesRepository->getAverageCost();
+    $averageCost = $maintenancesRepository->getAverageCost($owner);
 
     return $this->render('maintenances/stats.html.twig', [
         'totalMaintenances' => $totalMaintenances,
@@ -59,8 +70,12 @@ public function stats(MaintenancesRepository $maintenancesRepository): Response
 }
 
     #[Route('/new', name: 'app_maintenances_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, Security $security): Response
     {
+        if (!$security->getUser() instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
         $maintenance = new Maintenances();
         $infrastructureId = $request->query->get('infrastructureId');
     
@@ -74,6 +89,7 @@ public function stats(MaintenancesRepository $maintenancesRepository): Response
         if (!$infrastructure) {
             throw $this->createNotFoundException("Infrastructure not found.");
         }
+        $this->denyAccessUnlessGranted('OWNER', $infrastructure);
     
         // Set the infrastructure to the maintenance object (many-to-one relation)
         $maintenance->setInfrastructure($infrastructure);
@@ -119,6 +135,7 @@ public function stats(MaintenancesRepository $maintenancesRepository): Response
     #[Route('/{id}', name: 'app_maintenances_show', methods: ['GET'])]
     public function show(Maintenances $maintenance): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $maintenance);
         return $this->render('maintenances/show.html.twig', [
             'maintenance' => $maintenance,
         ]);
@@ -127,6 +144,7 @@ public function stats(MaintenancesRepository $maintenancesRepository): Response
     #[Route('/{id}/edit', name: 'app_maintenances_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Maintenances $maintenance, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $maintenance);
         $form = $this->createForm(MaintenancesType::class, $maintenance);
         $form->handleRequest($request);
 
@@ -146,6 +164,7 @@ public function stats(MaintenancesRepository $maintenancesRepository): Response
     #[Route('/{id}', name: 'app_maintenances_delete', methods: ['POST'])]
     public function delete(Request $request, Maintenances $maintenance, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $maintenance);
         if ($this->isCsrfTokenValid('delete'.$maintenance->getId(), $request->request->get('_token'))) {
             $entityManager->remove($maintenance);
             $entityManager->flush();

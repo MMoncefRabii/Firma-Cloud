@@ -54,6 +54,14 @@ final class UserController extends AbstractController
         if ($request->isMethod('POST')) {
             $data = $request->request->all();
             $errors = [];
+            $allowedRoles = [
+                'agriculteur' => 'ROLE_AGRICULTEUR',
+                'fournisseur' => 'ROLE_FOURNISSEUR',
+                'client' => 'ROLE_CLIENT',
+            ];
+            $selectedRole = isset($data['role']) && is_string($data['role'])
+                ? ($allowedRoles[$data['role']] ?? null)
+                : null;
 
             // Validar token CSRF
             $token = $data['_csrf_token'] ?? '';
@@ -89,8 +97,8 @@ final class UserController extends AbstractController
 
 
 
-            if (empty($data['role'])) {
-                $errors['role'] = 'Veuillez sélectionner un rôle';
+            if ($selectedRole === null) {
+                $errors['role'] = 'Veuillez sélectionner un rôle valide';
             }
 
             if (empty($data['email']) || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
@@ -126,7 +134,7 @@ final class UserController extends AbstractController
                         ->setUserAddress($data['adresse'])
                         ->setUserDateBorn(new \DateTime($data['dateNaissance']))
                         ->setUserPhone($data['telephone'])
-                        ->setRoles([$data['role']])
+                        ->setRoles([$selectedRole])
                         ->setEmail($data['email'])
                         ->setIsBanned(false)
                         ->setIsOnline(true)

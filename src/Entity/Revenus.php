@@ -44,7 +44,7 @@ class Revenus
     #[Assert\Positive(message: "Le montant doit être un nombre positif.")]
     private ?float $montantRevenu = null;
 
-    #[ORM\ManyToOne(inversedBy: 'idRevenu')]
+    #[ORM\ManyToOne(inversedBy: 'idRevenus')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Productions $idProduction = null;
     #[ORM\OneToOne(mappedBy: 'idRevenu', cascade: ['persist', 'remove'])]

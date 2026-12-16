@@ -119,9 +119,8 @@
                     
                 </div>
                 <div class="col-md-6">
-                    {{ form_label(form.idVendeur, 'Vendeur :') }}
-                    {{ form_widget(form.idVendeur, {'attr': {'class': 'form-control', 'disabled': 'disabled'}}) }}
-                    
+                    <label class="form-label">Vendeur :</label>
+                    <div class="form-control">{{ idVendeur ? idVendeur.username : '' }}</div>
                 </div>
             </div>
 

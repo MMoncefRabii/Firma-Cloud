@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Controller;
 
 use App\Entity\User;
@@ -17,7 +16,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 
 
 //lina***********************************************************
@@ -44,15 +43,13 @@ final class ProduitsController extends AbstractController
     #[Route('/produits/add', name: 'app_produits_add', methods: ['GET', 'POST'])]
     public function add(Request $request, EntityManagerInterface $entityManager, Security $security): Response
     {
-        $produit = new Produit();
-        
-        // Get the current logged-in user
         $user = $security->getUser();
-        
-        // Set the 'id_vendeur' to the currently logged-in user
-        if ($user) {
-            $produit->setidVendeur($user); // Assuming 'setVendeur' method accepts a User object or user ID
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to add a product.');
         }
+
+        $produit = new Produit();
+        $produit->setIdVendeur($user);
     
         $form = $this->createForm(ProduitsType::class, $produit, [
             'validation_groups' => ['create']
@@ -104,6 +101,7 @@ final class ProduitsController extends AbstractController
     #[Route('/produits/edit/{id}', name: 'app_produits_edit', methods: ['GET', 'POST'])]
 public function edit(Request $request, Produit $produit, EntityManagerInterface $entityManager, ValidatorInterface $validator, NotificationService $notificationService, Security $security): Response
 {
+    $this->denyAccessUnlessGranted('OWNER', $produit);
     $oldImage = $produit->getImage();
     $oldQuantite = $produit->getQuantiteProduit(); // Récupérer l'ancienne quantité
 
@@ -117,15 +115,6 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
-        // Vérifier si le vendeur est connecté et lui affecter le produit
-        $user = $security->getUser();
-        if ($user) {
-            $produit->setIdVendeur($user); // Assigner l'utilisateur connecté comme vendeur
-        } else {
-            // Si l'utilisateur n'est pas connecté, vous pouvez rediriger vers la page de connexion ou gérer le cas autrement
-            return $this->redirectToRoute('app_login'); // Rediriger vers la page de connexion
-        }
-
         // Gérer l'image
         $imageFile = $form->get('imageFile')->getData();
 
@@ -185,6 +174,7 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
         if (!$produit) {
             throw $this->createNotFoundException('Produit non trouvé.');
         }
+        $this->denyAccessUnlessGranted('OWNER', $produit);
 
         // Vérifier si la quantité est épuisée avant de supprimer
     if ($produit->getQuantiteProduit() <= 0) {
@@ -400,6 +390,7 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
         if (!$production) {
             throw $this->createNotFoundException('Production non trouvée.');
         }
+        $this->denyAccessUnlessGranted('OWNER', $production);
     
         // Créer un nouveau produit et pré-remplir avec les valeurs de la production
         $produit = new Produit();

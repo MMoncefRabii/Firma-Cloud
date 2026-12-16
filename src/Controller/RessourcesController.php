@@ -5,13 +5,14 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 
 
 //ci-dessous ce que j ai ajoute
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Ressources;
+use App\Entity\User;
 use App\Form\RessourceType;
 //securite suppression
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -31,7 +32,10 @@ final class RessourcesController extends AbstractController
     public function addRessource(Request $request, EntityManagerInterface $entityManager, Security $security): Response
     {
         $ressource = new Ressources();
-        $user = $security->getUser(); // Récupérer l'utilisateur connecté
+        $user = $security->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to create a resource.');
+        }
         $ressource->setIdUser($user); // Associer la ressource à l'utilisateur
     
         $form = $this->createForm(RessourceType::class, $ressource);
@@ -69,7 +73,10 @@ final class RessourcesController extends AbstractController
     #[Route('/ressources/animales', name: 'list_ressources_animales')]
     public function listRessourcesAnimales(EntityManagerInterface $entityManager, Security $security): Response
     {
-        $user = $security->getUser(); // Récupérer l'utilisateur connecté
+        $user = $security->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
     
         $ressources = $entityManager->getRepository(Ressources::class)->findBy([
             'typeRessource' => 'Animale',
@@ -84,7 +91,10 @@ final class RessourcesController extends AbstractController
     #[Route('/ressources/vegetales', name: 'list_ressources_vegetales')]
     public function listRessourcesVegetales(EntityManagerInterface $entityManager, Security $security): Response
     {
-        $user = $security->getUser(); // Récupérer l'utilisateur connecté
+        $user = $security->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
     
         $ressources = $entityManager->getRepository(Ressources::class)->findBy([
             'typeRessource' => 'Végétale',
@@ -99,6 +109,7 @@ final class RessourcesController extends AbstractController
     #[Route('/ressources/{id}/details', name: 'details_ressources', methods: ['GET'])]
     public function detailsRessources(Ressources $ressource): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $ressource);
         return $this->render('BackOffice/Ressources_Production/Ressources/detailsRessources.html.twig', [
             'ressource' => $ressource,
         ]);
@@ -108,6 +119,7 @@ final class RessourcesController extends AbstractController
     #[Route('/ressources/{id}/edit', name: 'edit_ressources')]
     public function editRessources(Request $request, Ressources $ressource, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $ressource);
         $form = $this->createForm(RessourceType::class, $ressource);
         $form->handleRequest($request);
 
@@ -133,6 +145,7 @@ final class RessourcesController extends AbstractController
         if (!$ressource) {
             throw $this->createNotFoundException('La ressource demandée n\'existe pas.');
         }
+        $this->denyAccessUnlessGranted('OWNER', $ressource);
 
         // Stocker le typeRessource avant suppression pour la redirection aprés
         $typeRessource = $ressource->getTypeRessource();
@@ -148,4 +161,3 @@ final class RessourcesController extends AbstractController
         }
     }
 }
-

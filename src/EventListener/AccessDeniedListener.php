@@ -8,14 +8,17 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 
 class AccessDeniedListener implements EventSubscriberInterface
 {
-    private $urlGenerator;
+    private UrlGeneratorInterface $urlGenerator;
+    private Security $security;
 
-    public function __construct(UrlGeneratorInterface $urlGenerator)
+    public function __construct(UrlGeneratorInterface $urlGenerator, Security $security)
     {
         $this->urlGenerator = $urlGenerator;
+        $this->security = $security;
     }
 
     public static function getSubscribedEvents(): array
@@ -33,8 +36,8 @@ class AccessDeniedListener implements EventSubscriberInterface
             return;
         }
 
-        // Esto redirigirá al método accessDenied de tu ErrorController
-        $url = $this->urlGenerator->generate('app_access_denied');
+        $targetRoute = $this->security->getUser() ? 'app_access_denied' : 'app_login';
+        $url = $this->urlGenerator->generate($targetRoute);
         $response = new RedirectResponse($url);
         $event->setResponse($response);
     }

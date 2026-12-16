@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Revenus;
+use App\Entity\User;
 use App\Form\RevenuType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,13 +32,20 @@ final class RevenusController extends AbstractController
    #[Route('/revenus/add', name: 'revenus_add')]
 public function addRevenu(Request $request, EntityManagerInterface $entityManager): Response
 {
+    $user = $this->getUser();
+    if (!$user instanceof User) {
+        throw $this->createAccessDeniedException();
+    }
+
     $revenu = new Revenus();
     $form = $this->createForm(RevenuType::class, $revenu, [
-        'user' => $this->getUser(), // Pass the logged-in user to the form
+        'user' => $user,
+        'include_all' => $this->isGranted('ROLE_ADMIN'),
     ]);
 
     $form->handleRequest($request);
     if ($form->isSubmitted() && $form->isValid()) {
+        $this->denyAccessUnlessGranted('OWNER', $revenu->getIdProduction());
         $entityManager->persist($revenu);
         $entityManager->flush();
         $this->addFlash('success', 'Revenu ajouté avec succès!');
@@ -62,6 +70,9 @@ public function addRevenu(Request $request, EntityManagerInterface $entityManage
 public function listRevenus(EntityManagerInterface $entityManager): Response
 {
     $user = $this->getUser();
+    if (!$user instanceof User) {
+        throw $this->createAccessDeniedException();
+    }
 
     $revenus = $entityManager->getRepository(Revenus::class)->findByUser($user);
 
@@ -72,10 +83,15 @@ public function listRevenus(EntityManagerInterface $entityManager): Response
     #[Route('/revenu/{id}/edit', name: 'revenu_edit')]
 public function editRevenus(Request $request, Revenus $revenu, EntityManagerInterface $entityManager): Response
 {
-    $form = $this->createForm(RevenuType::class, $revenu);
+    $this->denyAccessUnlessGranted('OWNER', $revenu);
+    $form = $this->createForm(RevenuType::class, $revenu, [
+        'user' => $this->getUser(),
+        'include_all' => $this->isGranted('ROLE_ADMIN'),
+    ]);
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
+        $this->denyAccessUnlessGranted('OWNER', $revenu->getIdProduction());
         $entityManager->flush();
         return $this->redirectToRoute('list_revenus');
     }
@@ -92,6 +108,7 @@ public function deleteRevenu($id, EntityManagerInterface $entityManager): Respon
     if (!$revenu) {
         throw $this->createNotFoundException('Le revenu demandé n\'existe pas.');
     }
+    $this->denyAccessUnlessGranted('OWNER', $revenu);
 
     $entityManager->remove($revenu);
     $entityManager->flush();

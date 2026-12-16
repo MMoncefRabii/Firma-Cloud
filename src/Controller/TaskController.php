@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Project;
 use App\Entity\Task;
+use App\Entity\User;
 use App\Entity\Enum\Priority;
 use App\Entity\Enum\State;
 use App\Entity\Enum\TaskType;
@@ -45,7 +46,7 @@ final class TaskController extends AbstractController
     public function index(TaskRepository $taskRepository): Response
     {
         return $this->render('task/index.html.twig', [
-            'tasks' => $taskRepository->findAll(),
+            'tasks' => $this->findOwnedTasks($taskRepository),
         ]);
     }
 
@@ -53,7 +54,7 @@ final class TaskController extends AbstractController
     public function getTasksCompleted(EntityManagerInterface $em): JsonResponse
     {
 
-        $tasks = $em->getRepository(Task::class)->findBy(['state' => State::COMPLETE], ['endDate' => 'ASC']);
+        $tasks = $this->findOwnedTasks($em->getRepository(Task::class), State::COMPLETE);
 
 
         $completionData = [];
@@ -89,6 +90,11 @@ final class TaskController extends AbstractController
     #[Route('/new', name: 'app_task_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger, EmployesRepository $employeeRepository): Response
     {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to create a task.');
+        }
+
         $data = json_decode($request->getContent(), true);
 
         if($data == null)
@@ -175,7 +181,9 @@ final class TaskController extends AbstractController
                 $task->setState(State::PENDING);
 
                 $employee = $employeeRepository->find((int) $data['employee']);
-                $task->setEmploye($employee);
+                if (!$employee) {
+                    throw $this->createNotFoundException('Employee not found.');
+                }
 
                 //  getting project
                 $projectId = (int) $data['project_id'];
@@ -184,13 +192,11 @@ final class TaskController extends AbstractController
                 if (!$project) 
                 {
                     throw $this->createNotFoundException('Project not found');
-
-                    return $this->json([
-                        'success' => false,
-                        'message' => 'Project not found with the given ID.',
-                    ]);
                 }
 
+                $this->denyAccessUnlessGranted('OWNER', $project);
+                $this->denyAccessUnlessGranted('OWNER', $employee);
+                $task->setEmploye($employee);
                 $task->setProject($project);
         
                 $entityManager->persist($task);
@@ -215,6 +221,7 @@ final class TaskController extends AbstractController
     #[Route('/set_state/{id}', name: 'set_task_state', methods: ['POST'])]
     public function set_task_state(Task $task, Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $task);
         $data = json_decode($request->getContent(), true);
 
         // Validation constraints
@@ -310,6 +317,7 @@ final class TaskController extends AbstractController
     #[Route('/{id}', name: 'app_task_show', methods: ['GET'])]
     public function show(Task $task): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $task);
         return $this->render('task/show.html.twig', [
             'task' => $task,
         ]);
@@ -329,15 +337,20 @@ final class TaskController extends AbstractController
     #[Route('/{id}/edit_modal', name: 'app_task_edit_modal', methods: ['GET'])]
     public function edit_modal(Task $task, EmployesRepository $employesRepository): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $task);
+        $user = $this->getUser();
         return $this->render('BackOffice/Activites/task_edit_modal.html.twig', [
             'task' => $task,
-            'employees' => $employesRepository->findAll(),
+            'employees' => $this->isGranted('ROLE_ADMIN')
+                ? $employesRepository->findAll()
+                : $employesRepository->findBy(['idUser' => $user]),
         ]);
     }
 
     #[Route('/{id}/edit', name: 'app_task_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Task $task, EntityManagerInterface $entityManager, LoggerInterface $logger, EmployesRepository $employeeRepository): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $task);
 
         //$data = $request->request->all();
 
@@ -412,6 +425,10 @@ final class TaskController extends AbstractController
                 //$task->setState(State::PENDING);
 
                 $employee = $employeeRepository->find((int) $data['employee']);
+                if (!$employee) {
+                    throw $this->createNotFoundException('Employee not found.');
+                }
+                $this->denyAccessUnlessGranted('OWNER', $employee);
                 $logger->info("In Edit Task:");
                 $logger->info($employee->getNomEmploye());
                 $task->setEmploye($employee);
@@ -443,6 +460,7 @@ final class TaskController extends AbstractController
     #[Route('/{id}/delete_modal', name: 'app_task_modal_delete', methods: ['GET'])]
     public function delete_modal(Task $task, LoggerInterface $logger): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $task);
         $logger->info("getting delete modal ...");
         return $this->render('BackOffice/Activites/task_delete_modal.html.twig', [
             'task' => $task,
@@ -453,6 +471,7 @@ final class TaskController extends AbstractController
     #[Route('/{id}', name: 'app_task_delete', methods: ["POST"])]
     public function delete(Request $request, Task $task, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $task);
         $logger->info("deleting task ...");
         
         if ($this->isCsrfTokenValid('delete'.$task->getId(), $request->getPayload()->getString('_token'))) 
@@ -479,5 +498,29 @@ final class TaskController extends AbstractController
         ]);
 
         
+    }
+
+    /**
+     * @return list<Task>
+     */
+    private function findOwnedTasks(TaskRepository $taskRepository, ?State $state = null): array
+    {
+        $queryBuilder = $taskRepository->createQueryBuilder('task')
+            ->leftJoin('task.project', 'project')
+            ->orderBy('task.endDate', 'ASC');
+
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            $user = $this->getUser();
+            if (!$user instanceof User) {
+                throw $this->createAccessDeniedException();
+            }
+            $queryBuilder->andWhere('project.user = :user')->setParameter('user', $user);
+        }
+
+        if ($state !== null) {
+            $queryBuilder->andWhere('task.state = :state')->setParameter('state', $state);
+        }
+
+        return $queryBuilder->getQuery()->getResult();
     }
 }

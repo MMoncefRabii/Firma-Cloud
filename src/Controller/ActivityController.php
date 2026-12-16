@@ -7,6 +7,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 use App\Entity\Project;
+use App\Entity\User;
 
 use App\Repository\TaskRepository;
 use App\Repository\EmployesRepository;
@@ -37,9 +38,16 @@ public function index(ProjectRepository $projectRepository): Response
     #[Route('/activity/all', name: 'show_all_activity')]
     public function show_all(ProjectRepository $projectRepository): Response
     {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
         return $this->render('BackOffice/Activites/all_tasks.html.twig', [
             'controller_name' => 'ActivityController',
-            'projects'        => $projectRepository->findAll()
+            'projects'        => $this->isGranted('ROLE_ADMIN')
+                ? $projectRepository->findAll()
+                : $projectRepository->findBy(['user' => $user]),
         ]);
     }
 
@@ -47,14 +55,20 @@ public function index(ProjectRepository $projectRepository): Response
     #[Route('/activity/project/{id}', name: 'app_activity_project')]
     public function project_index(TaskRepository $taskRepository, ProjectRepository $projectRepository, EmployesRepository $employesRepository, Project $project): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $project);
+        $user = $this->getUser();
         $tasks = $taskRepository->findByProjectId($project->getId());
 
         return $this->render('BackOffice/Activites/index.html.twig', [
             'controller_name' => 'ActivityTaskController',
             'current_project' => $project,
-            'employees'       => $employesRepository->findAll(),
+            'employees'       => $this->isGranted('ROLE_ADMIN')
+                ? $employesRepository->findAll()
+                : $employesRepository->findBy(['idUser' => $user]),
             'tasks'           => $tasks,
-            'projects'        => $projectRepository->findAll(),
+            'projects'        => $this->isGranted('ROLE_ADMIN')
+                ? $projectRepository->findAll()
+                : $projectRepository->findBy(['user' => $user]),
         ]);
     }
 

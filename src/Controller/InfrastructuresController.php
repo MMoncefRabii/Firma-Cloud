@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Infrastructures;
+use App\Entity\User;
 use App\Form\InfrastructuresType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -10,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
 use App\Repository\MaintenancesRepository;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 use App\Repository\InfrastructuresRepository;
 
 
@@ -27,6 +28,9 @@ final class InfrastructuresController extends AbstractController
 public function liste_infrastructures(EntityManagerInterface $entityManager, Security $security): Response
 {
     $user = $security->getUser();
+    if (!$user instanceof User) {
+        throw $this->createAccessDeniedException();
+    }
     $infrastructures = $entityManager->getRepository(Infrastructures::class)->findBy(['idUser' => $user]);
 
   
@@ -36,13 +40,19 @@ public function liste_infrastructures(EntityManagerInterface $entityManager, Sec
     ]);
 }
 #[Route('/stats', name: 'app_infrastructures_stats', methods: ['GET'])]
-public function stats(InfrastructuresRepository $infrastructuresRepository): Response
+public function stats(InfrastructuresRepository $infrastructuresRepository, Security $security): Response
 {
+    $user = $security->getUser();
+    if (!$user instanceof User) {
+        throw $this->createAccessDeniedException();
+    }
+    $owner = $security->isGranted('ROLE_ADMIN') ? null : $user;
+
     // Nombre d'infrastructures par type
-    $infrastructuresByType = $infrastructuresRepository->countInfrastructuresByType();
+    $infrastructuresByType = $infrastructuresRepository->countInfrastructuresByType($owner);
 
     // Nombre d'infrastructures par état
-    $infrastructuresByEtat = $infrastructuresRepository->countInfrastructuresByEtat();
+    $infrastructuresByEtat = $infrastructuresRepository->countInfrastructuresByEtat($owner);
 
     return $this->render('BackOffice/Infrastructures_Maintenances/stats.html.twig', [
         'infrastructuresByType' => $infrastructuresByType,
@@ -50,9 +60,15 @@ public function stats(InfrastructuresRepository $infrastructuresRepository): Res
     ]);
 }
     #[Route('/infrastructures/add', name: 'app_infrastructures_add')]
-    public function addInfrastructure(Request $request, EntityManagerInterface $entityManager): Response
+    public function addInfrastructure(Request $request, EntityManagerInterface $entityManager, Security $security): Response
     {
+        $user = $security->getUser();
+        if (!$user instanceof User) {
+            return $this->json(['error' => 'You must be logged in to create an infrastructure.'], Response::HTTP_FORBIDDEN);
+        }
+
         $infrastructure = new Infrastructures();
+        $infrastructure->setIdUser($user);
         $form = $this->createForm(InfrastructuresType::class, $infrastructure);
 
         $form->handleRequest($request);
@@ -88,6 +104,7 @@ public function stats(InfrastructuresRepository $infrastructuresRepository): Res
 #[Route('/infrastructures/{id}/edit', name: 'app_infrastructures_edit')]
 public function editInfrastructure(Infrastructures $infrastructure, Request $request, EntityManagerInterface $entityManager): Response
 {
+    $this->denyAccessUnlessGranted('OWNER', $infrastructure);
     $form = $this->createForm(InfrastructuresType::class, $infrastructure);
     $form->handleRequest($request);
 
@@ -124,6 +141,7 @@ public function deleteInfrastructures(int $id, EntityManagerInterface $entityMan
         $this->addFlash('error', 'Infrastructure not found!');
         return $this->redirectToRoute('app_infrastructures');
     }
+    $this->denyAccessUnlessGranted('OWNER', $infrastructure);
 
     // Vérifier le token CSRF pour empêcher la suppression non autorisée
     if (!$this->isCsrfTokenValid('delete' . $id, $request->request->get('_token'))) {
@@ -142,6 +160,7 @@ public function deleteInfrastructures(int $id, EntityManagerInterface $entityMan
 #[Route('/{id}', name: 'app_infra_show', methods: ['GET'])]
     public function show(Infrastructures $infrastructure): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $infrastructure);
         return $this->render('BackOffice/Infrastructures_Maintenances/show.html.twig', [
             'infrastructure' => $infrastructure,
         ]);
@@ -156,6 +175,7 @@ public function deleteInfrastructures(int $id, EntityManagerInterface $entityMan
     if (!$infrastructure) {
         throw $this->createNotFoundException('Infrastructure non trouvée');
     }
+    $this->denyAccessUnlessGranted('OWNER', $infrastructure);
 
     // Récupérer les maintenances associées à cette infrastructure
     $maintenances = $maintenancesRepository->findBy(['infrastructure' => $infrastructure]);
@@ -171,4 +191,3 @@ public function deleteInfrastructures(int $id, EntityManagerInterface $entityMan
 
   
     
-

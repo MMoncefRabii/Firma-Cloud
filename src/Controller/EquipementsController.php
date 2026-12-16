@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Equipements;
+use App\Entity\User;
 use App\Form\EquipementsType;
 use App\Repository\EquipementsRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -14,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 use App\Entity\Notification;
 
 use App\Entity\Reservations;
@@ -31,6 +32,9 @@ final class EquipementsController extends AbstractController
     {
         // Get the logged-in user
         $user = $security->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
     
         // Retrieve only the equipements associated with the logged-in user
         $equipements = $equipementsRepository->findBy(['idUserP' => $user]);
@@ -49,6 +53,11 @@ final class EquipementsController extends AbstractController
   
 public function new(Request $request, EntityManagerInterface $entityManager, KernelInterface $kernel, LoggerInterface $logger): Response
 {
+    $user = $this->getUser();
+    if (!$user instanceof User) {
+        throw $this->createAccessDeniedException('You must be logged in to create equipment.');
+    }
+
     $equipement = new Equipements();
     $form = $this->createForm(EquipementsType::class, $equipement);
     $form->handleRequest($request);
@@ -56,8 +65,6 @@ public function new(Request $request, EntityManagerInterface $entityManager, Ker
     $errors = [];
 
     if ($form->isSubmitted() && $form->isValid()) {
-
-        $user = $this->getUser();
 
         // Assigner l'utilisateur connecté à l'équipement
         $equipement->setIdUserP($user);
@@ -138,6 +145,7 @@ private function handleImageUpload($imageFile, KernelInterface $kernel): ?string
     #[Route('/{id}/edit', name: 'app_equipements_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Equipements $equipement, EntityManagerInterface $entityManager, KernelInterface $kernel, LoggerInterface $logger): Response
     {
+        $this->denyAccessUnlessGranted('OWNER', $equipement);
         $form = $this->createForm(EquipementsType::class, $equipement);
         $form->handleRequest($request);
     
@@ -245,6 +253,7 @@ private function handleImageUpload($imageFile, KernelInterface $kernel): ?string
 #[Route('/{id}/delete', name: 'app_equipements_delete')]
 public function delete(Request $request, Equipements $equipement, EntityManagerInterface $entityManager, KernelInterface $kernel): Response
 {
+    $this->denyAccessUnlessGranted('OWNER', $equipement);
     // Récupérer toutes les réservations associées à cet équipement
     $reservationRepository = $entityManager->getRepository(Reservations::class);
     $reservations = $reservationRepository->findBy(['equipement' => $equipement]);

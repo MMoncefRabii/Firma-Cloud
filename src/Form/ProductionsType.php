@@ -11,7 +11,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Bundle\SecurityBundle\Security;
 
 class ProductionsType extends AbstractType
 {
@@ -25,6 +25,7 @@ class ProductionsType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $user = $this->security->getUser();
+        $isAdmin = $this->security->isGranted('ROLE_ADMIN');
         
         $builder
             ->add('nomProduction')
@@ -38,10 +39,13 @@ class ProductionsType extends AbstractType
                 'class' => Ressources::class,
                 'choice_label' => 'nomRessource', // Affiche le nom de la ressource dans le formulaire
                 'choice_value' => 'id', // Stocke l'ID en base de données
-                'query_builder' => function (RessourcesRepository $ressourcesRepository) use ($user) {
-                    return $ressourcesRepository->createQueryBuilder('r')
-                        ->where('r.idUser = :idUser')
-                        ->setParameter('idUser', $user);
+                'query_builder' => function (RessourcesRepository $ressourcesRepository) use ($user, $isAdmin) {
+                    $queryBuilder = $ressourcesRepository->createQueryBuilder('r');
+                    if (!$isAdmin) {
+                        $queryBuilder->where('r.idUser = :idUser')->setParameter('idUser', $user);
+                    }
+
+                    return $queryBuilder;
                 },
                 'placeholder' => 'Choisir une ressource',
             ])
