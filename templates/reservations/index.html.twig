@@ -50,8 +50,8 @@
                       <strong>Date de fin :</strong> {{ reservation.dateFin ? reservation.dateFin|date('Y-m-d') : 'N/A' }}<br>
                       <strong>Prix total :</strong> {{ reservation.prixTotal }}<br>
                       <strong>Status :</strong> 
-                      <span class="badge bg-{% if reservation.status == 'accepté' %}success{% elseif reservation.status == 'en attente' %}warning{% else %}danger{% endif %}">
-                        {{ reservation.status }}
+                      <span class="badge bg-{% if reservation.status.value == 'accepté' %}success{% elseif reservation.status.value == 'en attente' %}warning{% else %}danger{% endif %}">
+                        {{ reservation.status.value }}
                       </span>
                     </p>
                   <div class="d-flex">
@@ -65,7 +65,7 @@
 </form>
   
 
-  {% if reservation.status == 'en attente' or reservation.status == 'confirmé' %}
+  {% if reservation.status.value == 'en attente' or reservation.status.value == 'accepté' %}
     <form action="{{ path('reservation_cancel', { 'id': reservation.id }) }}" method="post" onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
       <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
       <button type="submit" class="btn btn-danger btn-sm">Annuler</button>

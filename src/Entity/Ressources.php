@@ -12,6 +12,7 @@ use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RessourcesRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 class Ressources
 {
     #[ORM\Id]
@@ -67,6 +68,38 @@ class Ressources
         minMessage: "L'état doit contenir au moins {{ limit }} caractères."
     )]
     private ?string $categorieRessource = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $inventoryManaged = false;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero(message: "La quantité doit être un nombre positif ou nul.")]
+    private ?float $quantity = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $unit = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero(message: "Le coût doit être un nombre positif ou nul.")]
+    private ?float $cost = null;
+
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    private ?\DateTimeImmutable $acquisitionDate = null;
+
+    #[ORM\Column(length: 20)]
+    #[Assert\NotBlank(message: "Le statut est obligatoire.")]
+    private string $status = 'Disponible';
+
+    #[ORM\Column(type: 'datetime_immutable')]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column(type: 'datetime_immutable')]
+    private ?\DateTimeImmutable $updatedAt = null;
+
+    public function __construct()
+    {
+        $this->productions = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -193,5 +226,108 @@ class Ressources
         $this->categorieRessource = $categorieRessource;
 
         return $this;
+    }
+
+    public function isInventoryManaged(): bool
+    {
+        return $this->inventoryManaged;
+    }
+
+    public function setInventoryManaged(bool $inventoryManaged): static
+    {
+        $this->inventoryManaged = $inventoryManaged;
+
+        if (!$inventoryManaged) {
+            $this->quantity = null;
+            $this->unit = null;
+            $this->cost = null;
+            $this->acquisitionDate = null;
+        }
+
+        return $this;
+    }
+
+    public function getQuantity(): ?float
+    {
+        return $this->quantity;
+    }
+
+    public function setQuantity(?float $quantity): static
+    {
+        $this->quantity = $quantity;
+
+        return $this;
+    }
+
+    public function getUnit(): ?string
+    {
+        return $this->unit;
+    }
+
+    public function setUnit(?string $unit): static
+    {
+        $this->unit = $unit;
+
+        return $this;
+    }
+
+    public function getCost(): ?float
+    {
+        return $this->cost;
+    }
+
+    public function setCost(?float $cost): static
+    {
+        $this->cost = $cost;
+
+        return $this;
+    }
+
+    public function getAcquisitionDate(): ?\DateTimeImmutable
+    {
+        return $this->acquisitionDate;
+    }
+
+    public function setAcquisitionDate(?\DateTimeImmutable $acquisitionDate): static
+    {
+        $this->acquisitionDate = $acquisitionDate;
+
+        return $this;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    #[ORM\PrePersist]
+    public function initializeTimestamps(): void
+    {
+        $now = new \DateTimeImmutable();
+        $this->createdAt ??= $now;
+        $this->updatedAt = $now;
+    }
+
+    #[ORM\PreUpdate]
+    public function updateTimestamp(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
     }
 }

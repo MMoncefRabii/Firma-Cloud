@@ -63,6 +63,32 @@
                                 <td>{{ ressource.ageRessource }}</td>
                             </tr>
                             <tr>
+                                <th>Statut :</th>
+                                <td>{{ ressource.status }}</td>
+                            </tr>
+                            {% if ressource.inventoryManaged %}
+                            <tr>
+                                <th>Quantité :</th>
+                                <td>{{ ressource.quantity }} {{ ressource.unit }}</td>
+                            </tr>
+                            <tr>
+                                <th>Coût :</th>
+                                <td>{{ ressource.cost is not null ? ressource.cost|number_format(2, ',', ' ') : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date d'acquisition :</th>
+                                <td>{{ ressource.acquisitionDate ? ressource.acquisitionDate|date('d/m/Y') : '-' }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <th>Créée le :</th>
+                                <td>{{ ressource.createdAt ? ressource.createdAt|date('d/m/Y H:i') : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Modifiée le :</th>
+                                <td>{{ ressource.updatedAt ? ressource.updatedAt|date('d/m/Y H:i') : '-' }}</td>
+                            </tr>
+                            <tr>
                               <th><img src="{{ asset('uploads/' ~ ressource.image) }}" alt="{{ ressource.nomRessource }}" style="max-width: 300px;"></th>
                               <td>
                             <div class="d-flex flex-column align-items-end gap-2">

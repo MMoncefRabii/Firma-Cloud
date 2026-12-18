@@ -10,7 +10,6 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -73,13 +72,6 @@ class EquipementsType extends AbstractType
                     ])
                 ],
             ])
-            ->add('isAvailable', CheckboxType::class, [
-                'label' => 'Available',
-                'required' => false,
-                'data' => true,  // Default value to true (checked)
-                'attr' => ['style' => 'display:none;'],  // Hide the checkbox from the user
-            ])
-           
         ;
     }
 

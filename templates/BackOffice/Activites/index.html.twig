@@ -670,6 +670,17 @@
 							</div>
 							<!-- Description -->
 
+							<div class="row g-3 mb-3">
+								<div class="col">
+									<label for="estimated-hours" class="form-label">Heures estimées</label>
+									<input type="number" class="form-control" id="estimated-hours" name="estimatedHours" min="0" step="0.25">
+								</div>
+								<div class="col">
+									<label for="actual-hours" class="form-label">Heures réelles</label>
+									<input type="number" class="form-control" id="actual-hours" name="actualHours" min="0" step="0.25">
+								</div>
+							</div>
+
 							<!-- Priority Range -->
 							<label for="task-priority-range" class="form-label"> <i class="bi bi-boxes"></i> Priorité</label>
 							<input type="range" class="form-range" min="0" max="2" id="task-priority-range" name="priority"/>

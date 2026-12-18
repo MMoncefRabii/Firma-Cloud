@@ -79,6 +79,8 @@
                                 <th>Nom</th>
                                 <th>Date</th>
                                 <th>Quantité</th>
+                                <th>Coût</th>
+                                <th>Statut</th>
                                 <th>Qualité</th>
                                 <th>Type</th>
                                 <th>Ressource</th>
@@ -93,7 +95,9 @@
                                 <td>{{ production.id }}</td>
                                 <td>{{ production.nomProduction }}</td>
                                 <td>{{ production.dateProduction ? production.dateProduction|date('Y-m-d') : '' }}</td>
-                                <td>{{ production.quantiteProduction }}</td>
+                                <td>{{ production.quantiteProduction }} {{ production.unitProduction }}</td>
+                                <td>{{ production.cost is not null ? production.cost|number_format(2, ',', ' ') : '-' }}</td>
+                                <td>{{ production.status }}</td>
                                 <td>{{ production.qualiteProduction }}</td>
                                 <td>{{ production.typeProduction }}</td>
                                 <td>{{ production.ressource.getNomRessource() }}</td>

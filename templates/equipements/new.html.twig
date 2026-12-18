@@ -198,7 +198,6 @@
                             {{ form_widget(form.imageFile, { 'attr': {'class': 'form-control' ~ (form.imageFile.vars.errors|length > 0 ? ' is-invalid' : '')} }) }}
                             {{ form_errors(form.imageFile) }}
                               <img id="imagePreview" src="#" alt="Image preview" style="display:none; max-width: 250px; height: auto; margin-top: 10px;"/>
-                               {{ form_widget(form.isAvailable, { 'attr': {'class': 'form-check-input', 'style': 'display:none;'} }) }}
                         </div>
             
                        
@@ -337,4 +336,3 @@ document.addEventListener("DOMContentLoaded", function () {
     
    
 {% endblock %}
-

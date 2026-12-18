@@ -41,6 +41,12 @@ class Task
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $description = null;
 
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    private ?float $estimatedHours = null;
+
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    private ?float $actualHours = null;
+
     #[ORM\ManyToOne(targetEntity: Project::class, inversedBy: "tasks")]
     #[ORM\JoinColumn(nullable: false)]
     private ?Project $project;
@@ -74,6 +80,30 @@ class Task
     public function setDescription(?string $description): static
     {
         $this->description = $description;
+
+        return $this;
+    }
+
+    public function getEstimatedHours(): ?float
+    {
+        return $this->estimatedHours;
+    }
+
+    public function setEstimatedHours(?float $estimatedHours): static
+    {
+        $this->estimatedHours = $estimatedHours;
+
+        return $this;
+    }
+
+    public function getActualHours(): ?float
+    {
+        return $this->actualHours;
+    }
+
+    public function setActualHours(?float $actualHours): static
+    {
+        $this->actualHours = $actualHours;
 
         return $this;
     }
@@ -160,5 +190,15 @@ class Task
         $this->employe = $employe;
 
         return $this;
+    }
+
+    public function getAssignee(): ?Employes
+    {
+        return $this->employe;
+    }
+
+    public function setAssignee(?Employes $assignee): static
+    {
+        return $this->setEmploye($assignee);
     }
 }

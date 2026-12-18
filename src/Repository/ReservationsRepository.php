@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\ReservationStatus;
 use App\Entity\Reservations;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -45,14 +46,39 @@ class ReservationsRepository extends ServiceEntityRepository
 {
     return $this->createQueryBuilder('r')
         ->where('r.equipement = :equipement')
+        ->andWhere('r.status = :status')
         ->andWhere('r.date_debut < :dateFin')
         ->andWhere('r.date_fin > :dateDebut')
         ->setParameter('equipement', $equipement)
+        ->setParameter('status', ReservationStatus::CONFIRMED)
         ->setParameter('dateDebut', $dateDebut)
         ->setParameter('dateFin', $dateFin)
         ->getQuery()
         ->getResult();
 }
+
+    /**
+     * @return Reservations[]
+     */
+    public function findConfirmedOverlaps(Reservations $reservation): array
+    {
+        $queryBuilder = $this->createQueryBuilder('r')
+            ->where('r.equipement = :equipement')
+            ->andWhere('r.status = :status')
+            ->andWhere('r.date_debut < :dateFin')
+            ->andWhere('r.date_fin > :dateDebut')
+            ->setParameter('equipement', $reservation->getEquipement())
+            ->setParameter('status', ReservationStatus::CONFIRMED)
+            ->setParameter('dateDebut', $reservation->getDateDebut())
+            ->setParameter('dateFin', $reservation->getDateFin());
+
+        if ($reservation->getId() !== null) {
+            $queryBuilder->andWhere('r.id != :id')
+                ->setParameter('id', $reservation->getId());
+        }
+
+        return $queryBuilder->getQuery()->getResult();
+    }
 public function findByUserAndStatus($user, $status)
 {
     return $this->createQueryBuilder('r')

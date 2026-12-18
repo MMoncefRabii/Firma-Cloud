@@ -38,9 +38,6 @@ class Equipements
     #[ORM\Column]
     private ?float $pricePerDay = null;
 
-    #[ORM\Column]
-    private ?bool $isAvailable = null;
-
     #[ORM\Column(length: 100)]
     private ?string $etat = null;
 
@@ -112,16 +109,30 @@ class Equipements
         return $this;
     }
 
-    public function isAvailable(): ?bool
+    public function isAvailable(): bool
     {
-        return $this->isAvailable;
-    }
+        $today = new \DateTimeImmutable('today');
 
-    public function setIsAvailable(bool $isAvailable): static
-    {
-        $this->isAvailable = $isAvailable;
+        foreach ($this->reservations as $reservation) {
+            if ($reservation->getStatus() !== ReservationStatus::CONFIRMED) {
+                continue;
+            }
 
-        return $this;
+            $dateDebut = $reservation->getDateDebut();
+            $dateFin = $reservation->getDateFin();
+            if ($dateDebut === null || $dateFin === null) {
+                continue;
+            }
+
+            $start = \DateTimeImmutable::createFromInterface($dateDebut);
+            $end = \DateTimeImmutable::createFromInterface($dateFin);
+
+            if ($start <= $today && $end > $today) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function getEtat(): ?string

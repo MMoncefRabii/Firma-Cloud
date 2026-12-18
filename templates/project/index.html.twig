@@ -10,11 +10,14 @@
             <tr>
                 <th>Id</th>
                 <th>Name</th>
+                <th>Budget</th>
                 <th>StartDate</th>
                 <th>EndDate</th>
                 <th>Deadline</th>
                 <th>State</th>
                 <th>Description</th>
+                <th>Created</th>
+                <th>Updated</th>
                 <th>actions</th>
             </tr>
         </thead>
@@ -23,11 +26,14 @@
             <tr>
                 <td>{{ project.id }}</td>
                 <td>{{ project.name }}</td>
+                <td>{{ project.budget }}</td>
                 <td>{{ project.startDate ? project.startDate|date('Y-m-d H:i:s') : '' }}</td>
                 <td>{{ project.endDate ? project.endDate|date('Y-m-d H:i:s') : '' }}</td>
                 <td>{{ project.deadline ? project.deadline|date('Y-m-d H:i:s') : '' }}</td>
                 <td>{{ project.state }}</td>
                 <td>{{ project.description }}</td>
+                <td>{{ project.createdAt ? project.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ project.updatedAt ? project.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
                 <td>
                     <a href="{{ path('app_project_show', {'id': project.id}) }}">show</a>
                     <a href="{{ path('app_project_edit', {'id': project.id}) }}">edit</a>
@@ -35,7 +41,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="8">no records found</td>
+                <td colspan="11">no records found</td>
             </tr>
         {% endfor %}
         </tbody>

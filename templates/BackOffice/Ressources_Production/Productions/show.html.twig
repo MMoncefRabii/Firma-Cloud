@@ -52,7 +52,23 @@
                             </tr>
                             <tr>
                                 <th>Quantité :</th>
-                                <td>{{ production.quantiteProduction }}</td>
+                                <td>{{ production.quantiteProduction }} {{ production.unitProduction }}</td>
+                            </tr>
+                            <tr>
+                                <th>Coût :</th>
+                                <td>{{ production.cost is not null ? production.cost|number_format(2, ',', ' ') : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Statut :</th>
+                                <td>{{ production.status }}</td>
+                            </tr>
+                            <tr>
+                                <th>Créée le :</th>
+                                <td>{{ production.createdAt ? production.createdAt|date('d/m/Y H:i') : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Modifiée le :</th>
+                                <td>{{ production.updatedAt ? production.updatedAt|date('d/m/Y H:i') : '-' }}</td>
                             </tr>
                             <tr>
                                 <th>Qualité :</th>

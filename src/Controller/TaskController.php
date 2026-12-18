@@ -97,7 +97,7 @@ final class TaskController extends AbstractController
 
         $data = json_decode($request->getContent(), true);
 
-        if($data == null)
+        if (!is_array($data))
         {
             $logger->info("data is null");
             return new JsonResponse(['error' => 'Invalid JSON data'], 400);
@@ -106,6 +106,8 @@ final class TaskController extends AbstractController
         {
             $data['project_id'] = intval($data['project_id']);
         }
+
+        $this->normalizeHourValues($data);
 
         // Validation constraints
         $constraints = new Assert\Collection([
@@ -146,6 +148,14 @@ final class TaskController extends AbstractController
             'employee' => [
                 new Assert\NotNull(['message' => 'No Employee given.']),
             ],
+            'estimatedHours' => new Assert\Optional([
+                new Assert\Type(['type' => ['integer', 'float', 'null']]),
+                new Assert\GreaterThanOrEqual(0),
+            ]),
+            'actualHours' => new Assert\Optional([
+                new Assert\Type(['type' => ['integer', 'float', 'null']]),
+                new Assert\GreaterThanOrEqual(0),
+            ]),
         ], extraFieldsMessage: 'Unexpected field: "{{ field }}"');
 
         $logger->info('Validating data ...');
@@ -179,6 +189,8 @@ final class TaskController extends AbstractController
                 $task->setPriority( Priority::fromInt( (int) $data['priority'] ) );
                 $task->setType(TaskType::fromInt( (int) $data['type']));
                 $task->setState(State::PENDING);
+                $task->setEstimatedHours($data['estimatedHours'] ?? null);
+                $task->setActualHours($data['actualHours'] ?? null);
 
                 $employee = $employeeRepository->find((int) $data['employee']);
                 if (!$employee) {
@@ -196,7 +208,7 @@ final class TaskController extends AbstractController
 
                 $this->denyAccessUnlessGranted('OWNER', $project);
                 $this->denyAccessUnlessGranted('OWNER', $employee);
-                $task->setEmploye($employee);
+                $task->setAssignee($employee);
                 $task->setProject($project);
         
                 $entityManager->persist($task);
@@ -355,6 +367,10 @@ final class TaskController extends AbstractController
         //$data = $request->request->all();
 
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return $this->json(['error' => 'Invalid JSON data'], Response::HTTP_BAD_REQUEST);
+        }
+        $this->normalizeHourValues($data);
 
         // Validation constraints
         $constraints = new Assert\Collection([
@@ -390,6 +406,14 @@ final class TaskController extends AbstractController
             'employee' => [
                 new Assert\NotNull(['message' => 'No Employee given.']),
             ],
+            'estimatedHours' => new Assert\Optional([
+                new Assert\Type(['type' => ['integer', 'float', 'null']]),
+                new Assert\GreaterThanOrEqual(0),
+            ]),
+            'actualHours' => new Assert\Optional([
+                new Assert\Type(['type' => ['integer', 'float', 'null']]),
+                new Assert\GreaterThanOrEqual(0),
+            ]),
         ], extraFieldsMessage: 'Unexpected field: "{{ field }}"');
 
         $logger->info('Validating data ...');
@@ -422,6 +446,12 @@ final class TaskController extends AbstractController
                 $task->setDescription($data['description']);
                 $task->setPriority( Priority::fromInt((int) $data['priority']));
                 $task->setType(TaskType::fromInt((int) $data['type']));
+                if (array_key_exists('estimatedHours', $data)) {
+                    $task->setEstimatedHours($data['estimatedHours']);
+                }
+                if (array_key_exists('actualHours', $data)) {
+                    $task->setActualHours($data['actualHours']);
+                }
                 //$task->setState(State::PENDING);
 
                 $employee = $employeeRepository->find((int) $data['employee']);
@@ -431,7 +461,7 @@ final class TaskController extends AbstractController
                 $this->denyAccessUnlessGranted('OWNER', $employee);
                 $logger->info("In Edit Task:");
                 $logger->info($employee->getNomEmploye());
-                $task->setEmploye($employee);
+                $task->setAssignee($employee);
         
                 //$entityManager->persist($task);
                 $entityManager->flush();
@@ -522,5 +552,20 @@ final class TaskController extends AbstractController
         }
 
         return $queryBuilder->getQuery()->getResult();
+    }
+
+    private function normalizeHourValues(array &$data): void
+    {
+        foreach (['estimatedHours', 'actualHours'] as $field) {
+            if (!array_key_exists($field, $data)) {
+                continue;
+            }
+
+            if ($data[$field] === '') {
+                $data[$field] = null;
+            } elseif (is_numeric($data[$field])) {
+                $data[$field] = (float) $data[$field];
+            }
+        }
     }
 }

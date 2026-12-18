@@ -25,13 +25,28 @@
 </div>
 
 <div class="mb-3">
-    {{ form_label(form.quantiteProduction, 'Quantité(kg)', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_label(form.quantiteProduction, 'Quantité', { 'label_attr': {'class': 'form-label'} }) }}
     {{ form_widget(form.quantiteProduction, { 
         'attr': {'class': form.quantiteProduction.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control', 'placeholder': '100'} 
     }) }}
     {% if form.quantiteProduction.vars.errors|length > 0 %}
         <div class="invalid-feedback">
             {{ form_errors(form.quantiteProduction) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(form.unitProduction, 'Unité', { 'label_attr': {'class': 'form-label'} }) }}
+            {{ form_widget(form.unitProduction, { 'attr': {'class': 'form-select'} }) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(form.cost, 'Coût', { 'label_attr': {'class': 'form-label'} }) }}
+            {{ form_widget(form.cost, { 'attr': {'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'} }) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(form.status, 'Statut', { 'label_attr': {'class': 'form-label'} }) }}
+            {{ form_widget(form.status, { 'attr': {'class': 'form-select'} }) }}
         </div>
     {% endif %}
 </div>

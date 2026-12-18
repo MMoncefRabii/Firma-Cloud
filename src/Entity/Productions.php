@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ProductionsRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 class Productions
 {
     #[ORM\Id]
@@ -35,6 +36,24 @@ class Productions
     #[Assert\NotBlank(message: "La quantité est obligatoire!")]
     #[Assert\Positive(message: "La quantité doit être un nombre positif!")]
     private ?int $quantiteProduction = null;
+
+    #[ORM\Column(length: 20)]
+    #[Assert\NotBlank(message: "L'unité est obligatoire!")]
+    private ?string $unitProduction = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero(message: "Le coût doit être un nombre positif ou nul.")]
+    private ?float $cost = null;
+
+    #[ORM\Column(length: 20)]
+    #[Assert\NotBlank(message: "Le statut est obligatoire.")]
+    private string $status = 'Planifiée';
+
+    #[ORM\Column(type: 'datetime_immutable')]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column(type: 'datetime_immutable')]
+    private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\Column(length: 25)]
     #[Assert\NotBlank(message: "La qualité est obligatoire!")]
@@ -111,6 +130,66 @@ class Productions
         $this->quantiteProduction = $quantiteProduction;
 
         return $this;
+    }
+
+    public function getUnitProduction(): ?string
+    {
+        return $this->unitProduction;
+    }
+
+    public function setUnitProduction(?string $unitProduction): static
+    {
+        $this->unitProduction = $unitProduction;
+
+        return $this;
+    }
+
+    public function getCost(): ?float
+    {
+        return $this->cost;
+    }
+
+    public function setCost(?float $cost): static
+    {
+        $this->cost = $cost;
+
+        return $this;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    #[ORM\PrePersist]
+    public function initializeTimestamps(): void
+    {
+        $now = new \DateTimeImmutable();
+        $this->createdAt ??= $now;
+        $this->updatedAt = $now;
+    }
+
+    #[ORM\PreUpdate]
+    public function updateTimestamp(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
     }
 
     public function getQualiteProduction(): ?string

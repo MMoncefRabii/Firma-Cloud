@@ -16,6 +16,10 @@
                 <td>{{ project.name }}</td>
             </tr>
             <tr>
+                <th>Budget</th>
+                <td>{{ project.budget }}</td>
+            </tr>
+            <tr>
                 <th>StartDate</th>
                 <td>{{ project.startDate ? project.startDate|date('Y-m-d H:i:s') : '' }}</td>
             </tr>
@@ -34,6 +38,14 @@
             <tr>
                 <th>Description</th>
                 <td>{{ project.description }}</td>
+            </tr>
+            <tr>
+                <th>Created</th>
+                <td>{{ project.createdAt ? project.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Updated</th>
+                <td>{{ project.updatedAt ? project.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
             </tr>
         </tbody>
     </table>
