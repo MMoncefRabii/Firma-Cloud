@@ -21,11 +21,9 @@ final class CommandesController extends AbstractController
     #[Route('/commander', name: 'app_commander', methods: ['POST'])]
     public function commander(Request $request, SessionInterface $session, EntityManagerInterface $entityManager, NotificationService $notificationService): Response
     {
-        // Récupérer le panier depuis la session
         $panier = $session->get('panier', []);
 
-        // Vérifier si le panier est vide
-        if (empty($panier)) {
+        if (!is_array($panier) || empty($panier)) {
             return new JsonResponse(['success' => false, 'message' => 'Le panier est vide.'], 400);
         }
 
@@ -36,6 +34,13 @@ final class CommandesController extends AbstractController
 
         // Récupérer les informations de checkout depuis la requête
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Les informations de commande sont invalides.',
+            ], 400);
+        }
+
         $modePaiement = $data['modePaiement'] ?? 'livraison'; // Par défaut, 'livraison'
         $adresseCommande = trim((string) ($data['adresseCommande'] ?? ''));
 
@@ -53,53 +58,68 @@ final class CommandesController extends AbstractController
             ], 400);
         }
 
-        // Créer une nouvelle commande
+        $validatedItems = [];
+        foreach ($panier as $id => $item) {
+            $productId = filter_var((string) $id, FILTER_VALIDATE_INT);
+            $quantite = is_array($item)
+                ? filter_var($item['quantite'] ?? null, FILTER_VALIDATE_INT)
+                : false;
+
+            if ($productId === false || $productId <= 0 || $quantite === false || $quantite <= 0) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => 'Le panier contient un produit ou une quantité invalide.',
+                ], 400);
+            }
+
+            $produit = $entityManager->getRepository(Produit::class)->find($productId);
+            if (!$produit) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => 'Un produit du panier n’est plus disponible.',
+                ], 400);
+            }
+
+            if ($quantite > $produit->getQuantiteProduit()) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => 'Quantité non disponible pour le produit ' . $produit->getNomProduit(),
+                ], 400);
+            }
+
+            $validatedItems[] = [
+                'produit' => $produit,
+                'quantite' => $quantite,
+            ];
+        }
+
         $commande = new Commande();
         $commande->setEtatCommande('En cours');
         $commande->setDateCommande(new \DateTime());
         $commande->setAdresseCommande($adresseCommande);
-        $commande->setModePaiement($modePaiement); // Ajouter le mode de paiement
-
-
+        $commande->setModePaiement($modePaiement);
         $commande->setIdAcheteur($user);
 
-        // Calculer le total de la commande
-        $total = 0;
-        foreach ($panier as $id => $item) {
-            $produit = $entityManager->getRepository(Produit::class)->find($id);
-            if ($produit) {
-                $prixProduit = $produit->getPrixUnitaire();
-                $quantite = $item['quantite'];
-                $prixTotal = $prixProduit * $quantite;
+        foreach ($validatedItems as $item) {
+            /** @var Produit $produit */
+            $produit = $item['produit'];
+            $quantite = $item['quantite'];
+            $prixTotal = $produit->getPrixUnitaire() * $quantite;
 
-                // Vérifier si la quantité demandée est disponible
-        if ($quantite > $produit->getQuantiteProduit()) {
-            return new JsonResponse([
-                'success' => false,
-                'message' => 'Quantité non disponible pour le produit ' . $produit->getNomProduit()
-            ], 400);
-        }
+            $commandeProduit = new CommandeProduit();
+            $commandeProduit->setIdProduit($produit);
+            $commandeProduit->setQuantiteCommandeProduit($quantite);
+            $commandeProduit->setPrixCommandeProduit($prixTotal);
+            $commandeProduit->setIdCommande($commande);
 
-                // Ajouter les produits à la commande
-                $commandeProduit = new CommandeProduit();
-                $commandeProduit->setIdProduit($produit);
-                $commandeProduit->setQuantiteCommandeProduit($quantite);
-                $commandeProduit->setPrixCommandeProduit($prixTotal); // Set the price
-                $commandeProduit->setIdCommande($commande);
+            $entityManager->persist($commandeProduit);
+            $commande->addCommandeProduit($commandeProduit);
 
-                // Persistez explicitement chaque CommandeProduit
-                $entityManager->persist($commandeProduit);
+            $produit->setQuantiteProduit($produit->getQuantiteProduit() - $quantite);
+            $entityManager->persist($produit);
 
-                $commande->addCommandeProduit($commandeProduit);
-
-                // Mettre à jour la quantité du produit
-                $produit->setQuantiteProduit($produit->getQuantiteProduit() - $quantite);
-                $entityManager->persist($produit);
-
-                // Si la quantité atteint 0, envoyer une notification au vendeur
-                if ($produit->getQuantiteProduit() == 0) {
-                    $notificationService->notifyVendeurStockEpuise($produit);                    // Vous pouvez également envoyer un email ou une notification au vendeur ici
-                }
+            if ($produit->getQuantiteProduit() === 0) {
+                $notificationService->notifyVendeurStockEpuise($produit);
             }
         }
 

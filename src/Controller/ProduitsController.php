@@ -244,50 +244,73 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
     #[Route('/ajouter-au-panier', name: 'app_ajouter_au_panier', methods: ['POST'])]
     public function ajouterAuPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
     {
-        // Récupérer les données du formulaire
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Produit ou quantité invalide.',
+            ], 400);
+        }
 
-        $id = $data['id'];
-        $nom = $data['nom'];
-        $prix = $data['prix'];
-        $quantite = $data['quantite'];
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT);
+        $quantite = filter_var($data['quantite'] ?? null, FILTER_VALIDATE_INT);
 
-        // Récupérer le produit depuis la base de données
+        if ($id === false || $id <= 0 || $quantite === false || $quantite <= 0) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Produit ou quantité invalide.',
+            ], 400);
+        }
+
         $produit = $entityManager->getRepository(Produit::class)->find($id);
 
         if (!$produit) {
             return new JsonResponse(['success' => false, 'message' => 'Produit non trouvé.'], 404);
         }
 
-        // Vérifier si la quantité demandée est disponible
-        if ($quantite > $produit->getQuantiteProduit()) {
-            return new JsonResponse(['success' => false, 'message' => 'Quantité non disponible.'], 400);
-        }
-
-        // Vérifier si la quantité est supérieure à 0
-        if ($quantite <= 0) {
-            return new JsonResponse(['success' => false, 'message' => 'La quantité doit être supérieure à 0.'], 400);
-        }
-
-        // Récupérer le panier actuel depuis la session
         $panier = $session->get('panier', []);
-
-        // Si le produit existe déjà dans le panier, mettre à jour la quantité
-        if (isset($panier[$id])) {
-            $panier[$id]['quantite'] += $quantite;
-        } else {
-            // Sinon, ajouter le produit au panier
-            $panier[$id] = [
-                'nom' => $nom,
-                'prix' => $prix,
-                'quantite' => $quantite,
-            ];
+        if (!is_array($panier)) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Le panier est invalide. Veuillez le recharger.',
+            ], 400);
         }
 
-        // Mettre à jour le panier dans la session
+        if (isset($panier[$id])) {
+            $existingQuantity = is_array($panier[$id])
+                ? filter_var($panier[$id]['quantite'] ?? null, FILTER_VALIDATE_INT)
+                : false;
+
+            if ($existingQuantity === false || $existingQuantity <= 0) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => 'La quantité déjà présente dans le panier est invalide.',
+                ], 400);
+            }
+        } else {
+            $existingQuantity = 0;
+        }
+
+        $combinedQuantity = $existingQuantity + $quantite;
+        if ($combinedQuantity > $produit->getQuantiteProduit()) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => sprintf(
+                    'Quantité non disponible. Stock disponible : %d, déjà dans le panier : %d.',
+                    $produit->getQuantiteProduit(),
+                    $existingQuantity
+                ),
+            ], 400);
+        }
+
+        $panier[$id] = [
+            'nom' => $produit->getNomProduit(),
+            'prix' => $produit->getPrixUnitaire(),
+            'quantite' => $combinedQuantity,
+        ];
+
         $session->set('panier', $panier);
 
-        // Retourner une réponse JSON
         return new JsonResponse([
             'success' => true,
             'cart' => $panier,
@@ -298,11 +321,23 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
     public function mettreAJourPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Produit ou quantité invalide.',
+            ], 400);
+        }
 
-        $id = $data['id'];
-        $quantite = $data['quantite'];
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT);
+        $quantite = filter_var($data['quantite'] ?? null, FILTER_VALIDATE_INT);
 
-        // Récupérer le produit depuis la base de données
+        if ($id === false || $id <= 0 || $quantite === false || $quantite < 0) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Produit ou quantité invalide.',
+            ], 400);
+        }
+
         $produit = $entityManager->getRepository(Produit::class)->find($id);
 
         if (!$produit) {
@@ -315,6 +350,12 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
         }
 
         $panier = $session->get('panier', []);
+        if (!is_array($panier)) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Le panier est invalide. Veuillez le recharger.',
+            ], 400);
+        }
 
         if (isset($panier[$id])) {
             if ($quantite > 0) {

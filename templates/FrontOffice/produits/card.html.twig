@@ -344,6 +344,12 @@ li.totals {
                                 alert("Produit ajouté au panier !");
                                 updateCartUI(response.cart);
                             }
+                        },
+                        error: function(xhr) {
+                            const response = xhr.responseJSON;
+                            alert(response && response.message
+                                ? response.message
+                                : "Impossible d'ajouter cette quantité au panier.");
                         }
                     });
                 },
@@ -382,6 +388,12 @@ li.totals {
                             if (response.success) {
                                 updateCartUI(response.cart);
                             }
+                        },
+                        error: function(xhr) {
+                            const response = xhr.responseJSON;
+                            alert(response && response.message
+                                ? response.message
+                                : "Impossible de mettre à jour la quantité.");
                         }
                     });
                 },
