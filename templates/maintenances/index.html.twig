@@ -68,6 +68,10 @@
                 <th>NomMaintenance</th>
                 <th>TypeMaintenance</th>
                 <th>DateMaintenance</th>
+                <th>Date prévue</th>
+                <th>Terminée le</th>
+                <th>Technicien</th>
+                <th>Prochaine maintenance</th>
                 <th>DescriptionMaintenance</th>
                 <th>EtatMaintenance</th>
                 <th>CoutMaintenance</th>
@@ -83,6 +87,10 @@
                 <td>{{ maintenance.NomMaintenance }}</td>
                 <td>{{ maintenance.typeMaintenance }}</td>
                 <td>{{ maintenance.dateMaintenance ? maintenance.dateMaintenance|date('Y-m-d') : '' }}</td>
+                <td>{{ maintenance.scheduledDate ? maintenance.scheduledDate|date('Y-m-d') : '' }}</td>
+                <td>{{ maintenance.completedAt ? maintenance.completedAt|date('Y-m-d') : '' }}</td>
+                <td>{{ maintenance.technician ?: '' }}</td>
+                <td>{{ maintenance.nextMaintenanceDate ? maintenance.nextMaintenanceDate|date('Y-m-d') : '' }}</td>
                 <td>{{ maintenance.descriptionMaintenance }}</td>
                 <td>{{ maintenance.etatMaintenance }}</td>
                 <td>{{ maintenance.coutMaintenance }}</td>
@@ -192,5 +200,4 @@
     });
     </script>
 {% endblock %}
-
 

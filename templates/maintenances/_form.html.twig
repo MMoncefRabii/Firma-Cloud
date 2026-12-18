@@ -37,6 +37,30 @@
 </div>
 
 <div class="mb-3">
+    {{ form_label(form.scheduledDate, 'Date prévue (préventive)', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.scheduledDate, { 'attr': {'class': form.scheduledDate.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control'} }) }}
+    {{ form_errors(form.scheduledDate) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.completedAt, 'Date de réalisation', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.completedAt, { 'attr': {'class': form.completedAt.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control'} }) }}
+    {{ form_errors(form.completedAt) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.technician, 'Technicien', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.technician, { 'attr': {'class': form.technician.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control'} }) }}
+    {{ form_errors(form.technician) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.nextMaintenanceDate, 'Prochaine maintenance (préventive)', { 'label_attr': {'class': 'form-label'} }) }}
+    {{ form_widget(form.nextMaintenanceDate, { 'attr': {'class': form.nextMaintenanceDate.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control'} }) }}
+    {{ form_errors(form.nextMaintenanceDate) }}
+</div>
+
+<div class="mb-3">
     {{ form_label(form.descriptionMaintenance, 'description', { 'label_attr': {'class': 'form-label'} }) }}
     {{ form_widget(form.descriptionMaintenance, { 
         'attr': {'class': form.descriptionMaintenance.vars.errors|length > 0 ? 'form-control is-invalid' : 'form-control'} 

@@ -53,6 +53,22 @@
                 <td>{{ maintenance.dateMaintenance ? maintenance.dateMaintenance|date('Y-m-d') : '' }}</td>
             </tr>
             <tr>
+                <th>Date prévue</th>
+                <td>{{ maintenance.scheduledDate ? maintenance.scheduledDate|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Date de réalisation</th>
+                <td>{{ maintenance.completedAt ? maintenance.completedAt|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Technicien</th>
+                <td>{{ maintenance.technician ?: '' }}</td>
+            </tr>
+            <tr>
+                <th>Prochaine maintenance</th>
+                <td>{{ maintenance.nextMaintenanceDate ? maintenance.nextMaintenanceDate|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
                 <th>DescriptionMaintenance</th>
                 <td>{{ maintenance.descriptionMaintenance }}</td>
             </tr>

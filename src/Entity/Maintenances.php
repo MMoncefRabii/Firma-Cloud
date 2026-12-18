@@ -39,6 +39,22 @@ class Maintenances
     #[ORM\Column]
     private ?float $coutMaintenance = null;
 
+    #[Assert\Type("\DateTimeInterface", message: "Format de date invalide.")]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $scheduledDate = null;
+
+    #[Assert\Type("\DateTimeInterface", message: "Format de date invalide.")]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $completedAt = null;
+
+    #[Assert\Length(max: 100, maxMessage: "Le nom du technicien ne peut pas dépasser {{ limit }} caractères.")]
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $technician = null;
+
+    #[Assert\Type("\DateTimeInterface", message: "Format de date invalide.")]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $nextMaintenanceDate = null;
+
     #[ORM\ManyToOne(inversedBy: 'maintenances')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Infrastructures $infrastructure = null;
@@ -110,6 +126,50 @@ class Maintenances
     public function setCoutMaintenance(float $coutMaintenance): static
     {
         $this->coutMaintenance = $coutMaintenance;
+        return $this;
+    }
+
+    public function getScheduledDate(): ?\DateTimeInterface
+    {
+        return $this->scheduledDate;
+    }
+
+    public function setScheduledDate(?\DateTimeInterface $scheduledDate): static
+    {
+        $this->scheduledDate = $scheduledDate;
+        return $this;
+    }
+
+    public function getCompletedAt(): ?\DateTimeInterface
+    {
+        return $this->completedAt;
+    }
+
+    public function setCompletedAt(?\DateTimeInterface $completedAt): static
+    {
+        $this->completedAt = $completedAt;
+        return $this;
+    }
+
+    public function getTechnician(): ?string
+    {
+        return $this->technician;
+    }
+
+    public function setTechnician(?string $technician): static
+    {
+        $this->technician = $technician;
+        return $this;
+    }
+
+    public function getNextMaintenanceDate(): ?\DateTimeInterface
+    {
+        return $this->nextMaintenanceDate;
+    }
+
+    public function setNextMaintenanceDate(?\DateTimeInterface $nextMaintenanceDate): static
+    {
+        $this->nextMaintenanceDate = $nextMaintenanceDate;
         return $this;
     }
 

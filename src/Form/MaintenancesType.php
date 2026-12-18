@@ -11,6 +11,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 class MaintenancesType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -38,6 +39,32 @@ class MaintenancesType extends AbstractType
                 'required' => false, // Allows blank input
                 'attr' => ['class' => 'form-control'],
                 'data' => new \DateTime(), // Default to today's date
+            ])
+            ->add('scheduledDate', DateType::class, [
+                'widget' => 'single_text',
+                'html5' => true,
+                'required' => false,
+                'label' => 'Date prévue',
+                'attr' => ['class' => 'form-control'],
+            ])
+            ->add('completedAt', DateType::class, [
+                'widget' => 'single_text',
+                'html5' => true,
+                'required' => false,
+                'label' => 'Date de réalisation',
+                'attr' => ['class' => 'form-control'],
+            ])
+            ->add('technician', TextType::class, [
+                'required' => false,
+                'label' => 'Technicien',
+                'attr' => ['class' => 'form-control'],
+            ])
+            ->add('nextMaintenanceDate', DateType::class, [
+                'widget' => 'single_text',
+                'html5' => true,
+                'required' => false,
+                'label' => 'Prochaine maintenance',
+                'attr' => ['class' => 'form-control'],
             ])
             ->add('descriptionMaintenance', TextareaType::class, [
                 'attr' => [
