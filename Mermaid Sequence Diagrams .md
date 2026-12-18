@@ -1,18 +1,19 @@
 # Mermaid Sequence Diagrams
 
-## User, Project, and Task creation
+## Project, Infrastructure, and Task creation
 
 ### Relationship analysis
 
 - A `User` owns zero or more `Project` records through `Project.user`.
+- A project may select zero or one existing `Infrastructures` record.
+- An infrastructure marked reusable may be selected by multiple projects;
+  an exclusive infrastructure may be selected by at most one project.
 - A `Project` contains zero or more `Task` records through `Task.project`.
-- Every task must belong to exactly one project (`Task.project` is non-nullable).
-- The task-creation endpoint also assigns an employee. Although the entity
-  association is nullable, this endpoint requires an employee ID in its request.
-- The task is authorized through its project: the owner voter resolves a task's
-  owner as `task.project.user`.
+- A task may have multiple employees through the `task_employe` join table.
+- A task of type `MAINTENANCE` requires a project infrastructure and at least
+  one employee. Employee assignment is optional for other task types.
 
-### Add a task to a project
+### Create a project and add a task
 
 ```mermaid
 %%{init: {"theme": "dark", "themeVariables": {"background": "#0B0F14", "primaryColor": "#F8FAFC", "primaryTextColor": "#111827", "primaryBorderColor": "#FFD166", "lineColor": "#F8FAFC", "actorBkg": "#F8FAFC", "actorBorder": "#FFD166", "actorTextColor": "#111827", "actorLineColor": "#FFD166", "signalColor": "#FFFFFF", "signalTextColor": "#FFFFFF", "labelBoxBkgColor": "#FFD166", "labelBoxBorderColor": "#FFF3BF", "labelTextColor": "#111827", "loopTextColor": "#FFFFFF", "activationBkgColor": "#334155", "activationBorderColor": "#FFD166"}}}%%
@@ -20,40 +21,78 @@ sequenceDiagram
     autonumber
     actor U as User
     participant UI as Project screen
+    participant PC as Project endpoint
+    participant IR as Infrastructure repository
     participant TC as Task endpoint
     participant PR as Project repository
     participant ER as Employee repository
     participant OV as Ownership check
     participant DB as Database
 
-    U->>UI: Submit task details and employee
-    UI->>TC: Send task creation request
-    activate TC
+    U->>UI: Enter project details and optionally choose infrastructure
+    UI->>PC: Send project JSON (infrastructureId may be empty)
+    activate PC
+    PC->>PC: Verify login and validate project data
+    opt Infrastructure selected
+        PC->>IR: Find infrastructure owned by current user
+        IR->>DB: Read infrastructure
+        DB-->>IR: Return infrastructure and reusable setting
+        IR-->>PC: Return infrastructure
+        PC->>OV: Check infrastructure ownership
+        OV-->>PC: Confirm ownership
+        alt Infrastructure is reusable
+            PC->>PC: Allow project assignment
+        else Infrastructure is exclusive
+            PC->>DB: Check whether another project already uses it
+            DB-->>PC: Return assignment availability
+            alt Already assigned
+                PC-->>UI: Return validation error
+            else Available
+                PC->>PC: Assign infrastructure to project
+            end
+        end
+    end
+    PC->>DB: Save project (infrastructure optional)
+    DB-->>PC: Confirm project saved
+    PC-->>UI: Return project created
+    deactivate PC
 
-    TC->>TC: Verify login and validate request
-    TC->>ER: Find selected employee
-    ER->>DB: Read employee
-    DB-->>ER: Return employee
-    ER-->>TC: Return employee
+    U->>UI: Create task; choose type and zero or more employees
+    UI->>TC: Send task data, project ID, and employee IDs
+    activate TC
     TC->>PR: Find selected project
-    PR->>DB: Read project
+    PR->>DB: Read project and infrastructure
     DB-->>PR: Return project
     PR-->>TC: Return project
+    TC->>ER: Resolve selected employees
+    ER->>DB: Read employees
+    DB-->>ER: Return employees
+    ER-->>TC: Return employees
     TC->>OV: Check project and employee ownership
-    OV->>OV: Compare both records with logged-in user
     OV-->>TC: Confirm ownership
-    TC->>TC: Build task with PENDING state
-    TC->>TC: Link task to project and employee
-    TC->>DB: Save task
-    DB-->>TC: Confirm task saved
-    TC-->>UI: Return task created
-    UI-->>U: Show success message
-
+    alt Task type is MAINTENANCE
+        TC->>TC: Require project infrastructure and at least one employee
+        alt Either requirement is missing
+            TC-->>UI: Return validation error
+        else Requirements are met
+            TC->>TC: Link task to project and selected employees
+            TC->>DB: Save task and employee links
+            DB-->>TC: Confirm task saved
+            TC-->>UI: Return task created
+        end
+    else Task type is not MAINTENANCE
+        TC->>TC: Employee assignment is optional
+        TC->>TC: Link task to project and selected employees
+        TC->>DB: Save task and employee links
+        DB-->>TC: Confirm task saved
+        TC-->>UI: Return task created
+    end
     deactivate TC
+    UI-->>U: Show result
 ```
 
-Invalid requests return **400**, missing project or employee records return
-**404**, and failed ownership checks return **403**.
+Invalid selections and missing maintenance requirements return **400**; missing
+projects return **404**, and failed ownership checks return **403**.
 
 ## Other entity creation sequences
 
@@ -92,8 +131,8 @@ sequenceDiagram
 
 ### Add a project
 
-Creates a `Project` owned by the authenticated user through
-`ProjectController::new`.
+Creates a `Project` owned by the authenticated user. Infrastructure selection
+is optional and follows the reusable/exclusive rule above.
 
 ```mermaid
 %%{init: {"theme":"dark","themeVariables":{"background":"#0B0F14","primaryColor":"#F8FAFC","primaryTextColor":"#111827","primaryBorderColor":"#FFD166","lineColor":"#F8FAFC","actorBkg":"#F8FAFC","actorBorder":"#FFD166","actorTextColor":"#111827","actorLineColor":"#FFD166","signalColor":"#FFFFFF","signalTextColor":"#FFFFFF","labelBoxBkgColor":"#FFD166","labelBoxBorderColor":"#FFF3BF","labelTextColor":"#111827","loopTextColor":"#FFFFFF","activationBkgColor":"#334155","activationBorderColor":"#FFD166"}}}%%
@@ -103,18 +142,21 @@ sequenceDiagram
     participant UI as Project screen
     participant PC as Project controller
     participant DB as Database
-    User->>UI: Enter project details
-    UI->>PC: Send project JSON
-    PC->>PC: Require login and validate fields
-    alt User is not logged in or data is invalid
-        PC-->>UI: Return access or validation error
-    else Request is valid
-        PC->>PC: Set dates and PENDING state
-        PC->>PC: Link project to current User
-        PC->>DB: Save Project
-        DB-->>PC: Confirm project created
-        PC-->>UI: Return success response
+    User->>UI: Enter project details and optionally select infrastructure
+    UI->>PC: Send project JSON with optional infrastructureId
+    PC->>PC: Require login and validate project data
+    opt Infrastructure selected
+        PC->>DB: Verify infrastructure belongs to current user
+        alt Infrastructure is exclusive and already assigned
+            PC-->>UI: Return validation error
+        else Infrastructure is reusable or available
+            PC->>PC: Associate infrastructure with project
+        end
     end
+    PC->>PC: Set dates, PENDING state, and owner
+    PC->>DB: Save Project
+    DB-->>PC: Confirm project created
+    PC-->>UI: Return success response
 ```
 
 ### Add an employee
@@ -303,45 +345,6 @@ sequenceDiagram
         IC->>DB: Save Infrastructures
         DB-->>IC: Confirm infrastructure created
         IC-->>UI: Show success message
-    end
-```
-
-### Add a maintenance record
-
-Creates a `Maintenances` record for an owned infrastructure. The infrastructure
-ID is supplied in the page query.
-
-```mermaid
-%%{init: {"theme":"dark","themeVariables":{"background":"#0B0F14","primaryColor":"#F8FAFC","primaryTextColor":"#111827","primaryBorderColor":"#FFD166","lineColor":"#F8FAFC","actorBkg":"#F8FAFC","actorBorder":"#FFD166","actorTextColor":"#111827","actorLineColor":"#FFD166","signalColor":"#FFFFFF","signalTextColor":"#FFFFFF","labelBoxBkgColor":"#FFD166","labelBoxBorderColor":"#FFF3BF","labelTextColor":"#111827","loopTextColor":"#FFFFFF","activationBkgColor":"#334155","activationBorderColor":"#FFD166"}}}%%
-sequenceDiagram
-    autonumber
-    actor User
-    participant UI as Infrastructure page
-    participant MC as Maintenance controller
-    participant DB as Database
-    participant OV as Ownership check
-    User->>UI: Choose add maintenance
-    UI->>MC: Open form with infrastructure ID
-    MC->>MC: Require login and read infrastructure ID
-    MC->>DB: Find infrastructure
-    DB-->>MC: Return infrastructure
-    MC->>OV: Check infrastructure owner
-    OV-->>MC: Return authorization result
-    alt Infrastructure is missing or not owned
-        MC-->>UI: Return not found or access denied
-    else Infrastructure is owned
-        MC-->>UI: Show maintenance form
-        User->>UI: Enter maintenance details
-        UI->>MC: Submit form
-        MC->>MC: Validate form and set date if missing
-        alt Form is invalid
-            MC-->>UI: Show validation errors
-        else Form is valid
-            MC->>MC: Mark infrastructure as under maintenance
-            MC->>DB: Save maintenance and infrastructure update
-            DB-->>MC: Confirm maintenance created
-            MC-->>UI: Redirect to maintenance list
-        end
     end
 ```
 

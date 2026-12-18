@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Employes;
+use App\Entity\Enum\TaskType;
 use App\Entity\User;
 use App\Service\EfficiencyService;
 use App\Form\EmployesType;
@@ -111,6 +112,14 @@ final class EmployesController extends AbstractController
     {
         $this->denyAccessUnlessGranted('OWNER', $employe);
         if ($this->isCsrfTokenValid('delete'.$employe->getId(), $request->getPayload()->getString('_token'))) {
+            foreach ($employe->getTasks() as $task) {
+                if ($task->getType() === TaskType::MAINTENANCE && $task->getEmployees()->count() === 1) {
+                    $this->addFlash('error', 'Reassign this maintenance task before deleting its only assigned employee.');
+
+                    return $this->redirectToRoute('list_ressources_humaines', [], Response::HTTP_SEE_OTHER);
+                }
+            }
+
             $entityManager->remove($employe);
             $entityManager->flush();
         }

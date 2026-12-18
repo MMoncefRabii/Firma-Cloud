@@ -229,8 +229,8 @@
                                                 <td class="bolder-font"> {{ project.user.username }} </td>
                                                 <td class="fixed-width"> {{ project.budget ~ ' TND'}} </td>
                                                 <td class="bolder-font"> {{ task.name }} </td>
-                                                {% if task.employe is not null %}
-                                                <td> {{ task.employe.nomEmploye }} </td>
+                                                {% if task.employees|length > 0 %}
+                                                <td> {{ task.employees|map(employee => employee.nomEmploye)|join(', ') }} </td>
                                                 {% else %}
                                                 <td> Non Assigné </td>
                                                 {% endif %}

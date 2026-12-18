@@ -47,14 +47,23 @@ class Project
     #[ORM\OneToMany(mappedBy: "project", targetEntity: Task::class, cascade: ['remove'], orphanRemoval: true)]
     private Collection $tasks;
 
+    #[ORM\ManyToMany(targetEntity: Collaborateur::class, inversedBy: 'projects')]
+    #[ORM\JoinTable(name: 'project_collaborateur')]
+    private Collection $collaborateurs;
+
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: "projects")]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
+
+    #[ORM\ManyToOne(targetEntity: Infrastructures::class, inversedBy: 'projects')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Infrastructures $infrastructure = null;
 
 
     public function __construct()
     {
         $this->tasks = new ArrayCollection();
+        $this->collaborateurs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -188,6 +197,33 @@ class Project
         return $this;
     }
 
+    /**
+     * @return Collection<int, Collaborateur>
+     */
+    public function getCollaborateurs(): Collection
+    {
+        return $this->collaborateurs;
+    }
+
+    public function addCollaborateur(Collaborateur $collaborateur): static
+    {
+        if (!$this->collaborateurs->contains($collaborateur)) {
+            $this->collaborateurs->add($collaborateur);
+            $collaborateur->addProject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCollaborateur(Collaborateur $collaborateur): static
+    {
+        if ($this->collaborateurs->removeElement($collaborateur)) {
+            $collaborateur->removeProject($this);
+        }
+
+        return $this;
+    }
+
     public function getBudget(): ?float
     {
         return $this->budget;
@@ -214,6 +250,30 @@ class Project
         $this->user = $user;
         if (!$user->getProjects()->contains($this)) {
             $user->addProject($this);
+        }
+
+        return $this;
+    }
+
+    public function getInfrastructure(): ?Infrastructures
+    {
+        return $this->infrastructure;
+    }
+
+    public function setInfrastructure(?Infrastructures $infrastructure): static
+    {
+        if ($this->infrastructure === $infrastructure) {
+            return $this;
+        }
+
+        $previousInfrastructure = $this->infrastructure;
+        $this->infrastructure = $infrastructure;
+
+        if ($previousInfrastructure !== null) {
+            $previousInfrastructure->getProjects()->removeElement($this);
+        }
+        if ($infrastructure !== null && !$infrastructure->getProjects()->contains($this)) {
+            $infrastructure->getProjects()->add($this);
         }
 
         return $this;

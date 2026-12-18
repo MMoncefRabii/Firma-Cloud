@@ -3,10 +3,14 @@
 namespace App\Entity;
 
 use App\Repository\CollaborateurRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CollaborateurRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 class Collaborateur
 {
     #[ORM\Id]
@@ -46,6 +50,24 @@ class Collaborateur
     
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $image = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $active = true;
+
+    #[ORM\ManyToMany(targetEntity: Project::class, mappedBy: 'collaborateurs')]
+    private Collection $projects;
+
+    #[ORM\ManyToMany(targetEntity: Investment::class, mappedBy: 'collaborateurs')]
+    private Collection $investments;
+
+    public function __construct()
+    {
+        $this->projects = new ArrayCollection();
+        $this->investments = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -132,6 +154,83 @@ class Collaborateur
     public function setImage(?string $image): self
     {
         $this->image = $image;
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
+    public function setActive(bool $active): static
+    {
+        $this->active = $active;
+
+        return $this;
+    }
+
+    #[ORM\PrePersist]
+    public function initializeCreatedAt(): void
+    {
+        $this->createdAt ??= new \DateTimeImmutable();
+    }
+
+    /**
+     * @return Collection<int, Project>
+     */
+    public function getProjects(): Collection
+    {
+        return $this->projects;
+    }
+
+    public function addProject(Project $project): static
+    {
+        if (!$this->projects->contains($project)) {
+            $this->projects->add($project);
+            $project->addCollaborateur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeProject(Project $project): static
+    {
+        if ($this->projects->removeElement($project)) {
+            $project->removeCollaborateur($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Investment>
+     */
+    public function getInvestments(): Collection
+    {
+        return $this->investments;
+    }
+
+    public function addInvestment(Investment $investment): static
+    {
+        if (!$this->investments->contains($investment)) {
+            $this->investments->add($investment);
+            $investment->addCollaborateur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeInvestment(Investment $investment): static
+    {
+        if ($this->investments->removeElement($investment)) {
+            $investment->removeCollaborateur($this);
+        }
+
         return $this;
     }
 }

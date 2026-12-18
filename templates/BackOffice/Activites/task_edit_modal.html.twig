@@ -48,57 +48,19 @@
                                         <input type="range" class="form-range" value="{{task.priority.value}}" min="0" max="2" id="task-priority-range" name="priority"/>
                                         <!-- Priority Range -->
                                         <hr/>
-                                        <!-- Assign Employee -->
-							
-                                       <div class="d-flex justify-content-between">
-                                                <span class="d-flex align-items-center">
-                                                        <i class="bi bi-arrow-return-right"></i>
-                                                        Assigné a
-                                                </span>
-                                                <!-- EMPLOYEE DROPDOWN MENU -->
-                                                <div class="dropdown">
-                                                        <button class="btn btn-light dropdown-toggle" type="button" class="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                                                <i class="bi bi-person-fill"></i>
-                                                                <span class="employee-dropdown-title">
-                                                                        {{ task.employe is not null ? task.employe.nomEmploye: 'Selectionner Un Employé' }}
-                                                                </span>
-                                                        </button>
-                                                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                        <li>
-                                                                <input type="text" class="form-control" class="dropdownSearch" placeholder="Search...">
-                                                        </li>
-                                                        <li><hr class="dropdown-divider"></li>
-                                                                {% for employee in employees %}
-                                                                        <li>
-                                                                                <a onclick="selectOption(this)" data-id="{{ employee.id }}" class="dropdown-item" href="#">
-                                                                                        {{ employee.nomEmploye }} 
-                                                                                </a>
-                                                                        </li>
-                                                                {% endfor %}
-                                                        </ul>
+                                        <div class="mb-3">
+                                                <label class="form-label">Employés assignés (obligatoires pour une maintenance)</label>
+                                                <input type="search" class="form-control mb-2" id="edit-employee-search-{{ task.id }}" placeholder="Rechercher un employé">
+                                                <div class="border rounded p-2" style="max-height: 180px; overflow-y: auto;">
+                                                        {% for employee in employees %}
+                                                                <label class="form-check d-block edit-employee-choice">
+                                                                        <input class="form-check-input" type="checkbox" name="employees" value="{{ employee.id }}" {% if task.employees.contains(employee) %}checked{% endif %}>
+                                                                        <span class="form-check-label">{{ employee.prenomEmploye }} {{ employee.nomEmploye }}</span>
+                                                                </label>
+                                                        {% else %}
+                                                                <p class="text-muted mb-0">Aucun employé disponible.</p>
+                                                        {% endfor %}
                                                 </div>
-
-                                                <p class="errorMessage" class="text-danger mt-2" style="display: none;">Aucun Employée Selectionné</p>
-
-                                                <input type="hidden" value="{{ task.employe.id }}" id="editSelectedEmployeeId" name="employee">
-
-                                                <!-- EMPLOYEE DROPDOWN MENU -->
-                                                <!--
-                                                <div class="btn-group">
-                                                        <button type="button" class="btn btn-light border w-75 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                                                <i class="bi bi-person-fill"></i>
-                                                                Employée
-                                                        </button>
-                                                        <ul class="dropdown-menu employee-dropdown">
-                                                                <li><h6 class="dropdown-header">Employées</h6></li>
-                                                                        {% for employee in employees %}
-                                                                                <li><a class="dropdown-item" href="#"> {{ employee.nomEmploye }} </a></li>
-                                                                        {% endfor %}
-                                                                <li><hr class="dropdown-divider"></li>
-                                                                <li><a class="dropdown-item" href="#">Autres ...</a></li>
-                                                        </ul>
-                                                </div>
-                                                -->
                                         </div>
                                         
                                         <!-- Assign Employee -->
@@ -144,55 +106,6 @@
 <!-- Modal For adding task -->
 
 {% endblock %}
-<script>
-	let selectedOption     = '{{ task.employe.nomEmploye }}';
-	let selectedEmployeeId = '{{ task.employe.id }}';
-	//document.getElementById("editSelectedEmployeeId").value = selectedEmployeeId;
-
-	document.querySelector(".dropdownSearch").addEventListener("keyup", function() {
-		let filter = this.value.toLowerCase();
-		let items = document.querySelectorAll(".dropdown-menu .dropdown-item");
-
-		items.forEach(item => {
-			let text = item.textContent.toLowerCase();
-			item.style.display = text.includes(filter) ? "" : "none";
-		});
-	});
-
-	function selectOption(element) 
-	{
-		selectedEmployeeId = element.getAttribute("data-id");
-
-                console.log("selected employee" + selectedEmployeeId );
-
-		document.querySelector(".employee-dropdown-title").textContent = element.textContent;
-		document.querySelector(".dropdownMenuButton").classList.remove("btn-warning");
-		document.querySelector(".dropdownMenuButton").classList.add("btn-primary");
-		document.querySelector(".errorMessage").style.display = "none";
-		selectedOption = element.textContent; // Store selected value
-
-		document.getElementById("editSelectedEmployeeId").value = selectedEmployeeId;
-	}
-
-	function validateSelection() 
-	{
-        if (!selectedOption) 
-        {
-            document.querySelector(".dropdownMenuButton").textContent = "Option Non Valide";
-            document.querySelector(".dropdownMenuButton").classList.remove("btn-primary");
-            document.querySelector(".dropdownMenuButton").classList.add("btn-warning");
-            document.querySelector(".errorMessage").style.display = "block";
-        }
-
-	/*
-	else 
-	{
-            alert("You selected: " + selectedOption);
-        }
-	*/
-    }
-
-</script>
 
 
 <script>

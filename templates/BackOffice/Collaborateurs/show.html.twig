@@ -66,6 +66,34 @@
                 <th>TypeCollaborateur</th>
                 <td>{{ collaborateur.TypeCollaborateur }}</td>
             </tr>
+             <tr>
+                 <th>Active</th>
+                 <td>{{ collaborateur.active ? 'Yes' : 'No' }}</td>
+             </tr>
+             <tr>
+                 <th>Created</th>
+                 <td>{{ collaborateur.createdAt ? collaborateur.createdAt|date('Y-m-d H:i') : '—' }}</td>
+             </tr>
+             <tr>
+                 <th>Projects</th>
+                 <td>
+                     {% for project in collaborateur.projects %}
+                         {{ project.name }}{% if not loop.last %}, {% endif %}
+                     {% else %}
+                         —
+                     {% endfor %}
+                 </td>
+             </tr>
+             <tr>
+                 <th>Investments</th>
+                 <td>
+                     {% for investment in collaborateur.investments %}
+                         {{ investment.name }}{% if not loop.last %}, {% endif %}
+                     {% else %}
+                         —
+                     {% endfor %}
+                 </td>
+             </tr>
             <tr>
                               <th><img src="{{ asset('uploads/' ~ collaborateur.image) }}" alt="{{ collaborateur.nomCollaborateur }}" style="max-width: 300px;"></th>
                               <td>

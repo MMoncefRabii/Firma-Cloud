@@ -70,6 +70,10 @@
         
     {% endif %}
 </div>
+<div class="mb-3 form-check">
+    {{ form_widget(form.active, {'attr': {'class': 'form-check-input'}}) }}
+    {{ form_label(form.active, null, {'label_attr': {'class': 'form-check-label'}}) }}
+</div>
 <!-- Champ d'upload d'image -->
 <div class="col-md-12">
     {{ form_label(form.image, 'Image du collaborateur :') }}

@@ -1,0 +1,17 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Add investment{% endblock %}
+
+{% block body %}
+    <div class="px-3">
+        <div class="container-fluid">
+            <h4 class="page-title py-3">Add investment</h4>
+            <div class="card">
+                <div class="card-body">
+                    {{ include('BackOffice/Investments/_form.html.twig') }}
+                    <a class="btn btn-link mt-2" href="{{ path('app_investment_index') }}">Back to investments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -3,6 +3,8 @@
 namespace App\Form;
 
 use App\Entity\Project;
+use App\Entity\Collaborateur;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -37,6 +39,18 @@ class ProjectType extends AbstractType
             ])
             ->add('state')
             ->add('description')
+            ->add('collaborateurs', EntityType::class, [
+                'class' => Collaborateur::class,
+                'choice_label' => static fn (Collaborateur $collaborateur): string => sprintf(
+                    '%s %s%s',
+                    $collaborateur->getPrenomCollaborateur(),
+                    $collaborateur->getNomCollaborateur(),
+                    $collaborateur->isActive() ? '' : ' (inactif)'
+                ),
+                'multiple' => true,
+                'by_reference' => false,
+                'required' => false,
+            ])
         ;
     }
 

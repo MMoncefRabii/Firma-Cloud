@@ -90,26 +90,21 @@ final class TaskController extends AbstractController
     #[Route('/new', name: 'app_task_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger, EmployesRepository $employeeRepository): Response
     {
-        $user = $this->getUser();
-        if (!$user instanceof User) {
+        if (!($this->getUser() instanceof User)) {
             throw $this->createAccessDeniedException('You must be logged in to create a task.');
         }
 
         $data = json_decode($request->getContent(), true);
-
-        if (!is_array($data))
-        {
-            $logger->info("data is null");
-            return new JsonResponse(['error' => 'Invalid JSON data'], 400);
-        }
-        else
-        {
-            $data['project_id'] = intval($data['project_id']);
+        if (!is_array($data)) {
+            return $this->json(['error' => 'Invalid JSON data'], Response::HTTP_BAD_REQUEST);
         }
 
+        $data['project_id'] = filter_var($data['project_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($data['project_id'] === false || !$this->normalizeEmployeeIds($data)) {
+            return $this->json(['error' => 'Invalid project or employee selection.'], Response::HTTP_BAD_REQUEST);
+        }
         $this->normalizeHourValues($data);
 
-        // Validation constraints
         $constraints = new Assert\Collection([
             'project_id' => [
                 new Assert\NotBlank(['message' => 'ID cannot be blank.']),
@@ -125,29 +120,12 @@ final class TaskController extends AbstractController
                     'maxMessage' => 'Task name cannot exceed {{ limit }} characters.',
                 ]),
             ],
-            'description' => [
-                new Assert\Length([
-                    'max' => 1024, 
-                    'maxMessage' => 'Description must be at most {{ limit }} characters long.', 
-                ]),
-            ],
-            'priority' => [
-                new Assert\Range([
-                    'min' => 0,
-                    'max' => 2,
-                    'notInRangeMessage' => 'Invalid priority code ({{ value }}).',
-                ]),
-            ],
-            'type' => [
-                new Assert\Range([
-                    'min' => 0,
-                    'max' => 2,
-                    'notInRangeMessage' => 'Invalid type code ({{ value }}).',
-                ]),
-            ],
-            'employee' => [
-                new Assert\NotNull(['message' => 'No Employee given.']),
-            ],
+            'description' => new Assert\Optional([
+                new Assert\Length(['max' => 1024, 'maxMessage' => 'Description must be at most {{ limit }} characters long.']),
+            ]),
+            'priority' => new Assert\Range(['min' => 0, 'max' => 2, 'notInRangeMessage' => 'Invalid priority code ({{ value }}).']),
+            'type' => new Assert\Range(['min' => 0, 'max' => 2, 'notInRangeMessage' => 'Invalid type code ({{ value }}).']),
+            'employees' => new Assert\Type(['type' => 'array', 'message' => 'Employees must be provided as a list.']),
             'estimatedHours' => new Assert\Optional([
                 new Assert\Type(['type' => ['integer', 'float', 'null']]),
                 new Assert\GreaterThanOrEqual(0),
@@ -158,73 +136,54 @@ final class TaskController extends AbstractController
             ]),
         ], extraFieldsMessage: 'Unexpected field: "{{ field }}"');
 
-        $logger->info('Validating data ...');
-        // Validate the data
-        $validator = Validation::createValidator();
-        $violations = $validator->validate($data, $constraints);
-        
+        $violations = Validation::createValidator()->validate($data, $constraints);
         if (count($violations) > 0) {
-            $logger->info('Data contains violations');
-            // Handle validation errors
             $errors = [];
             foreach ($violations as $violation) {
                 $errors[] = $violation->getMessage();
                 $logger->info($violation->getMessage());
             }
 
-            $this->addFlash('error', implode(', ', $errors));
-            
-            return $this->json(['error' => 'Invalid data'], Response::HTTP_BAD_REQUEST);
-        } 
-        
-        else
-        {
-            $logger->info('Data is valid');
-
-            if ($request->isMethod('POST')) 
-            {
-                $task = new Task();
-                $task->setName($data['name']);
-                $task->setDescription($data['description']);
-                $task->setPriority( Priority::fromInt( (int) $data['priority'] ) );
-                $task->setType(TaskType::fromInt( (int) $data['type']));
-                $task->setState(State::PENDING);
-                $task->setEstimatedHours($data['estimatedHours'] ?? null);
-                $task->setActualHours($data['actualHours'] ?? null);
-
-                $employee = $employeeRepository->find((int) $data['employee']);
-                if (!$employee) {
-                    throw $this->createNotFoundException('Employee not found.');
-                }
-
-                //  getting project
-                $projectId = (int) $data['project_id'];
-                $project   = $entityManager->getRepository(Project::class)->find($projectId);
-
-                if (!$project) 
-                {
-                    throw $this->createNotFoundException('Project not found');
-                }
-
-                $this->denyAccessUnlessGranted('OWNER', $project);
-                $this->denyAccessUnlessGranted('OWNER', $employee);
-                $task->setAssignee($employee);
-                $task->setProject($project);
-        
-                $entityManager->persist($task);
-                $entityManager->flush();
-        
-                return $this->json([
-                    'success' => true,
-                    'message' => 'Task added.',
-                ]);
-            }
+            return $this->json(['error' => $errors], Response::HTTP_BAD_REQUEST);
         }
-        
-        return $this->json([
-            'success' => false,
-            'message' => 'Problem adding task.',
-        ]);
+
+        $project = $entityManager->getRepository(Project::class)->find((int) $data['project_id']);
+        if (!$project) {
+            throw $this->createNotFoundException('Project not found.');
+        }
+        $this->denyAccessUnlessGranted('OWNER', $project);
+
+        $employees = $this->resolveEmployees($data['employees'], $employeeRepository);
+        if ($employees === null) {
+            return $this->json(['error' => 'One or more selected employees do not exist.'], Response::HTTP_BAD_REQUEST);
+        }
+        foreach ($employees as $employee) {
+            $this->denyAccessUnlessGranted('OWNER', $employee);
+        }
+
+        $type = TaskType::fromInt((int) $data['type']);
+        $requirementError = $this->validateMaintenanceTask($type, $project, $employees);
+        if ($requirementError !== null) {
+            return $this->json(['error' => $requirementError], Response::HTTP_BAD_REQUEST);
+        }
+
+        $task = new Task();
+        $task->setName($data['name']);
+        $task->setDescription($data['description'] ?? null);
+        $task->setPriority(Priority::fromInt((int) $data['priority']));
+        $task->setType($type);
+        $task->setState(State::PENDING);
+        $task->setEstimatedHours($data['estimatedHours'] ?? null);
+        $task->setActualHours($data['actualHours'] ?? null);
+        $task->setProject($project);
+        foreach ($employees as $employee) {
+            $task->addEmployee($employee);
+        }
+
+        $entityManager->persist($task);
+        $entityManager->flush();
+
+        return $this->json(['success' => true, 'message' => 'Task added.']);
     }
 
 
@@ -364,15 +323,15 @@ final class TaskController extends AbstractController
     {
         $this->denyAccessUnlessGranted('OWNER', $task);
 
-        //$data = $request->request->all();
-
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             return $this->json(['error' => 'Invalid JSON data'], Response::HTTP_BAD_REQUEST);
         }
+        if (!$this->normalizeEmployeeIds($data)) {
+            return $this->json(['error' => 'Invalid employee selection.'], Response::HTTP_BAD_REQUEST);
+        }
         $this->normalizeHourValues($data);
 
-        // Validation constraints
         $constraints = new Assert\Collection([
             'name' => [
                 new Assert\NotBlank(['message' => 'Task name cannot be blank.']),
@@ -383,29 +342,12 @@ final class TaskController extends AbstractController
                     'maxMessage' => 'Task name cannot exceed {{ limit }} characters.',
                 ]),
             ],
-            'description' => [
-                new Assert\Length([
-                    'max' => 1024, 
-                    'maxMessage' => 'Description must be at most {{ limit }} characters long.', 
-                ]),
-            ],
-            'priority' => [
-                new Assert\Range([
-                    'min' => 0,
-                    'max' => 2,
-                    'notInRangeMessage' => 'Invalid priority code ({{ value }}).',
-                ]),
-            ],
-            'type' => [
-                new Assert\Range([
-                    'min' => 0,
-                    'max' => 2,
-                    'notInRangeMessage' => 'Invalid type code ({{ value }}).',
-                ]),
-            ],
-            'employee' => [
-                new Assert\NotNull(['message' => 'No Employee given.']),
-            ],
+            'description' => new Assert\Optional([
+                new Assert\Length(['max' => 1024, 'maxMessage' => 'Description must be at most {{ limit }} characters long.']),
+            ]),
+            'priority' => new Assert\Range(['min' => 0, 'max' => 2, 'notInRangeMessage' => 'Invalid priority code ({{ value }}).']),
+            'type' => new Assert\Range(['min' => 0, 'max' => 2, 'notInRangeMessage' => 'Invalid type code ({{ value }}).']),
+            'employees' => new Assert\Type(['type' => 'array', 'message' => 'Employees must be provided as a list.']),
             'estimatedHours' => new Assert\Optional([
                 new Assert\Type(['type' => ['integer', 'float', 'null']]),
                 new Assert\GreaterThanOrEqual(0),
@@ -416,75 +358,53 @@ final class TaskController extends AbstractController
             ]),
         ], extraFieldsMessage: 'Unexpected field: "{{ field }}"');
 
-        $logger->info('Validating data ...');
-        // Validate the data
-        $validator = Validation::createValidator();
-        $violations = $validator->validate($data, $constraints);
-        
+        $violations = Validation::createValidator()->validate($data, $constraints);
         if (count($violations) > 0) {
-            $logger->info('Data contains violations');
-            // Handle validation errors
             $errors = [];
             foreach ($violations as $violation) {
                 $errors[] = $violation->getMessage();
                 $logger->info($violation->getMessage());
             }
-            $this->addFlash('error', implode(', ', $errors));
-            
-            return $this->json(['error' => 'Invalid data'], Response::HTTP_BAD_REQUEST);
-        } 
-        
-        else 
-        {
-            $logger->info('Data is valid');
-            // Process valid data
-            if ($request->isMethod('POST')) 
-            {
-                //$task = new Task();
-                //$task->setName($request->request->get('name'));
-                $task->setName($data['name']);
-                $task->setDescription($data['description']);
-                $task->setPriority( Priority::fromInt((int) $data['priority']));
-                $task->setType(TaskType::fromInt((int) $data['type']));
-                if (array_key_exists('estimatedHours', $data)) {
-                    $task->setEstimatedHours($data['estimatedHours']);
-                }
-                if (array_key_exists('actualHours', $data)) {
-                    $task->setActualHours($data['actualHours']);
-                }
-                //$task->setState(State::PENDING);
 
-                $employee = $employeeRepository->find((int) $data['employee']);
-                if (!$employee) {
-                    throw $this->createNotFoundException('Employee not found.');
-                }
-                $this->denyAccessUnlessGranted('OWNER', $employee);
-                $logger->info("In Edit Task:");
-                $logger->info($employee->getNomEmploye());
-                $task->setAssignee($employee);
-        
-                //$entityManager->persist($task);
-                $entityManager->flush();
-
-                return $this->json([
-                    'success' => true,
-                    'message' => 'Task updated successfully.',
-                ]);
-
-                //$this->addFlash('success', 'Task added successfuly!');
-
-                //return $this->redirectToRoute('app_activity');
-            }
-
-            
+            return $this->json(['error' => $errors], Response::HTTP_BAD_REQUEST);
         }
 
-        return $this->json([
-            'success' => false,
-            'message' => 'Problem updating task.',
-        ]);
+        $employees = $this->resolveEmployees($data['employees'], $employeeRepository);
+        if ($employees === null) {
+            return $this->json(['error' => 'One or more selected employees do not exist.'], Response::HTTP_BAD_REQUEST);
+        }
+        foreach ($employees as $employee) {
+            $this->denyAccessUnlessGranted('OWNER', $employee);
+        }
 
-    
+        $type = TaskType::fromInt((int) $data['type']);
+        $project = $task->getProject();
+        if ($project === null) {
+            throw new \LogicException('A persisted task must belong to a project.');
+        }
+        $requirementError = $this->validateMaintenanceTask($type, $project, $employees);
+        if ($requirementError !== null) {
+            return $this->json(['error' => $requirementError], Response::HTTP_BAD_REQUEST);
+        }
+
+        $task->setName($data['name']);
+        $task->setDescription($data['description'] ?? null);
+        $task->setPriority(Priority::fromInt((int) $data['priority']));
+        $task->setType($type);
+        if (array_key_exists('estimatedHours', $data)) {
+            $task->setEstimatedHours($data['estimatedHours']);
+        }
+        if (array_key_exists('actualHours', $data)) {
+            $task->setActualHours($data['actualHours']);
+        }
+        $task->clearEmployees();
+        foreach ($employees as $employee) {
+            $task->addEmployee($employee);
+        }
+
+        $entityManager->flush();
+
+        return $this->json(['success' => true, 'message' => 'Task updated successfully.']);
     }
 
     #[Route('/{id}/delete_modal', name: 'app_task_modal_delete', methods: ['GET'])]
@@ -528,6 +448,69 @@ final class TaskController extends AbstractController
         ]);
 
         
+    }
+
+    /**
+     * Accept the legacy single "employee" field while normalizing multi-select requests.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function normalizeEmployeeIds(array &$data): bool
+    {
+        if (!array_key_exists('employees', $data) && array_key_exists('employee', $data)) {
+            $data['employees'] = $data['employee'] === null || $data['employee'] === '' ? [] : [$data['employee']];
+        }
+        unset($data['employee']);
+
+        $employeeIds = $data['employees'] ?? [];
+        if (!is_array($employeeIds)) {
+            return false;
+        }
+
+        $normalizedIds = [];
+        foreach ($employeeIds as $employeeId) {
+            if ((!is_int($employeeId) && !is_string($employeeId)) || !ctype_digit((string) $employeeId) || (int) $employeeId < 1) {
+                return false;
+            }
+            $normalizedIds[] = (int) $employeeId;
+        }
+
+        $data['employees'] = array_values(array_unique($normalizedIds));
+
+        return true;
+    }
+
+    /**
+     * @param list<int> $employeeIds
+     * @return list<\App\Entity\Employes>|null
+     */
+    private function resolveEmployees(array $employeeIds, EmployesRepository $employeeRepository): ?array
+    {
+        if ($employeeIds === []) {
+            return [];
+        }
+
+        $employees = $employeeRepository->findBy(['id' => $employeeIds]);
+
+        return count($employees) === count($employeeIds) ? $employees : null;
+    }
+
+    /**
+     * @param list<\App\Entity\Employes> $employees
+     */
+    private function validateMaintenanceTask(TaskType $type, Project $project, array $employees): ?string
+    {
+        if ($type !== TaskType::MAINTENANCE) {
+            return null;
+        }
+        if ($project->getInfrastructure() === null) {
+            return 'Select an infrastructure for this project before creating a maintenance task.';
+        }
+        if ($employees === []) {
+            return 'Assign at least one employee to a maintenance task.';
+        }
+
+        return null;
     }
 
     /**

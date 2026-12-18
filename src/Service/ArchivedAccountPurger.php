@@ -120,9 +120,11 @@ final class ArchivedAccountPurger
             $connection->delete('commande', ['id_acheteur_id' => $userId]);
 
             $connection->executeStatement(
-                'UPDATE task SET employe_id = NULL WHERE employe_id IN ' .
-                '(SELECT id FROM employes WHERE id_user_id = ?) AND project_id NOT IN ' .
-                '(SELECT id FROM project WHERE user_id = ?)',
+                'DELETE te FROM task_employe te ' .
+                'INNER JOIN employes e ON e.id = te.employe_id ' .
+                'INNER JOIN task t ON t.id = te.task_id ' .
+                'INNER JOIN project p ON p.id = t.project_id ' .
+                'WHERE e.id_user_id = ? AND p.user_id <> ?',
                 [$userId, $userId]
             );
             $connection->executeStatement(
@@ -132,11 +134,6 @@ final class ArchivedAccountPurger
             $connection->delete('project', ['user_id' => $userId]);
             $connection->delete('employes', ['id_user_id' => $userId]);
 
-            $connection->executeStatement(
-                'DELETE m FROM maintenances m INNER JOIN infrastructures i ON i.id = m.infrastructure_id ' .
-                'WHERE i.id_user_id = ?',
-                [$userId]
-            );
             $connection->delete('infrastructures', ['id_user_id' => $userId]);
 
             $connection->executeStatement(

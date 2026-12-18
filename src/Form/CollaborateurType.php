@@ -8,6 +8,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -30,6 +31,10 @@ class CollaborateurType extends AbstractType
                     'Investisseur' => 'Investisseur',
                 ],
                 'placeholder' => 'Choisissez un type',
+            ])
+            ->add('active', CheckboxType::class, [
+                'label' => 'Collaborateur actif',
+                'required' => false,
             ])
             ->add('image', FileType::class, [
                 'label' => 'Image du collaborateur',

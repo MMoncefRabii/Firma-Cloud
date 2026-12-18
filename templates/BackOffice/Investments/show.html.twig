@@ -1,0 +1,39 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Investment details{% endblock %}
+
+{% block body %}
+    <div class="px-3">
+        <div class="container-fluid">
+            <h4 class="page-title py-3">{{ investment.name }}</h4>
+            <div class="card">
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Amount</dt>
+                        <dd class="col-sm-9">{{ investment.amount|number_format(2) }}</dd>
+                        <dt class="col-sm-3">Investment date</dt>
+                        <dd class="col-sm-9">{{ investment.investmentDate|date('Y-m-d') }}</dd>
+                        <dt class="col-sm-3">Description</dt>
+                        <dd class="col-sm-9">{{ investment.description ?: '—' }}</dd>
+                        <dt class="col-sm-3">Collaborators</dt>
+                        <dd class="col-sm-9">
+                            {% for collaborateur in investment.collaborateurs %}
+                                {{ collaborateur.prenomCollaborateur }} {{ collaborateur.nomCollaborateur }}{% if not loop.last %}, {% endif %}
+                            {% else %}
+                                —
+                            {% endfor %}
+                        </dd>
+                        <dt class="col-sm-3">Created</dt>
+                        <dd class="col-sm-9">{{ investment.createdAt ? investment.createdAt|date('Y-m-d H:i') : '—' }}</dd>
+                    </dl>
+                    <a class="btn btn-secondary" href="{{ path('app_investment_index') }}">Back</a>
+                    <a class="btn btn-primary" href="{{ path('app_investment_edit', {id: investment.id}) }}">Edit</a>
+                    <form class="d-inline" method="post" action="{{ path('app_investment_delete', {id: investment.id}) }}" onsubmit="return confirm('Delete this investment?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ investment.id) }}">
+                        <button class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

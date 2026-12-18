@@ -44,12 +44,18 @@ class Infrastructures
     #[ORM\JoinColumn(nullable: false)]
     private ?User $idUser = null;
 
-    #[ORM\OneToMany(mappedBy: 'infrastructure', targetEntity: Maintenances::class, cascade: ['persist', 'remove'])]
-    private Collection $maintenances;
+    #[ORM\Column(options: ['default' => false])]
+    private bool $reusable = false;
+
+    /**
+     * @var Collection<int, Project>
+     */
+    #[ORM\OneToMany(mappedBy: 'infrastructure', targetEntity: Project::class)]
+    private Collection $projects;
 
     public function __construct()
     {
-        $this->maintenances = new ArrayCollection();
+        $this->projects = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -112,27 +118,42 @@ class Infrastructures
         return $this;
     }
 
-    public function getMaintenances(): Collection
+    public function isReusable(): bool
     {
-        return $this->maintenances;
+        return $this->reusable;
     }
 
-    public function addMaintenance(Maintenances $maintenance): static
+    public function setReusable(bool $reusable): static
     {
-        if (!$this->maintenances->contains($maintenance)) {
-            $this->maintenances->add($maintenance);
-            $maintenance->setInfrastructure($this);
-        }
+        $this->reusable = $reusable;
+
         return $this;
     }
 
-    public function removeMaintenance(Maintenances $maintenance): static
+    /**
+     * @return Collection<int, Project>
+     */
+    public function getProjects(): Collection
     {
-        if ($this->maintenances->removeElement($maintenance)) {
-            if ($maintenance->getInfrastructure() === $this) {
-                $maintenance->setInfrastructure(null);
-            }
+        return $this->projects;
+    }
+
+    public function addProject(Project $project): static
+    {
+        if (!$this->projects->contains($project)) {
+            $this->projects->add($project);
+            $project->setInfrastructure($this);
         }
+
+        return $this;
+    }
+
+    public function removeProject(Project $project): static
+    {
+        if ($this->projects->removeElement($project) && $project->getInfrastructure() === $this) {
+            $project->setInfrastructure(null);
+        }
+
         return $this;
     }
 

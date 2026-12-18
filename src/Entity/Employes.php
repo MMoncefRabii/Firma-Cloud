@@ -75,7 +75,7 @@ class Employes
      * @var Collection<int, Task>
      */
 
-    #[ORM\OneToMany(targetEntity: Task::class, mappedBy: 'employe', orphanRemoval: true)]
+    #[ORM\ManyToMany(targetEntity: Task::class, mappedBy: 'employees')]
     private Collection $tasks;
 
     public function __construct()
@@ -208,7 +208,7 @@ class Employes
     {
         if (!$this->tasks->contains($task)) {
             $this->tasks->add($task);
-            $task->setEmploye($this);
+            $task->addEmployee($this);
         }
 
         return $this;
@@ -217,10 +217,7 @@ class Employes
     public function removeTask(Task $task): static
     {
         if ($this->tasks->removeElement($task)) {
-            // set the owning side to null (unless already changed)
-            if ($task->getEmploye() === $this) {
-                $task->setEmploye(null);
-            }
+            $task->getEmployees()->removeElement($this);
         }
 
         return $this;

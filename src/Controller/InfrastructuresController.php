@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Infrastructures;
+use App\Entity\Enum\TaskType;
 use App\Entity\User;
 use App\Form\InfrastructuresType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -10,7 +11,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
-use App\Repository\MaintenancesRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\Repository\InfrastructuresRepository;
 
@@ -18,12 +18,6 @@ use App\Repository\InfrastructuresRepository;
 #[Route('/infrastructures')]
 final class InfrastructuresController extends AbstractController
 {
-    private $entityManager;
-
-    public function __construct(EntityManagerInterface $entityManager)
-    {
-        $this->entityManager = $entityManager;
-    }
     #[Route( name: 'app_infrastructures')]
 public function liste_infrastructures(EntityManagerInterface $entityManager, Security $security): Response
 {
@@ -105,30 +99,32 @@ public function stats(InfrastructuresRepository $infrastructuresRepository, Secu
 public function editInfrastructure(Infrastructures $infrastructure, Request $request, EntityManagerInterface $entityManager): Response
 {
     $this->denyAccessUnlessGranted('OWNER', $infrastructure);
+    $wasReusable = $infrastructure->isReusable();
     $form = $this->createForm(InfrastructuresType::class, $infrastructure);
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
-        // If form is valid, persist changes and redirect
-        $entityManager->flush();
-        $this->addFlash('success', 'Infrastructure modifier avec succés!');
-   
-        return $this->redirectToRoute('app_infrastructures');
-    } else {
-        // Collect validation errors and store them in a flash message
-        $errors = [];
+        if (!$infrastructure->isReusable() && $infrastructure->getProjects()->count() > 1) {
+            $infrastructure->setReusable($wasReusable);
+            $form->get('reusable')->addError(new \Symfony\Component\Form\FormError('Remove this infrastructure from all but one project before making it exclusive.'));
+        } else {
+            $entityManager->flush();
+            $this->addFlash('success', 'Infrastructure modifier avec succés!');
+
+            return $this->redirectToRoute('app_infrastructures');
+        }
+    }
+
+    $errors = [];
     foreach ($form->getErrors(true) as $error) {
         $fieldName = $error->getOrigin()?->getName() ?: 'Global';
         $errors[$fieldName][] = $error->getMessage();
     }
+
     return $this->render('BackOffice/Infrastructures_Maintenances/editInfrastructure.html.twig', [
-        
         'form' => $form->createView(),
         'errors'=> $errors,
     ]);
-    }
-
-    
 }
 
 
@@ -149,6 +145,16 @@ public function deleteInfrastructures(int $id, EntityManagerInterface $entityMan
         return $this->redirectToRoute('app_infrastructures');
     }
 
+    foreach ($infrastructure->getProjects() as $project) {
+        foreach ($project->getTasks() as $task) {
+            if ($task->getType() === TaskType::MAINTENANCE) {
+                $this->addFlash('error', 'Move or complete the project maintenance tasks before deleting this infrastructure.');
+
+                return $this->redirectToRoute('app_infrastructures');
+            }
+        }
+    }
+
     $entityManager->remove($infrastructure);
     $entityManager->flush();
 
@@ -165,27 +171,6 @@ public function deleteInfrastructures(int $id, EntityManagerInterface $entityMan
             'infrastructure' => $infrastructure,
         ]);
     }
-    #[Route('/infrastructure/{id}/maintenances', name: 'app_infrastructure_maintenances')]
-    public function showMaintenances(int $id, MaintenancesRepository $maintenancesRepository): Response
-    {
-        $infrastructure = $this->entityManager
-        ->getRepository(Infrastructures::class)
-        ->find($id);
-
-    if (!$infrastructure) {
-        throw $this->createNotFoundException('Infrastructure non trouvée');
-    }
-    $this->denyAccessUnlessGranted('OWNER', $infrastructure);
-
-    // Récupérer les maintenances associées à cette infrastructure
-    $maintenances = $maintenancesRepository->findBy(['infrastructure' => $infrastructure]);
-
-    // Afficher la liste des maintenances dans une vue
-    return $this->render('BackOffice/Infrastructures_Maintenances/maintenances.html.twig', [
-        'infrastructure' => $infrastructure,
-        'maintenances' => $maintenances,
-    ]);
-}
 }
 
 

@@ -7,6 +7,8 @@ use App\Entity\Enum\Priority;
 use App\Entity\Enum\TaskType;
 
 use App\Repository\TaskRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -51,9 +53,19 @@ class Task
     #[ORM\JoinColumn(nullable: false)]
     private ?Project $project;
 
-    #[ORM\ManyToOne(targetEntity: Employes::class, inversedBy: "tasks")]
-    #[ORM\JoinColumn(nullable: true)]
-    private ?Employes $employe = null;
+    /**
+     * @var Collection<int, Employes>
+     */
+    #[ORM\ManyToMany(targetEntity: Employes::class, inversedBy: 'tasks')]
+    #[ORM\JoinTable(name: 'task_employe')]
+    #[ORM\JoinColumn(name: 'task_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'employe_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    private Collection $employees;
+
+    public function __construct()
+    {
+        $this->employees = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -182,19 +194,60 @@ class Task
 
     public function getEmploye(): ?Employes
     {
-        return $this->employe;
+        return $this->employees->first() ?: null;
     }
 
     public function setEmploye(?Employes $employe): static
     {
-        $this->employe = $employe;
+        foreach ($this->employees->toArray() as $existingEmployee) {
+            $this->removeEmployee($existingEmployee);
+        }
+        if ($employe !== null) {
+            $this->addEmployee($employe);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Employes>
+     */
+    public function getEmployees(): Collection
+    {
+        return $this->employees;
+    }
+
+    public function addEmployee(Employes $employee): static
+    {
+        if (!$this->employees->contains($employee)) {
+            $this->employees->add($employee);
+            $employee->addTask($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEmployee(Employes $employee): static
+    {
+        if ($this->employees->removeElement($employee)) {
+            $employee->getTasks()->removeElement($this);
+        }
+
+        return $this;
+    }
+
+    public function clearEmployees(): static
+    {
+        foreach ($this->employees->toArray() as $employee) {
+            $this->removeEmployee($employee);
+        }
 
         return $this;
     }
 
     public function getAssignee(): ?Employes
     {
-        return $this->employe;
+        return $this->getEmploye();
     }
 
     public function setAssignee(?Employes $assignee): static

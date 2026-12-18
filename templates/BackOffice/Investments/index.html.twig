@@ -1,0 +1,56 @@
+{% extends 'basebackoffice.html.twig' %}
+
+{% block title %}Investments{% endblock %}
+
+{% block body %}
+    <div class="px-3">
+        <div class="container-fluid">
+            <div class="py-3 py-lg-4 d-flex justify-content-between align-items-center">
+                <h4 class="page-title mb-0">Investments</h4>
+                <a class="btn btn-primary" href="{{ path('app_investment_new') }}">Add investment</a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Collaborators</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for investment in investments %}
+                            <tr>
+                                <td>{{ investment.name }}</td>
+                                <td>{{ investment.amount|number_format(2) }}</td>
+                                <td>{{ investment.investmentDate|date('Y-m-d') }}</td>
+                                <td>
+                                    {% for collaborateur in investment.collaborateurs %}
+                                        {{ collaborateur.prenomCollaborateur }} {{ collaborateur.nomCollaborateur }}{% if not loop.last %}, {% endif %}
+                                    {% else %}
+                                        —
+                                    {% endfor %}
+                                </td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ path('app_investment_show', {id: investment.id}) }}">View</a>
+                                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_investment_edit', {id: investment.id}) }}">Edit</a>
+                                    <form class="d-inline" method="post" action="{{ path('app_investment_delete', {id: investment.id}) }}" onsubmit="return confirm('Delete this investment?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ investment.id) }}">
+                                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5">No investments found.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -2,7 +2,6 @@
 
 namespace App\Service;
 
-use App\Entity\Employee;
 use App\Entity\Enum\State;
 use App\Entity\Task;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,7 +20,12 @@ class EfficiencyService
     {
 
         $tasks = $this->entityManager->getRepository(Task::class)
-            ->findBy(['employe' => $employeeId]);
+            ->createQueryBuilder('task')
+            ->innerJoin('task.employees', 'employee')
+            ->andWhere('employee.id = :employeeId')
+            ->setParameter('employeeId', $employeeId)
+            ->getQuery()
+            ->getResult();
 
 
         $pending    = 0;

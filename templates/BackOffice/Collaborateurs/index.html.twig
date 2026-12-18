@@ -76,6 +76,8 @@
                                 <th>Téléphone</th>
                                 <th>Adresse</th>
                                 <th>Type</th>
+                                <th>Active</th>
+                                <th>Created</th>
                                 <th>Image</th>
                                 <th></th>
                                 <th></th>
@@ -91,6 +93,8 @@
                                 <td>{{ collaborateur.telephoneCollaborateur }}</td>
                                 <td>{{ collaborateur.adresseCollaborateur }}</td>
                                 <td>{{ collaborateur.typeCollaborateur }}</td>
+                                <td>{{ collaborateur.active ? 'Yes' : 'No' }}</td>
+                                <td>{{ collaborateur.createdAt ? collaborateur.createdAt|date('Y-m-d') : '' }}</td>
                                  <td>
                                     {% if collaborateur.image %}
                                         <img src="{{ asset('uploads/' ~ collaborateur.image) }}" alt="{{ collaborateur.nomCollaborateur }}" style="max-width: 50px;">

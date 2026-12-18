@@ -45,6 +45,28 @@
                                                 Deadline non valide.
                                         </div>
                                 </div>
+                                <div class="mb-3">
+                                        <label class="form-label" for="project-collaborateurs-{{ project.id }}">Collaborators</label>
+                                        <select id="project-collaborateurs-{{ project.id }}" name="collaborateurIds[]" class="form-select" multiple size="4">
+                                                {% for collaborateur in collaborateurs %}
+                                                        <option value="{{ collaborateur.id }}" {% if project.collaborateurs.contains(collaborateur) %}selected{% endif %}>
+                                                                {{ collaborateur.prenomCollaborateur }} {{ collaborateur.nomCollaborateur }}{% if not collaborateur.active %} (inactive){% endif %}
+                                                        </option>
+                                                {% endfor %}
+                                        </select>
+                                </div>
+                                <div class="mb-3">
+                                        <label class="form-label" for="project-infrastructure-{{ project.id }}">Infrastructure (optional)</label>
+                                        <select id="project-infrastructure-{{ project.id }}" name="infrastructureId" class="form-select">
+                                                <option value="">Aucune infrastructure</option>
+                                                {% for infrastructure in infrastructures %}
+                                                        {% set alreadyAssigned = not infrastructure.reusable and infrastructure.projects|length > 0 and infrastructure != project.infrastructure %}
+                                                        <option value="{{ infrastructure.id }}" {% if infrastructure == project.infrastructure %}selected{% endif %} {% if alreadyAssigned %}disabled{% endif %}>
+                                                                {{ infrastructure.nomInfrastructure }}{% if alreadyAssigned %} (déjà utilisée){% endif %}
+                                                        </option>
+                                                {% endfor %}
+                                        </select>
+                                </div>
 
                                 <!-- DEADLINE INPUT -->
                                 </div>

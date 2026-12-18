@@ -61,17 +61,6 @@
                                 </tbody>
                             </table>
 
-                            <!-- Maintenir Button -->
-                            <div class="mt-3 d-flex justify-content-start">
-                                <a href="{{ path('app_maintenances_new', { 'infrastructureId': infrastructure.id }) }}" 
-                                   class="btn btn-primary" title="appuyez pour maintenir cette infrastructure">
-                                    Maintenir
-                                    <span class="btn-label-right">
-                                        <i class="bx bx-plus"></i>
-                                    </span>
-                                </a>
-                            </div>
-
                             <!-- Modifier Button -->
                             <div class="mt-3 d-flex justify-content-end">
                                 <a href="{{ path('app_infrastructures_edit', {'id': infrastructure.id}) }}" title="appuyer pour modifier cette infrastructure">
@@ -96,13 +85,6 @@
                                             </span>
                                         </button>
                                     </form> 
-                                </a>
-                            </div>
-
-                            <!-- Voir les maintenances Button -->
-                            <div class="mt-3 d-flex justify-content-end">
-                                <a href="{{ path('app_infrastructure_maintenances', {'id': infrastructure.id}) }}" class="btn btn-primary" title="appuyer pour voir les maintenances de cette infrastructure">
-                                    <i class="fa fa-eye"></i> 
                                 </a>
                             </div>
 

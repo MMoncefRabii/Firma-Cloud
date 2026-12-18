@@ -12,13 +12,15 @@ use App\Entity\User;
 use App\Repository\TaskRepository;
 use App\Repository\EmployesRepository;
 use App\Repository\ProjectRepository;
+use App\Repository\CollaborateurRepository;
+use App\Repository\InfrastructuresRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\Id;
 
 final class ActivityController extends AbstractController
 {
    #[Route('/activity', name: 'app_activity')]
-public function index(ProjectRepository $projectRepository): Response
+public function index(ProjectRepository $projectRepository, CollaborateurRepository $collaborateurRepository, InfrastructuresRepository $infrastructuresRepository): Response
 {
     $user = $this->getUser();
 
@@ -31,6 +33,8 @@ public function index(ProjectRepository $projectRepository): Response
     return $this->render('BackOffice/Activites/projects.html.twig', [
         'controller_name' => 'ActivityController',
         'projects'        => $projects,
+        'collaborateurs'  => $collaborateurRepository->findBy([], ['nomCollaborateur' => 'ASC']),
+        'infrastructures' => $infrastructuresRepository->findBy(['idUser' => $user]),
     ]);
 }
 

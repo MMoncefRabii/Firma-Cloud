@@ -375,6 +375,27 @@
 								Deadline non valide.
 							</div>
 						</div>
+						<div class="mb-3">
+							<label class="form-label" for="project-collaborateurs">Collaborators</label>
+							<select id="project-collaborateurs" name="collaborateurIds[]" class="form-select" multiple size="4">
+								{% for collaborateur in collaborateurs %}
+									<option value="{{ collaborateur.id }}">
+										{{ collaborateur.prenomCollaborateur }} {{ collaborateur.nomCollaborateur }}{% if not collaborateur.active %} (inactive){% endif %}
+									</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="project-infrastructure">Infrastructure (optional)</label>
+							<select id="project-infrastructure" name="infrastructureId" class="form-select">
+								<option value="">Aucune infrastructure</option>
+								{% for infrastructure in infrastructures %}
+									<option value="{{ infrastructure.id }}" {% if not infrastructure.reusable and infrastructure.projects|length > 0 %}disabled{% endif %}>
+										{{ infrastructure.nomInfrastructure }}{% if not infrastructure.reusable and infrastructure.projects|length > 0 %} (déjà utilisée){% endif %}
+									</option>
+								{% endfor %}
+							</select>
+						</div>
 
 						<!-- DEADLINE INPUT -->
 						</div>
@@ -630,6 +651,11 @@ document.addEventListener("DOMContentLoaded", function ()
 
 			// Convert FormData to JSON
 			let formData = Object.fromEntries(new FormData(form));
+			delete formData['collaborateurIds[]'];
+			formData.collaborateurIds = Array.from(
+				form.querySelector('[name="collaborateurIds[]"]').selectedOptions,
+				option => Number(option.value)
+			);
 
 			console.log(JSON.stringify(formData));
 
@@ -675,7 +701,7 @@ document.addEventListener("DOMContentLoaded", function ()
 				} 
 				else 
 				{
-					alert("Error updating project");
+					alert(data.error || data.message || "Error updating project");
 				}
 			});
     	}
@@ -705,6 +731,12 @@ document.addEventListener("DOMContentLoaded", function ()
                                 let form                = event.target;
 
                                 let form_data           = Object.fromEntries(new FormData(form));
+                                delete form_data['collaborateurIds[]'];
+                                form_data.collaborateurIds = Array.from(
+                                        form.querySelector('[name="collaborateurIds[]"]').selectedOptions,
+                                        option => Number(option.value)
+                                );
+								form_data.infrastructureId = form.querySelector('[name="infrastructureId"]').value || null;
 
 
                                // console.log(form_data);
@@ -751,7 +783,7 @@ document.addEventListener("DOMContentLoaded", function ()
                                         } 
                                         else 
                                         {
-                                                alert(data.message);
+                                                alert(data.error || data.message || "Erreur lors de l'ajout du projet.");
                                         }
                                 });
                         }

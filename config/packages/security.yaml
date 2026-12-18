@@ -44,7 +44,7 @@ security:
         - { path: '^/auth/check/[^/]+$', roles: PUBLIC_ACCESS }
         - { path: '^/(?:userBanned|userArchived|error|access-denied)$', roles: PUBLIC_ACCESS }
         - { path: '^/(?:user/admin(?:/|$)|dashboardAdmin(?:/|$)|dashboard/(?:users|stat)$|employee/efficiency$|investisseurs$|agents$|ressources/humaines(?:/|$)|api/rentabilite(?:/|$)|finance(?:/|$)|depenses(?:/|$)|revenus?(?:/|$)|commandes(?:/|$)|dashboards$)', roles: ROLE_ADMIN }
-        - { path: '^/(?:$|activity(?:/|$)|collaborateur(?:/|$)|commander$|check-auth$|dashboard$|equipements(?:/|$)|infrastructures(?:/|$)|homepage(?:/|$)|maintenances(?:/|$)|notifications(?:/|$)|operation(?:/|$)|plant(?:/|$)|productions(?:/|$)|app_produits(?:/|$)|produits(?:/|$)|ajouter-au-panier$|mettre-a-jour-panier$|supprimer-du-panier$|verifier-quantite(?:/|$)|project(?:/|$)|reservations(?:/|$)|ressources(?:/|$)|security$|task(?:/|$)|weather(?:/|$)|user(?:/|$)|test-email$)', roles: ROLE_USER }
+        - { path: '^/(?:$|activity(?:/|$)|collaborateur(?:/|$)|commander$|check-auth$|dashboard$|equipements(?:/|$)|infrastructures(?:/|$)|homepage(?:/|$)|notifications(?:/|$)|operation(?:/|$)|plant(?:/|$)|productions(?:/|$)|app_produits(?:/|$)|produits(?:/|$)|ajouter-au-panier$|mettre-a-jour-panier$|supprimer-du-panier$|verifier-quantite(?:/|$)|project(?:/|$)|reservations(?:/|$)|ressources(?:/|$)|security$|task(?:/|$)|weather(?:/|$)|user(?:/|$)|test-email$)', roles: ROLE_USER }
         - { path: '^/', allow_if: 'false' }
 
 when@test:

@@ -34,15 +34,30 @@ final class CommandesController extends AbstractController
             throw $this->createAccessDeniedException('You must be logged in to place an order.');
         }
 
-         // Récupérer le mode de paiement depuis la requête
-    $data = json_decode($request->getContent(), true);
-    $modePaiement = $data['modePaiement'] ?? 'livraison'; // Par défaut, 'livraison'
+        // Récupérer les informations de checkout depuis la requête
+        $data = json_decode($request->getContent(), true);
+        $modePaiement = $data['modePaiement'] ?? 'livraison'; // Par défaut, 'livraison'
+        $adresseCommande = trim((string) ($data['adresseCommande'] ?? ''));
+
+        if (strlen($adresseCommande) < 5) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Veuillez entrer une adresse de livraison valide.',
+            ], 400);
+        }
+
+        if (strlen($adresseCommande) > 255) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'L’adresse de livraison ne doit pas dépasser 255 caractères.',
+            ], 400);
+        }
 
         // Créer une nouvelle commande
         $commande = new Commande();
         $commande->setEtatCommande('En cours');
         $commande->setDateCommande(new \DateTime());
-        $commande->setAdresseCommande('Adresse par défaut');
+        $commande->setAdresseCommande($adresseCommande);
         $commande->setModePaiement($modePaiement); // Ajouter le mode de paiement
 
 

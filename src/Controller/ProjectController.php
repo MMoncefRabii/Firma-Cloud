@@ -3,9 +3,13 @@
 namespace App\Controller;
 
 use App\Entity\Enum\State;
+use App\Entity\Collaborateur;
 use App\Entity\Project;
+use App\Entity\Enum\TaskType;
+use App\Entity\Infrastructures;
 use App\Entity\User;
-use App\Form\ProjectType;
+use App\Repository\CollaborateurRepository;
+use App\Repository\InfrastructuresRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\TaskRepository;
 use DateTime;
@@ -141,7 +145,7 @@ final class ProjectController extends AbstractController
     }
 
    #[Route('/new', name: 'app_project_new', methods: ['GET', 'POST'])]
-public function new(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger,Security $security): Response
+public function new(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger, Security $security, InfrastructuresRepository $infrastructuresRepository): Response
 {
     $user = $security->getUser();
 
@@ -151,10 +155,18 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
 
     $data = json_decode($request->getContent(), true);
 
-    if ($data === null) {
+    if (!is_array($data)) {
         $logger->info("data is null");
         return new JsonResponse(['error' => 'Invalid JSON data'], 400);
     }
+
+    $collaborateurs = $this->resolveCollaborateurs($data['collaborateurIds'] ?? [], $entityManager);
+    if ($collaborateurs === null) {
+        return new JsonResponse(['error' => 'Invalid collaborator selection.'], Response::HTTP_BAD_REQUEST);
+    }
+    unset($data['collaborateurIds']);
+    $infrastructureId = $data['infrastructureId'] ?? null;
+    unset($data['infrastructureId']);
 
     // Validation constraints
     $constraints = new Assert\Collection([
@@ -201,6 +213,11 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
         return $this->json(['error' => $errors], Response::HTTP_BAD_REQUEST);
     }
 
+    $infrastructure = $this->resolveInfrastructure($infrastructureId, $user, $infrastructuresRepository);
+    if ($infrastructure === false) {
+        return $this->json(['error' => 'Invalid infrastructure selection.'], Response::HTTP_BAD_REQUEST);
+    }
+
     $logger->info('Data is valid');
 
     // Create and populate the project
@@ -212,6 +229,13 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
     $project->setDeadline(new \DateTime($data['deadline']));
     $project->setState(State::PENDING);
     $project->setUser($user); // 👈 associate user here
+    if (!$this->canAssignInfrastructure($infrastructure, null)) {
+        return $this->json(['error' => 'This infrastructure is exclusive and is already assigned to another project.'], Response::HTTP_BAD_REQUEST);
+    }
+    $project->setInfrastructure($infrastructure);
+    foreach ($collaborateurs as $collaborateur) {
+        $project->addCollaborateur($collaborateur);
+    }
 
     $entityManager->persist($project);
     $entityManager->flush();
@@ -233,25 +257,39 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
     }
 
     #[Route('/{id}/edit_modal', name: 'app_project_modal_edit', methods: ['GET'])]
-    public function edit_modal(Project $project): Response
+    public function edit_modal(Project $project, CollaborateurRepository $collaborateurRepository, InfrastructuresRepository $infrastructuresRepository): Response
     {
         $this->denyAccessUnlessGranted('OWNER', $project);
         return $this->render('BackOffice/Activites/project_edit_modal.html.twig', [
             'project' => $project,
+            'collaborateurs' => $collaborateurRepository->findBy([], ['nomCollaborateur' => 'ASC']),
+            'infrastructures' => $infrastructuresRepository->findBy(['idUser' => $project->getUser()]),
         ]);
     }
 
     #[Route('/{id}/edit', name: 'app_project_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Project $project, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
+    public function edit(Request $request, Project $project, EntityManagerInterface $entityManager, LoggerInterface $logger, InfrastructuresRepository $infrastructuresRepository): Response
     {
         $this->denyAccessUnlessGranted('OWNER', $project);
         $data = json_decode($request->getContent(), true);
 
-        if($data == null)
+        if (!is_array($data))
         {
             $logger->info("data is null");
             return new JsonResponse(['error' => 'Invalid JSON data'], 400);
         }
+
+        $collaborateurs = null;
+        if (array_key_exists('collaborateurIds', $data)) {
+            $collaborateurs = $this->resolveCollaborateurs($data['collaborateurIds'], $entityManager);
+            if ($collaborateurs === null) {
+                return new JsonResponse(['error' => 'Invalid collaborator selection.'], Response::HTTP_BAD_REQUEST);
+            }
+            unset($data['collaborateurIds']);
+        }
+        $infrastructureWasSubmitted = array_key_exists('infrastructureId', $data);
+        $infrastructureId = $data['infrastructureId'] ?? null;
+        unset($data['infrastructureId']);
         
         // Validation constraints
         $constraints = new Assert\Collection([
@@ -298,30 +336,45 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
             
             return $this->json(['error' => 'Invalid data'], Response::HTTP_BAD_REQUEST);
         } 
+
+        $infrastructure = null;
+        if ($infrastructureWasSubmitted) {
+            $infrastructure = $this->resolveInfrastructure($infrastructureId, $project->getUser(), $infrastructuresRepository);
+            if ($infrastructure === false) {
+                return $this->json(['error' => 'Invalid infrastructure selection.'], Response::HTTP_BAD_REQUEST);
+            }
+            if (!$this->canAssignInfrastructure($infrastructure, $project)) {
+                return $this->json(['error' => 'This infrastructure is exclusive and is already assigned to another project.'], Response::HTTP_BAD_REQUEST);
+            }
+            if ($infrastructure === null && $this->hasMaintenanceTasks($project)) {
+                return $this->json(['error' => 'A project with maintenance tasks must keep an infrastructure selected.'], Response::HTTP_BAD_REQUEST);
+            }
+        }
         
-        else 
-        {
+        if ($request->isMethod('POST')) {
             $logger->info('Data is valid');
-            // Process valid data
-            if ($request->isMethod('POST')) 
-            {
-
-                $project->setName($data['name']);
-                $project->setDescription($data['description']);
-                $project->setBudget((float) $data['budget']);
-                $project->setDeadline(new DateTime($data['deadline']));
-
-                $entityManager->flush();
-
-                return $this->json([
-                    'success' => true,
-                    'message' => 'Project updated successfully.',
-                ]);
-
-
+            $project->setName($data['name']);
+            $project->setDescription($data['description']);
+            $project->setBudget((float) $data['budget']);
+            $project->setDeadline(new DateTime($data['deadline']));
+            if ($infrastructureWasSubmitted) {
+                $project->setInfrastructure($infrastructure);
+            }
+            if ($collaborateurs !== null) {
+                foreach ($project->getCollaborateurs()->toArray() as $existingCollaborateur) {
+                    $project->removeCollaborateur($existingCollaborateur);
+                }
+                foreach ($collaborateurs as $collaborateur) {
+                    $project->addCollaborateur($collaborateur);
+                }
             }
 
-            
+            $entityManager->flush();
+
+            return $this->json([
+                'success' => true,
+                'message' => 'Project updated successfully.',
+            ]);
         }
 
         return $this->json([
@@ -363,5 +416,71 @@ public function new(Request $request, EntityManagerInterface $entityManager, Log
             'success' => false,
             'message' => 'Problem occured while deleting project.',
         ]);
+    }
+
+    /**
+     * @return list<Collaborateur>|null
+     */
+    private function resolveCollaborateurs(mixed $collaborateurIds, EntityManagerInterface $entityManager): ?array
+    {
+        if (!is_array($collaborateurIds)) {
+            return null;
+        }
+
+        $ids = [];
+        foreach ($collaborateurIds as $id) {
+            if ((!is_int($id) && !is_string($id)) || !ctype_digit((string) $id) || (int) $id < 1) {
+                return null;
+            }
+            $ids[] = (int) $id;
+        }
+
+        $ids = array_values(array_unique($ids));
+        if ($ids === []) {
+            return [];
+        }
+
+        $collaborateurs = $entityManager->getRepository(Collaborateur::class)->findBy(['id' => $ids]);
+
+        return count($collaborateurs) === count($ids) ? $collaborateurs : null;
+    }
+
+    private function resolveInfrastructure(mixed $infrastructureId, ?User $user, InfrastructuresRepository $repository): Infrastructures|false|null
+    {
+        if ($infrastructureId === null || $infrastructureId === '') {
+            return null;
+        }
+
+        if ($user === null || (!is_int($infrastructureId) && !is_string($infrastructureId)) || !ctype_digit((string) $infrastructureId) || (int) $infrastructureId < 1) {
+            return false;
+        }
+
+        return $repository->findOneBy(['id' => (int) $infrastructureId, 'idUser' => $user]) ?: false;
+    }
+
+    private function canAssignInfrastructure(?Infrastructures $infrastructure, ?Project $project): bool
+    {
+        if ($infrastructure === null || $infrastructure->isReusable()) {
+            return true;
+        }
+
+        foreach ($infrastructure->getProjects() as $assignedProject) {
+            if ($assignedProject !== $project) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function hasMaintenanceTasks(Project $project): bool
+    {
+        foreach ($project->getTasks() as $task) {
+            if ($task->getType() === TaskType::MAINTENANCE) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

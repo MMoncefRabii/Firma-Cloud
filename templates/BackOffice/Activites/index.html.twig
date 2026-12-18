@@ -654,7 +654,6 @@
 							<!-- MODAL_BODY -->
 
 							<input type="hidden" name="project_id" value="{{ current_project.id }}">
-
 							<div class="input-group mb-3">
 								<span class="input-group-text has-validation" id="inputGroup-sizing-default">Nom Du Tâche</span>
 								<input type="text" minlength="5" maxlength="64" class="form-control" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" name="name" required>
@@ -686,60 +685,20 @@
 							<input type="range" class="form-range" min="0" max="2" id="task-priority-range" name="priority"/>
 							<!-- Priority Range -->
 							<hr/>
-							<!-- Assign Employee -->
-							
-							<div class="d-flex justify-content-between flex-column">
-								<div class="d-flex justify-content-between flex-row">
-									<span class="d-flex align-items-center">
-										<i class="bi bi-arrow-return-right"></i>
-										Assigné a
-									</span>
-								<!-- EMPLOYEE DROPDOWN MENU -->
-									<div class="dropdown">
-										<button class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-											<i class="bi bi-person-fill"></i>
-											<span id="employee-dropdown-title">Selectionner Un Employée</span>
-										</button>
-										<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-										<li>
-											<input type="text" class="form-control" id="dropdownSearch" placeholder="Search...">
-										</li>
-										<li><hr class="dropdown-divider"></li>
-											{% for employee in employees %}
-												<li>
-													<a onclick="selectOption(this)" data-id="{{ employee.id }}"class="dropdown-item" href="#">
-														{{ employee.nomEmploye }} 
-													</a>
-												</li>
-											{% endfor %}
-										</ul>
-									</div>
+							<div class="mb-3">
+								<label class="form-label">Employés assignés (obligatoires pour une maintenance)</label>
+								<input type="search" class="form-control mb-2" id="employee-search" placeholder="Rechercher un employé">
+								<div class="border rounded p-2" style="max-height: 180px; overflow-y: auto;">
+									{% for employee in employees %}
+										<label class="form-check d-block employee-choice">
+											<input class="form-check-input" type="checkbox" name="employees" value="{{ employee.id }}">
+											<span class="form-check-label">{{ employee.prenomEmploye }} {{ employee.nomEmploye }}</span>
+										</label>
+									{% else %}
+										<p class="text-muted mb-0">Aucun employé disponible.</p>
+									{% endfor %}
 								</div>
-								
-								<p id="errorMessage" class="text-danger mt-2" style="display: none;">Aucun Employée Selectionné</p>
-
-								<input type="hidden" id="selectedEmployeeId" name="employee">
-
-								<!-- EMPLOYEE DROPDOWN MENU -->
-								<!--
-								<div class="btn-group">
-									<button type="button" class="btn btn-light border w-75 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-										<i class="bi bi-person-fill"></i>
-										Employée
-									</button>
-									<ul class="dropdown-menu employee-dropdown">
-										<li><h6 class="dropdown-header">Employées</h6></li>
-											{% for employee in employees %}
-												<li><a class="dropdown-item" href="#"> {{ employee.nomEmploye }} </a></li>
-											{% endfor %}
-										<li><hr class="dropdown-divider"></li>
-										<li><a class="dropdown-item" href="#">Autres ...</a></li>
-									</ul>
-								</div>
-								-->
 							</div>
-							
-							<!-- Assign Employee -->
 							<hr/>
 
 							<span class="my-2">Type</span>
@@ -773,7 +732,7 @@
 						</div>
 						<div class="modal-footer">
 							<button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-							<button onclick="validateSelection()" type="submit" class="btn btn-success">Confirmer</button>
+							<button type="submit" class="btn btn-success">Confirmer</button>
 						</div>
 					</form>
 				</div>
@@ -1223,49 +1182,12 @@
 
 
 <script>
-	let selectedOption = null;
-	let selectedEmployeeId = null;
-
-	document.getElementById("dropdownSearch").addEventListener("keyup", function() {
-		let filter = this.value.toLowerCase();
-		let items = document.querySelectorAll(".dropdown-menu .dropdown-item");
-
-		items.forEach(item => {
-			let text = item.textContent.toLowerCase();
-			item.style.display = text.includes(filter) ? "" : "none";
+	document.getElementById("employee-search").addEventListener("input", function() {
+		const filter = this.value.toLowerCase();
+		document.querySelectorAll("#add-task-form .employee-choice").forEach(option => {
+			option.hidden = !option.textContent.toLowerCase().includes(filter);
 		});
 	});
-
-	function selectOption(element) 
-	{
-		selectedEmployeeId = element.getAttribute("data-id");
-
-		document.getElementById("employee-dropdown-title").textContent = element.textContent;
-		document.getElementById("dropdownMenuButton").classList.remove("btn-warning");
-		document.getElementById("dropdownMenuButton").classList.add("btn-primary");
-		document.getElementById("errorMessage").style.display = "none";
-		selectedOption = element.textContent; // Store selected value
-
-		document.getElementById("selectedEmployeeId").value = selectedEmployeeId;
-	}
-
-	function validateSelection() 
-	{
-        if (!selectedOption) {
-            document.getElementById("dropdownMenuButton").textContent = "Option Non Valide";
-            document.getElementById("dropdownMenuButton").classList.remove("btn-primary");
-            document.getElementById("dropdownMenuButton").classList.add("btn-warning");
-            document.getElementById("errorMessage").style.display = "block";
-        }
-
-	/*
-	else 
-	{
-            alert("You selected: " + selectedOption);
-        }
-	*/
-    }
-
 </script>
 
 <script>
@@ -1473,6 +1395,10 @@ document.addEventListener("DOMContentLoaded", function ()
 
 			// Convert FormData to JSON
 			let formData = Object.fromEntries(new FormData(form));
+			formData.employees = Array.from(
+				form.querySelectorAll('input[name="employees"]:checked'),
+				employee => Number(employee.value)
+			);
 
 			console.log(JSON.stringify(formData));
 
@@ -1512,12 +1438,21 @@ document.addEventListener("DOMContentLoaded", function ()
 				} 
 				else 
 				{
-					alert("Error updating task");
+					alert(data.error || data.message || "Error updating task");
 				}
 			});
     	}
 })
 
+});
+
+document.addEventListener("input", function (event) {
+    if (event.target.matches('input[id^="edit-employee-search-"]')) {
+        const filter = event.target.value.toLowerCase();
+        document.querySelectorAll("#edit-task-form .edit-employee-choice").forEach(option => {
+            option.hidden = !option.textContent.toLowerCase().includes(filter);
+        });
+    }
 });
 </script>
 <!-- SCRIPT FOR EDITING TASK -->
@@ -1543,9 +1478,10 @@ document.addEventListener("DOMContentLoaded", function ()
 
 				// Convert FormData to JSON
 				let formData = Object.fromEntries(new FormData(form));
-
-				// Adding employee
-				// formData["employee"] = document.getElementById("selectedEmployeeId").value;
+				formData.employees = Array.from(
+					form.querySelectorAll('input[name="employees"]:checked'),
+					employee => Number(employee.value)
+				);
 
 				console.log("adding_task_form_data:", formData);
 
@@ -1595,7 +1531,7 @@ document.addEventListener("DOMContentLoaded", function ()
 					} 
 					else 
 					{
-						alert("Error Adding task");
+						alert(data.error || data.message || "Error adding task");
 					}
 				});
 			}

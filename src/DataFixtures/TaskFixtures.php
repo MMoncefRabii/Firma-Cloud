@@ -8,6 +8,7 @@ use App\Entity\Task;
 use App\Entity\Project;
 use App\Entity\User;
 use App\Entity\Employes;
+use App\Entity\Infrastructures;
 use App\Entity\Enum\Priority;
 use App\Entity\Enum\State;
 use App\Entity\Enum\TaskType;
@@ -95,6 +96,15 @@ class TaskFixtures extends Fixture
             $project->setBudget($faker->randomFloat(1, 2000, 20000));
 
             $project->setUser($user);
+
+            $infrastructure = new Infrastructures();
+            $infrastructure->setNomInfrastructure($faker->unique()->word());
+            $infrastructure->setTypeInfrastructure('silos');
+            $infrastructure->setDescriptionInfrastructure($faker->text(100));
+            $infrastructure->setEtatInfrastructure('en bonne etat');
+            $infrastructure->setIdUser($user);
+            $project->setInfrastructure($infrastructure);
+            $manager->persist($infrastructure);
             
             $manager->persist($project);
 
@@ -118,7 +128,7 @@ class TaskFixtures extends Fixture
 
                 $randomEmployee = $this->getReference("employee_$randomIndex", Employes::class);
 
-                $task->setEmploye($randomEmployee);
+                $task->addEmployee($randomEmployee);
 
                 $manager->persist($task);
                 $manager->flush();

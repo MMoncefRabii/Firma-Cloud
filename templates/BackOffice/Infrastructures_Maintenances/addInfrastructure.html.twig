@@ -91,6 +91,12 @@
                                     <div class="invalid-feedback">Etat Obligatoire!</div>
                                 </div>
 
+                                <div class="form-check mb-3">
+                                    {{ form_widget(form.reusable, { 'attr': {'class': 'form-check-input'} }) }}
+                                    {{ form_label(form.reusable, null, { 'label_attr': {'class': 'form-check-label'} }) }}
+                                    {{ form_errors(form.reusable) }}
+                                </div>
+
                                 <button class="btn btn-primary float-end" type="submit">Ajouter</button>
 
                             {{ form_end(form) }}

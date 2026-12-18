@@ -8,7 +8,6 @@ use App\Entity\Depenses;
 use App\Entity\Employes;
 use App\Entity\Equipements;
 use App\Entity\Infrastructures;
-use App\Entity\Maintenances;
 use App\Entity\Notification;
 use App\Entity\Operation;
 use App\Entity\Produit;
@@ -42,7 +41,6 @@ final class OwnerVoter extends Voter
                 || $subject instanceof Employes
                 || $subject instanceof Equipements
                 || $subject instanceof Infrastructures
-                || $subject instanceof Maintenances
                 || $subject instanceof Produit
                 || $subject instanceof Reservations
                 || $subject instanceof Commande
@@ -99,7 +97,6 @@ final class OwnerVoter extends Voter
             $subject instanceof Employes => $subject->getIdUser(),
             $subject instanceof Equipements => $subject->getIdUserP(),
             $subject instanceof Infrastructures => $subject->getIdUser(),
-            $subject instanceof Maintenances => $subject->getInfrastructure()?->getIdUser(),
             $subject instanceof Produit => $subject->getIdVendeur(),
             $subject instanceof Reservations => $subject->getUser(),
             $subject instanceof Commande => $subject->getIdAcheteur(),

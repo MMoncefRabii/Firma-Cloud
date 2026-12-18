@@ -289,6 +289,10 @@ li.totals {
                     <span class="popbtn"></span>
                     
                     <span class="order">
+                    <label for="adresseCommande" class="form-label">Adresse de livraison</label>
+                    <textarea id="adresseCommande" class="form-control" rows="3"
+                              minlength="5" maxlength="255"
+                              placeholder="Entrez votre adresse de livraison"></textarea>
                     <select id="modePaiement" class="form-control" style="margin-bottom: 10px;">
                             <option value="livraison">Paiement à la livraison</option>
                             <option value="carte">Paiement par carte bancaire</option>
@@ -416,6 +420,27 @@ li.totals {
 
             // Récupérer le mode de paiement sélectionné
             const modePaiement = $("#modePaiement").val();
+            const adresseCommande = $("#adresseCommande").val().trim();
+
+            if (adresseCommande.length < 5) {
+                Swal.fire({
+                    title: "Adresse manquante",
+                    text: "Veuillez entrer une adresse de livraison valide.",
+                    icon: "error",
+                    confirmButtonText: "OK"
+                });
+                return;
+            }
+
+            if (adresseCommande.length > 255) {
+                Swal.fire({
+                    title: "Adresse trop longue",
+                    text: "L’adresse de livraison ne doit pas dépasser 255 caractères.",
+                    icon: "error",
+                    confirmButtonText: "OK"
+                });
+                return;
+            }
 
              // Récupérer le panier depuis la session
     const panier = {{ app.session.get('panier', {})|json_encode|raw }};
@@ -431,6 +456,7 @@ li.totals {
                 contentType: "application/json",
                 data: JSON.stringify({
                     panier: {{ app.session.get('panier', {})|json_encode|raw }},
+                    adresseCommande: adresseCommande,
                     modePaiement: modePaiement
                 }),
                 success: function(response) {
