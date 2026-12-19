@@ -21,6 +21,12 @@ The edit form supplies no file constraints, while the product upload handler sto
 
 **Recommended remediation:** Apply an image allowlist and size limit to every upload path, including edits. Validate the actual image content (preferably decode and re-encode accepted images), and store untrusted uploads outside the web root or serve them from a separate origin with safe response headers.
 
+### Remediation status
+
+Finding 1 was addressed on 2026-12-19. Product images are now constrained to JPEG, PNG, or GIF files up to 2 MB for both creation and editing; the field remains optional on edits. Accepted files are decoded and re-encoded as randomized PNG files, with dimensions limited before decoding. The GD PHP extension is now a required Composer platform dependency.
+
+Uploads are still stored under the public web root, so their public addressability remains a separate storage/deployment consideration.
+
 ## Equipment upload observations
 
 - [src/Form/EquipementsType.php](src/Form/EquipementsType.php), lines 68-72: the upload limit is 100 MB and the declared MIME allowlist is JPEG, PNG, and WebP.

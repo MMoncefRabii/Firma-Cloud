@@ -18,6 +18,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use App\Service\ProductImageProcessor;
 
 
 
@@ -33,33 +34,28 @@ class ProduitsType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
 
-        // Utiliser l'option is_edit pour adapter le formulaire
-        $isEdit = $options['is_edit'];
-
-
         $builder
         ->add('imageFile', FileType::class, [
             'label' => 'Image du produit',
             'mapped' => false, // Ce champ n'est pas mappé directement à l'entité
             'required' => !$options['is_edit'], // Facultatif en mode édition, obligatoire en mode création
             'empty_data' => '',
-            'constraints' => $options['is_edit'] ? [] :[
-                new NotBlank([
-                    'message' => 'Veuillez uploader une image.',
-                    'groups' => ['create','update'] // Appliquer cette contrainte uniquement lors de la création
-                    
-                ]),
-                new File([
-                    'maxSize' => '2M', // Limite la taille du fichier à 2 Mo
-                    'mimeTypes' => [
-                        'image/jpeg',
-                        'image/png',
-                        'image/gif',
-                    ],
-                    'mimeTypesMessage' => 'Veuillez uploader une image valide (JPEG, PNG, GIF).',
-                    
-                ]),
-            ],
+            'constraints' => array_merge(
+                $options['is_edit'] ? [] : [
+                    new NotBlank([
+                        'message' => 'Veuillez uploader une image.',
+                        'groups' => ['create'],
+                    ]),
+                ],
+                [
+                    new File([
+                        'maxSize' => '2M',
+                        'mimeTypes' => ProductImageProcessor::SUPPORTED_MIME_TYPES,
+                        'mimeTypesMessage' => 'Veuillez uploader une image valide (JPEG, PNG, GIF).',
+                        'groups' => ['create', 'update'],
+                    ]),
+                ],
+            ),
         ])
             ->add('nomProduit', TextType::class, [
                 'label' => 'Nom du produit',

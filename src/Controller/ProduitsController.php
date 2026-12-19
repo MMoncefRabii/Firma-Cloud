@@ -6,11 +6,15 @@ use App\Entity\Produit;
 use App\Form\ProduitsType;
 use Symfony\Component\Mime\Email;
 use App\Service\NotificationService;
+use App\Service\ProductImageProcessor;
+use App\Service\InvalidProductImageException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -41,7 +45,12 @@ final class ProduitsController extends AbstractController
     }
 
     #[Route('/produits/add', name: 'app_produits_add', methods: ['GET', 'POST'])]
-    public function add(Request $request, EntityManagerInterface $entityManager, Security $security): Response
+    public function add(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        Security $security,
+        ProductImageProcessor $imageProcessor,
+    ): Response
     {
         $user = $security->getUser();
         if (!$user instanceof User) {
@@ -58,29 +67,30 @@ final class ProduitsController extends AbstractController
     
         if ($form->isSubmitted() && $form->isValid()) {
             $imageFile = $form->get('imageFile')->getData();
-    
-            // Si un fichier image a été uploadé
-            if ($imageFile) {
-                $newFilename = uniqid().'.'.$imageFile->guessExtension();
-    
-                // Déplacez le fichier dans le répertoire où les images sont stockées
-                $uploadDirectory = $this->getParameter('images_directory');
-                $imageFile->move($uploadDirectory, $newFilename);
-    
-                // Enregistrez le chemin de l'image dans la base de données
-                $produit->setImage('/uploads/images/' . $newFilename);
+
+            if (!$imageFile instanceof UploadedFile) {
+                $form->get('imageFile')->addError(new FormError('Veuillez uploader une image.'));
+                $filename = null;
             } else {
-                // Définir une image par défaut si aucun fichier n'est uploadé
-                $produit->setImage('/uploads/images/default_image.png');
+                try {
+                    $filename = $imageProcessor->processAndStore(
+                        $imageFile,
+                        $this->getParameter('images_directory'),
+                    );
+                } catch (InvalidProductImageException $exception) {
+                    $form->get('imageFile')->addError(new FormError($exception->getMessage()));
+                    $filename = null;
+                }
             }
-    
-            // Enregistrement du produit dans la base de données
-            $entityManager->persist($produit);
-            $entityManager->flush();
-    
-            // Message de succès
-            $this->addFlash('success', 'Produit ajouté avec succès !');
-            return $this->redirectToRoute('ProduitsPage');
+
+            if ($filename !== null) {
+                $produit->setImage('/uploads/images/'.$filename);
+                $entityManager->persist($produit);
+                $entityManager->flush();
+
+                $this->addFlash('success', 'Produit ajouté avec succès !');
+                return $this->redirectToRoute('ProduitsPage');
+            }
         }
     
         if ($form->isSubmitted() && !$form->isValid()) {
@@ -99,7 +109,15 @@ final class ProduitsController extends AbstractController
     
 
     #[Route('/produits/edit/{id}', name: 'app_produits_edit', methods: ['GET', 'POST'])]
-public function edit(Request $request, Produit $produit, EntityManagerInterface $entityManager, ValidatorInterface $validator, NotificationService $notificationService, Security $security): Response
+public function edit(
+    Request $request,
+    Produit $produit,
+    EntityManagerInterface $entityManager,
+    ValidatorInterface $validator,
+    NotificationService $notificationService,
+    Security $security,
+    ProductImageProcessor $imageProcessor,
+): Response
 {
     $this->denyAccessUnlessGranted('OWNER', $produit);
     $oldImage = $produit->getImage();
@@ -118,24 +136,30 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
         // Gérer l'image
         $imageFile = $form->get('imageFile')->getData();
 
-        if ($imageFile) {
-            // Générer un nom de fichier unique
-            $newFilename = uniqid().'.'.$imageFile->guessExtension();
-
-            // Déplacer le fichier dans le répertoire des images
-            $uploadDirectory = $this->getParameter('images_directory');
-            $imageFile->move($uploadDirectory, $newFilename);
-
-            // Mettre à jour le chemin de l'image dans l'entité
-            $produit->setImage('/uploads/images/' . $newFilename);
-
-            // Supprimer l'ancienne image si elle existe
-            if ($oldImage && file_exists($uploadDirectory . '/' . $oldImage)) {
-                unlink($uploadDirectory . '/' . $oldImage);
+        $filename = null;
+        if ($imageFile !== null) {
+            if (!$imageFile instanceof UploadedFile) {
+                $form->get('imageFile')->addError(new FormError('Veuillez uploader une image valide.'));
+            } else {
+                try {
+                    $filename = $imageProcessor->processAndStore(
+                        $imageFile,
+                        $this->getParameter('images_directory'),
+                    );
+                } catch (InvalidProductImageException $exception) {
+                    $form->get('imageFile')->addError(new FormError($exception->getMessage()));
+                }
             }
-        } else {
-            $produit->setImage($oldImage);
         }
+
+        if ($imageFile !== null && $filename === null) {
+            return $this->render('BackOffice/Ventes/editProduit.html.twig', [
+                'form' => $form->createView(),
+                'produit' => $produit,
+            ]);
+        }
+
+        $produit->setImage($filename === null ? $oldImage : '/uploads/images/'.$filename);
 
         // Vérifier si la quantité est épuisée
         if ($produit->getQuantiteProduit() <= 0 && $oldQuantite > 0) {
