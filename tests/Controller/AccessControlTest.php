@@ -41,4 +41,25 @@ final class AccessControlTest extends WebTestCase
         $client->request('GET', '/error');
         self::assertResponseIsSuccessful();
     }
+
+    public function testAnonymousCheckoutReturnsStructuredUnauthorizedJson(): void
+    {
+        $client = static::createClient();
+
+        $client->request(
+            'POST',
+            '/commander',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+            json_encode(['adresseCommande' => '123 Main Street'], JSON_THROW_ON_ERROR)
+        );
+
+        self::assertResponseStatusCodeSame(401);
+        self::assertResponseHeaderSame('content-type', 'application/json');
+        self::assertJsonStringEqualsJsonString(
+            '{"success":false,"message":"Connectez-vous pour passer une commande."}',
+            $client->getResponse()->getContent()
+        );
+    }
 }

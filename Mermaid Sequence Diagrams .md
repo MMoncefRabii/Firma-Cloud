@@ -527,7 +527,12 @@ sequenceDiagram
 ### Place an order
 
 Checkout creates a `Commande` and one `CommandeProduit` per valid cart item.
-Product stock is decreased; the seller receives an email when stock reaches zero.
+Cart rows display current stock returned by the server, and stock is refreshed
+after cart changes. Checkout locks product rows in ascending product-ID order,
+checks every requested quantity before changing any stock, and saves the order
+and stock changes in one transaction. If stock changed or checkout fails, the
+cart is retained and the UI receives a specific error. Stock-alert emails are
+sent only after the transaction commits.
 
 ```mermaid
 %%{init: {"theme":"dark","themeVariables":{"background":"#0B0F14","primaryColor":"#F8FAFC","primaryTextColor":"#111827","primaryBorderColor":"#FFD166","lineColor":"#F8FAFC","actorBkg":"#F8FAFC","actorBorder":"#FFD166","actorTextColor":"#111827","actorLineColor":"#FFD166","signalColor":"#FFFFFF","signalTextColor":"#FFFFFF","labelBoxBkgColor":"#FFD166","labelBoxBorderColor":"#FFF3BF","labelTextColor":"#111827","loopTextColor":"#FFFFFF","activationBkgColor":"#334155","activationBorderColor":"#FFD166"}}}%%
@@ -543,24 +548,37 @@ sequenceDiagram
     UI->>CC: Send checkout request
     CC->>Session: Read cart
     Session-->>CC: Return cart items
-    CC->>CC: Require login and check cart is not empty
-    CC->>DB: Load products and check stock
-    DB-->>CC: Return product records
-    alt Cart empty or stock is insufficient
-        CC-->>UI: Return checkout error
-    else Cart items are available
-        CC->>CC: Create Commande for current Buyer
-        loop For each cart item
-            CC->>CC: Create CommandeProduit line
-            CC->>CC: Reduce product stock
-            opt Product stock reaches zero
-                CC->>NS: Send stock alert email to seller
+    CC->>CC: Validate buyer, address, payment, and cart quantities
+    alt Buyer is not authenticated or request/cart is invalid
+        CC-->>UI: Return structured 400 or 401 error
+    else Checkout request is valid
+        CC->>DB: Begin transaction
+        loop Each product, sorted by ID
+            CC->>DB: Load Produit with PESSIMISTIC_WRITE lock
+            DB-->>CC: Return locked product and current stock
+            CC->>CC: Compare requested quantity with locked stock
+        end
+        alt Product is missing or stock is insufficient
+            CC->>DB: Roll back transaction
+            CC-->>UI: Return 409 error with product and available stock
+            Note over CC,Session: Cart is retained; no order or stock is changed
+        else All requested quantities are available
+            CC->>CC: Create Commande and CommandeProduit lines
+            CC->>CC: Decrease locked product stock
+            CC->>DB: Flush order, lines, and stock changes
+            alt Persistence fails
+                CC->>DB: Roll back transaction
+                CC-->>UI: Return structured 500 error
+            else Persistence succeeds
+                CC->>DB: Commit transaction
+                opt Product stock reaches zero
+                    CC->>NS: Send stock alert email to seller
+                    NS-->>CC: Confirm alert or report notification warning
+                end
+                CC->>Session: Clear cart
+                CC-->>UI: Return order success and any notification warnings
             end
         end
-        CC->>DB: Save order lines order and stock
-        DB-->>CC: Confirm checkout saved
-        CC->>Session: Clear cart
-        CC-->>UI: Return order success
     end
 ```
 

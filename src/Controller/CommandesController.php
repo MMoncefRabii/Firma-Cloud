@@ -9,6 +9,8 @@ use App\Form\CommandesType;
 use App\Entity\CommandeProduit;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\DBAL\LockMode;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -19,20 +21,28 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 final class CommandesController extends AbstractController
 {
     #[Route('/commander', name: 'app_commander', methods: ['POST'])]
-    public function commander(Request $request, SessionInterface $session, EntityManagerInterface $entityManager, NotificationService $notificationService): Response
+    public function commander(
+        Request $request,
+        SessionInterface $session,
+        EntityManagerInterface $entityManager,
+        NotificationService $notificationService,
+        LoggerInterface $logger
+    ): Response
     {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Connectez-vous pour passer une commande.',
+            ], 401);
+        }
+
         $panier = $session->get('panier', []);
 
         if (!is_array($panier) || empty($panier)) {
             return new JsonResponse(['success' => false, 'message' => 'Le panier est vide.'], 400);
         }
 
-        $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw $this->createAccessDeniedException('You must be logged in to place an order.');
-        }
-
-        // Récupérer les informations de checkout depuis la requête
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             return new JsonResponse([
@@ -41,7 +51,7 @@ final class CommandesController extends AbstractController
             ], 400);
         }
 
-        $modePaiement = $data['modePaiement'] ?? 'livraison'; // Par défaut, 'livraison'
+        $modePaiement = $data['modePaiement'] ?? 'livraison';
         $adresseCommande = trim((string) ($data['adresseCommande'] ?? ''));
 
         if (strlen($adresseCommande) < 5) {
@@ -58,7 +68,14 @@ final class CommandesController extends AbstractController
             ], 400);
         }
 
-        $validatedItems = [];
+        if (!in_array($modePaiement, ['livraison', 'carte'], true)) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Le mode de paiement sélectionné est invalide.',
+            ], 400);
+        }
+
+        $requestedQuantities = [];
         foreach ($panier as $id => $item) {
             $productId = filter_var((string) $id, FILTER_VALIDATE_INT);
             $quantite = is_array($item)
@@ -72,66 +89,138 @@ final class CommandesController extends AbstractController
                 ], 400);
             }
 
-            $produit = $entityManager->getRepository(Produit::class)->find($productId);
-            if (!$produit) {
+            if (($requestedQuantities[$productId] ?? 0) > PHP_INT_MAX - $quantite) {
                 return new JsonResponse([
                     'success' => false,
-                    'message' => 'Un produit du panier n’est plus disponible.',
+                    'message' => 'La quantité totale du panier est invalide.',
                 ], 400);
             }
 
-            if ($quantite > $produit->getQuantiteProduit()) {
-                return new JsonResponse([
-                    'success' => false,
-                    'message' => 'Quantité non disponible pour le produit ' . $produit->getNomProduit(),
-                ], 400);
-            }
-
-            $validatedItems[] = [
-                'produit' => $produit,
-                'quantite' => $quantite,
-            ];
+            $requestedQuantities[$productId] = ($requestedQuantities[$productId] ?? 0) + $quantite;
         }
 
-        $commande = new Commande();
-        $commande->setEtatCommande('En cours');
-        $commande->setDateCommande(new \DateTime());
-        $commande->setAdresseCommande($adresseCommande);
-        $commande->setModePaiement($modePaiement);
-        $commande->setIdAcheteur($user);
+        ksort($requestedQuantities, SORT_NUMERIC);
 
-        foreach ($validatedItems as $item) {
-            /** @var Produit $produit */
-            $produit = $item['produit'];
-            $quantite = $item['quantite'];
-            $prixTotal = $produit->getPrixUnitaire() * $quantite;
+        $connection = $entityManager->getConnection();
+        $lockedItems = [];
+        $outOfStockProducts = [];
 
-            $commandeProduit = new CommandeProduit();
-            $commandeProduit->setIdProduit($produit);
-            $commandeProduit->setQuantiteCommandeProduit($quantite);
-            $commandeProduit->setPrixCommandeProduit($prixTotal);
-            $commandeProduit->setIdCommande($commande);
+        try {
+            $connection->beginTransaction();
 
-            $entityManager->persist($commandeProduit);
-            $commande->addCommandeProduit($commandeProduit);
+            foreach ($requestedQuantities as $productId => $quantite) {
+                $produit = $entityManager->find(
+                    Produit::class,
+                    $productId,
+                    LockMode::PESSIMISTIC_WRITE
+                );
 
-            $produit->setQuantiteProduit($produit->getQuantiteProduit() - $quantite);
-            $entityManager->persist($produit);
+                if (!$produit instanceof Produit) {
+                    $connection->rollBack();
 
-            if ($produit->getQuantiteProduit() === 0) {
+                    return new JsonResponse([
+                        'success' => false,
+                        'message' => 'Un produit du panier n’est plus disponible. Retirez-le puis réessayez.',
+                        'productId' => $productId,
+                        'stockAvailable' => 0,
+                    ], 409);
+                }
+
+                if ($quantite > $produit->getQuantiteProduit()) {
+                    $stockAvailable = max(0, (int) $produit->getQuantiteProduit());
+                    $connection->rollBack();
+
+                    return new JsonResponse([
+                        'success' => false,
+                        'message' => sprintf(
+                            'Stock insuffisant pour %s. Disponible : %d, demandé : %d.',
+                            $produit->getNomProduit(),
+                            $stockAvailable,
+                            $quantite
+                        ),
+                        'productId' => $productId,
+                        'stockAvailable' => $stockAvailable,
+                    ], 409);
+                }
+
+                $lockedItems[] = [
+                    'produit' => $produit,
+                    'quantite' => $quantite,
+                ];
+            }
+
+            $commande = new Commande();
+            $commande->setEtatCommande('En cours');
+            $commande->setDateCommande(new \DateTime());
+            $commande->setAdresseCommande($adresseCommande);
+            $commande->setModePaiement($modePaiement);
+            $commande->setIdAcheteur($user);
+
+            foreach ($lockedItems as $item) {
+                /** @var Produit $produit */
+                $produit = $item['produit'];
+                $quantite = $item['quantite'];
+                $prixTotal = $produit->getPrixUnitaire() * $quantite;
+
+                $commandeProduit = new CommandeProduit();
+                $commandeProduit->setIdProduit($produit);
+                $commandeProduit->setQuantiteCommandeProduit($quantite);
+                $commandeProduit->setPrixCommandeProduit($prixTotal);
+                $commandeProduit->setIdCommande($commande);
+
+                $entityManager->persist($commandeProduit);
+                $commande->addCommandeProduit($commandeProduit);
+
+                $produit->setQuantiteProduit($produit->getQuantiteProduit() - $quantite);
+                $entityManager->persist($produit);
+
+                if ($produit->getQuantiteProduit() === 0) {
+                    $outOfStockProducts[] = $produit;
+                }
+            }
+
+            $entityManager->persist($commande);
+            $entityManager->flush();
+            $connection->commit();
+        } catch (\Throwable $exception) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            $logger->error('Order checkout failed.', [
+                'exception' => $exception,
+                'buyerId' => $user->getId(),
+            ]);
+
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'La commande n’a pas pu être enregistrée. Veuillez réessayer.',
+            ], 500);
+        }
+
+        $notificationWarnings = [];
+        foreach ($outOfStockProducts as $produit) {
+            try {
                 $notificationService->notifyVendeurStockEpuise($produit);
+            } catch (\Throwable $exception) {
+                $logger->error('Failed to send a product stock notification after checkout.', [
+                    'exception' => $exception,
+                    'productId' => $produit->getId(),
+                ]);
+                $notificationWarnings[] = sprintf(
+                    'La commande est enregistrée, mais la notification de stock pour « %s » n’a pas pu être envoyée.',
+                    $produit->getNomProduit()
+                );
             }
         }
 
-        // Enregistrer la commande dans la base de données
-        $entityManager->persist($commande);
-        $entityManager->flush();
-
-        // Vider le panier après la commande
         $session->set('panier', []);
 
-        // Retourner une réponse JSON
-        return new JsonResponse(['success' => true, 'message' => 'Commande enregistrée avec succès !']);
+        return new JsonResponse([
+            'success' => true,
+            'message' => 'Commande enregistrée avec succès !',
+            'warnings' => $notificationWarnings,
+        ]);
     }
 
 

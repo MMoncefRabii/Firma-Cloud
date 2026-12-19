@@ -208,24 +208,12 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
     public function card(SessionInterface $session, EntityManagerInterface $entityManager): Response
     {
         $panier = $session->get('panier', []);
-        $produits = [];
-        $total = 0;
-
-        foreach ($panier as $id => $item) {
-            $produit = $entityManager->getRepository(Produit::class)->find($id);
-            if ($produit) {
-                $produits[] = [
-                    'produit' => $produit,
-                    'quantite' => $item['quantite'],
-                    'total' => $produit->getPrixUnitaire() * $item['quantite'],
-                ];
-                $total += $produit->getPrixUnitaire() * $item['quantite'];
-            }
-        }
+        $stockAvailability = is_array($panier)
+            ? $this->getCartStockAvailability($panier, $entityManager)
+            : [];
 
         return $this->render('FrontOffice/produits/card.html.twig', [
-            'produits' => $produits,
-            'total' => $total,
+            'stockAvailability' => $stockAvailability,
         ]);
     }
 
@@ -314,6 +302,7 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
         return new JsonResponse([
             'success' => true,
             'cart' => $panier,
+            'stockAvailability' => $this->getCartStockAvailability($panier, $entityManager),
         ]);
     }
 
@@ -346,7 +335,15 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
 
         // Vérifier si la quantité demandée est disponible
         if ($quantite > $produit->getQuantiteProduit()) {
-            return new JsonResponse(['success' => false, 'message' => 'Quantité non disponible.'], 400);
+            return new JsonResponse([
+                'success' => false,
+                'message' => sprintf(
+                    'Quantité non disponible. Stock disponible : %d.',
+                    $produit->getQuantiteProduit()
+                ),
+                'productId' => $id,
+                'stockAvailable' => $produit->getQuantiteProduit(),
+            ], 409);
         }
 
         $panier = $session->get('panier', []);
@@ -370,11 +367,36 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
         return new JsonResponse([
             'success' => true,
             'cart' => $panier,
+            'stockAvailability' => $this->getCartStockAvailability($panier, $entityManager),
         ]);
     }
 
+    /**
+     * @param array<int|string, mixed> $panier
+     *
+     * @return array<int|string, int>
+     */
+    private function getCartStockAvailability(array $panier, EntityManagerInterface $entityManager): array
+    {
+        $availability = [];
+        foreach ($panier as $id => $item) {
+            $productId = filter_var((string) $id, FILTER_VALIDATE_INT);
+            if ($productId === false || $productId <= 0) {
+                $availability[$id] = 0;
+                continue;
+            }
+
+            $produit = $entityManager->getRepository(Produit::class)->find($productId);
+            $availability[$id] = $produit === null
+                ? 0
+                : max(0, (int) $produit->getQuantiteProduit());
+        }
+
+        return $availability;
+    }
+
     #[Route('/supprimer-du-panier', name: 'app_supprimer_du_panier', methods: ['POST'])]
-    public function supprimerDuPanier(Request $request, SessionInterface $session): JsonResponse
+    public function supprimerDuPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
 
@@ -391,6 +413,7 @@ public function edit(Request $request, Produit $produit, EntityManagerInterface 
         return new JsonResponse([
             'success' => true,
             'cart' => $panier,
+            'stockAvailability' => $this->getCartStockAvailability($panier, $entityManager),
         ]);
     }
 

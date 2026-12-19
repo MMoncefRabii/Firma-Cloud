@@ -268,9 +268,16 @@ li.totals {
                     <span>Action</span>
                 </li>
                 {% for id, item in app.session.get('panier', []) %}
+                    {% set available = stockAvailability[id]|default(0) %}
                     <li class="row">
                         <span class="quantity">
-                            <input type="number" class="quantity-input" data-id="{{ id }}" value="{{ item.quantite }}" min="1">
+                            <input type="number" class="quantity-input" data-id="{{ id }}"
+                                   data-previous="{{ item.quantite }}" value="{{ item.quantite }}"
+                                   min="1" max="{{ available }}" {% if available == 0 %}disabled{% endif %}>
+                            <small class="stock-availability">
+                                Disponible : {{ available }}
+                                {% if item.quantite > available %} — quantité à ajuster{% endif %}
+                            </small>
                         </span>
                         <span class="itemName">{{ item.nom }}</span>
                         <span class="price">{{ item.prix }} Dt</span>
@@ -280,26 +287,19 @@ li.totals {
                         </span>
                     </li>
                 {% endfor %}
-                <li class="row totals">
-                    <span class="quantity"></span>
-                    <span class="itemName">Total:</span>
-                    <span class="price" id="cart-total">
-                        {{ app.session.get('panier', [])|reduce((carry, item) => carry + (item.prix * item.quantite), 0) }} Dt
-                    </span>
-                    <span class="popbtn"></span>
-                    
-                    <span class="order">
-                    <label for="adresseCommande" class="form-label">Adresse de livraison</label>
-                    <textarea id="adresseCommande" class="form-control" rows="3"
-                              minlength="5" maxlength="255"
-                              placeholder="Entrez votre adresse de livraison"></textarea>
-                    <select id="modePaiement" class="form-control" style="margin-bottom: 10px;">
-                            <option value="livraison">Paiement à la livraison</option>
-                            <option value="carte">Paiement par carte bancaire</option>
-                        </select>
-                     <a class="text-center">Commander</a></span>
-                </li>
             </ul>
+            <div class="cart-checkout">
+                <p class="fw-bold">Total : <span id="cart-total">{{ app.session.get('panier', [])|reduce((carry, item) => carry + (item.prix * item.quantite), 0) }}</span> Dt</p>
+                <label for="adresseCommande" class="form-label">Adresse de livraison</label>
+                <textarea id="adresseCommande" class="form-control" rows="3"
+                          minlength="5" maxlength="255"
+                          placeholder="Entrez votre adresse de livraison"></textarea>
+                <select id="modePaiement" class="form-control" style="margin: 10px 0;">
+                    <option value="livraison">Paiement à la livraison</option>
+                    <option value="carte">Paiement par carte bancaire</option>
+                </select>
+                <button type="button" class="order text-center">Commander</button>
+            </div>
         </div>
     </div>
 
@@ -309,96 +309,62 @@ li.totals {
     <script src="{{ asset('assets/Produit/bootstrap.min.js')}}"></script>
     <script>
     $(document).ready(function() {
-        // Gestion de l'ajout au panier
         $(".add-to-cart").click(function(e) {
-            e.preventDefault(); // Empêche le comportement par défaut du lien
+            e.preventDefault();
 
             let productId = $(this).data("id");
-            let productName = $(this).data("nom");
-            let productPrice = $(this).data("prix");
-            let quantity = parseInt($("#quantity").val()); // Récupère la quantité sélectionnée
+            let quantity = parseInt($("#quantity").val(), 10);
 
-            // Vérifier la quantité disponible
             $.ajax({
-                url: "/verifier-quantite/" + productId,
-                method: "GET",
+                url: "/ajouter-au-panier",
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    id: productId,
+                    quantite: quantity
+                }),
                 success: function(response) {
-                    if (quantity > response.quantiteDisponible) {
-                        alert("La quantité demandée dépasse la quantité disponible.");
-                        return;
+                    if (response.success) {
+                        alert("Produit ajouté au panier !");
+                        updateCartUI(response.cart, response.stockAvailability);
                     }
-
-                    // Ajouter au panier si la quantité est disponible
-                    $.ajax({
-                        url: "/ajouter-au-panier",
-                        method: "POST",
-                        contentType: "application/json",
-                        data: JSON.stringify({
-                            id: productId,
-                            nom: productName,
-                            prix: productPrice,
-                            quantite: quantity
-                        }),
-                        success: function(response) {
-                            if (response.success) {
-                                alert("Produit ajouté au panier !");
-                                updateCartUI(response.cart);
-                            }
-                        },
-                        error: function(xhr) {
-                            const response = xhr.responseJSON;
-                            alert(response && response.message
-                                ? response.message
-                                : "Impossible d'ajouter cette quantité au panier.");
-                        }
-                    });
                 },
-                error: function(xhr, status, error) {
-                    alert("Une erreur s'est produite lors de la vérification de la quantité.");
+                error: function(xhr) {
+                    showCheckoutError(xhr, "Impossible d'ajouter cette quantité au panier.");
                 }
             });
         });
 
-        // Mettre à jour la quantité
         $(document).on('change', '.quantity-input', function() {
-            let productId = $(this).data('id');
-            let quantity = $(this).val();
+            const input = $(this);
+            const productId = input.data('id');
+            const quantity = parseInt(input.val(), 10);
+            const previousQuantity = input.data('previous');
 
-            // Vérifier la quantité disponible
             $.ajax({
-                url: "/verifier-quantite/" + productId,
-                method: "GET",
+                url: '/mettre-a-jour-panier',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    id: productId,
+                    quantite: quantity
+                }),
                 success: function(response) {
-                    if (quantity > response.quantiteDisponible) {
-                        alert("La quantité demandée dépasse la quantité disponible.");
-                        $(this).val(response.quantiteDisponible); // Réinitialiser la quantité
-                        return;
+                    if (response.success) {
+                        updateCartUI(response.cart, response.stockAvailability);
                     }
-
-                    // Mettre à jour le panier si la quantité est disponible
-                    $.ajax({
-                        url: '/mettre-a-jour-panier',
-                        method: 'POST',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            id: productId,
-                            quantite: quantity
-                        }),
-                        success: function(response) {
-                            if (response.success) {
-                                updateCartUI(response.cart);
-                            }
-                        },
-                        error: function(xhr) {
-                            const response = xhr.responseJSON;
-                            alert(response && response.message
-                                ? response.message
-                                : "Impossible de mettre à jour la quantité.");
-                        }
-                    });
                 },
-                error: function(xhr, status, error) {
-                    alert("Une erreur s'est produite lors de la vérification de la quantité.");
+                error: function(xhr) {
+                    input.val(previousQuantity);
+                    const response = xhr.responseJSON;
+                    if (response && response.stockAvailable !== undefined) {
+                        input.attr('max', response.stockAvailable);
+                        input.prop('disabled', response.stockAvailable === 0);
+                        input.siblings('.stock-availability').text(
+                            `Disponible : ${response.stockAvailable}`
+                        );
+                    }
+                    showCheckoutError(xhr, "Impossible de mettre à jour la quantité.");
                 }
             });
         });
@@ -418,19 +384,14 @@ li.totals {
                 }),
                 success: function(response) {
                     if (response.success) {
-                        updateCartUI(response.cart);
-                        alert('Produit supprimé du panier !');
-                        location.reload(); // Recharger la page pour mettre à jour l'affichage
+                        updateCartUI(response.cart, response.stockAvailability);
                     }
                 }
             });
         });
 
-        // Gestion du bouton "Commander"
-        $(".order").click(function(e) {
-            e.preventDefault(); // Empêche le comportement par défaut du lien
-
-            // Récupérer le mode de paiement sélectionné
+        $(document).on('click', '.order', function(e) {
+            e.preventDefault();
             const modePaiement = $("#modePaiement").val();
             const adresseCommande = $("#adresseCommande").val().trim();
 
@@ -454,116 +415,117 @@ li.totals {
                 return;
             }
 
-             // Récupérer le panier depuis la session
-    const panier = {{ app.session.get('panier', {})|json_encode|raw }};
-
-    // Vérifier si la quantité est disponible pour tous les produits
-    if (verifierQuantiteDisponible(panier)) {
-        // Passer la commande
-
-            // Passer la commande sans vérifier l'authentification
             $.ajax({
-                url: "{{ path('app_commander') }}", // URL pour passer la commande
+                url: "{{ path('app_commander') }}",
                 method: "POST",
                 contentType: "application/json",
                 data: JSON.stringify({
-                    panier: {{ app.session.get('panier', {})|json_encode|raw }},
                     adresseCommande: adresseCommande,
                     modePaiement: modePaiement
                 }),
                 success: function(response) {
                     if (response.success) {
-                        // Afficher l'alerte SweetAlert2
                         Swal.fire({
                             title: "Commande réussie !",
-                            text: response.message,
+                            text: [response.message, ...(response.warnings || [])].join("\n"),
                             icon: "success",
                             confirmButtonText: "OK"
                         });
-                        // Vider le panier après la commande
-                    localStorage.removeItem('panier');
-                    window.location.reload(); // Recharger la page pour mettre à jour l'affichage
+                        window.location.reload();
                     } else {
-                        // Afficher une alerte d'erreur si la commande échoue
                         Swal.fire({
-                            title: "Erreur",
-                            text: response.message,
+                            title: "Commande impossible",
+                            text: response.message || "La commande n'a pas pu être enregistrée.",
                             icon: "error",
                             confirmButtonText: "OK"
                         });
                     }
                 },
-                error: function(xhr, status, error) {
-                    // Afficher une alerte en cas d'erreur serveur
-                    Swal.fire({
-                        title: "Erreur",
-                        text: "Une erreur s'est produite lors de la commande.",
-                        icon: "error",
-                        confirmButtonText: "OK"
-                    });
-                    console.error(xhr.responseText); // Afficher les détails de l'erreur
+                error: function(xhr) {
+                    showCheckoutError(xhr, "Une erreur s'est produite lors de la commande.");
                 }
             });
-         }
         });
     });
 
-    function updateCartUI(cart) {
-        let cartContainer = $("#cart-items");
-        cartContainer.empty().append(`
-            <li class="row list-inline columnCaptions">
-                <span>QTY</span>
-                <span>ITEM</span>
-                <span>Price</span>
-                <span>Total</span>
-                <span>Action</span>
-            </li>
-        `);
+    function updateCartUI(cart, stockAvailability) {
+        const cartContainer = $("#cart-items");
+        cartContainer.empty();
+        cartContainer.append($('<li>', { class: 'row list-inline columnCaptions' })
+            .append($('<span>').text('Quantité'))
+            .append($('<span>').text('Produit'))
+            .append($('<span>').text('Prix unitaire'))
+            .append($('<span>').text('Total'))
+            .append($('<span>').text('Action')));
 
         let total = 0;
-        for (let id in cart) {
-            let item = cart[id];
-            let itemTotal = item.prix * item.quantite;
+        Object.keys(cart).forEach(function(id) {
+            const item = cart[id];
+            const stock = Number((stockAvailability || {})[id] || 0);
+            const itemTotal = Number(item.prix) * Number(item.quantite);
             total += itemTotal;
 
-            cartContainer.append(`
-            <li class="row">
-                <span class="quantity">
-                    <input type="number" class="quantity-input" data-id="${id}" value="${item.quantite}" min="1" max="${item.quantiteDisponible}">
-                </span>
-                <span class="itemName">${item.nom}</span>
-                <span class="price">${item.prix} Dt</span>
-                <span class="total">${itemTotal} Dt</span>
-                <span class="popbtn">
-                    <a href="#" class="remove-item" data-id="${id}">Supprimer</a>
-                </span>
-            </li>
-        `);
+            const quantityInput = $('<input>', {
+                type: 'number',
+                class: 'quantity-input',
+                'data-id': id,
+                'data-previous': item.quantite,
+                value: item.quantite,
+                min: 1,
+                max: stock,
+                disabled: stock === 0
+            });
+            const quantityCell = $('<span>', { class: 'quantity' })
+                .append(quantityInput)
+                .append($('<small>', { class: 'stock-availability' }).text(
+                    `Disponible : ${stock}${Number(item.quantite) > stock ? ' — quantité à ajuster' : ''}`
+                ));
+            const removeLink = $('<a>', {
+                href: '#',
+                class: 'remove-item',
+                'data-id': id
+            }).text('Supprimer');
+            const row = $('<li>', { class: 'row' })
+                .append(quantityCell)
+                .append($('<span>', { class: 'itemName' }).text(item.nom))
+                .append($('<span>', { class: 'price' }).text(`${item.prix} Dt`))
+                .append($('<span>', { class: 'total' }).text(`${itemTotal} Dt`))
+                .append($('<span>', { class: 'popbtn' }).append(removeLink));
+
+            cartContainer.append(row);
+        });
+
+        $("#cart-total").text(total);
+        $("#cart-count").text(Object.keys(cart).length);
     }
 
-        cartContainer.append(`
-        <li class="row totals">
-            <span class="itemName">Total:</span>
-            <span class="price" id="cart-total">${total} Dt</span>
-            <span class="order"> <a class="text-center">Commander</a></span>
-        </li>
-    `);
-    $("#cart-count").text(Object.keys(cart).length);
-}
-
-
-    function verifierQuantiteDisponible(panier) {
-    let isValid = true;
-    for (let id in panier) {
-        let item = panier[id];
-        // Vérifier si la quantité demandée est disponible
-        if (item.quantite > item.quantiteDisponible) {
-            isValid = false;
-            alert(`Quantité non disponible pour le produit ${item.nom}.`);
+    function showCheckoutError(xhr, fallbackMessage) {
+        const response = xhr.responseJSON || {};
+        if (response.productId !== undefined && response.stockAvailable !== undefined) {
+            updateStockAvailability(response.productId, response.stockAvailable);
         }
+
+        Swal.fire({
+            title: xhr.status === 401
+                ? "Connexion requise"
+                : xhr.status === 409
+                    ? "Stock insuffisant"
+                    : "Action impossible",
+            text: response.message || fallbackMessage,
+            icon: "error",
+            confirmButtonText: "OK"
+        });
     }
-    return isValid;
-}
+
+    function updateStockAvailability(productId, stock) {
+        const input = $(`.quantity-input[data-id="${productId}"]`);
+        const quantityNeedsAdjustment = Number(input.val()) > Number(stock);
+        input.attr('max', stock);
+        input.prop('disabled', stock === 0);
+        input.siblings('.stock-availability').text(
+            `Disponible : ${stock}${quantityNeedsAdjustment ? ' — quantité à ajuster' : ''}`
+        );
+    }
 </script>
 
 </body>
