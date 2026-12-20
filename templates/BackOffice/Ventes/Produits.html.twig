@@ -66,8 +66,8 @@
                                         <tr>
                                             <td>{{ produit.id }}</td>
                                             <td>
-                                                {% if produit.image %}
-                                                    <img src="{{ asset(produit.image) }}" alt="{{ produit.nomProduit }}" style="max-width: 100px;">
+                                                {% if produit.image matches '/^[a-f0-9]{32}\.png$/' %}
+                                                    <img src="{{ path('app_product_image', {'id': produit.id}) }}" alt="{{ produit.nomProduit }}" style="max-width: 100px;">
                                                 {% else %}
                                                     Pas d'image
                                                 {% endif %}

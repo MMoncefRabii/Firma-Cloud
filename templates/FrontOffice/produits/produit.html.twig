@@ -31,14 +31,17 @@
                     <div class="row gy-4 isotope-container" data-aos="fade-up" data-aos-delay="200">
                         {% for produit in produits %}
                             <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-app">
-                                <!-- Afficher l'image du produit -->
-                                <img src="{{ asset('uploads/images/' ~ produit.image|replace({'/uploads/images/': ''})) }}" class="img-fluid" alt="{{ produit.nomProduit }}">
+                                {% set productImageUrl = asset('assets/img/portfolio/default.jpg') %}
+                                {% if produit.image matches '/^[a-f0-9]{32}\.png$/' %}
+                                    {% set productImageUrl = path('app_product_image', {'id': produit.id}) %}
+                                {% endif %}
+                                <img src="{{ productImageUrl }}" class="img-fluid" alt="{{ produit.nomProduit }}">
                                 <div class="portfolio-info">
                                     <!-- Afficher le nom du produit -->
                                     <h4>{{ produit.nomProduit }}</h4>
                                     <!-- Afficher la description du produit -->
                                     <p>{{ produit.descriptionProduit }}</p>
-                                    <a href="{{ asset('uploads/images/' ~ produit.image|replace({'/uploads/images/': ''})) }}" title="{{ produit.nomProduit }}" data-gallery="portfolio-gallery-app" class="glightbox preview-link">
+                                    <a href="{{ productImageUrl }}" title="{{ produit.nomProduit }}" data-gallery="portfolio-gallery-app" class="glightbox preview-link">
                                         <i class="bi bi-zoom-in"></i>
                                     </a>
                                     <a href="{{ path('app_produits_details', {'id': produit.id}) }}" title="More Details" class="details-link">

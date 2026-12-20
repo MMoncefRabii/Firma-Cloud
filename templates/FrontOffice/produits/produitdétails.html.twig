@@ -45,9 +45,9 @@
                 <!-- Slider des images du produit -->
                 <div class="portfolio-details-slider swiper init-swiper">
                     <div class="swiper-wrapper align-items-center">
-                        {% if produit.image %}
+                        {% if produit.image matches '/^[a-f0-9]{32}\.png$/' %}
                             <div class="swiper-slide">
-                                <img src="{{ asset('uploads/images/' ~ produit.image|replace({'/uploads/images/': ''})) }}" alt="{{ produit.nomProduit }}">
+                                <img src="{{ path('app_product_image', {'id': produit.id}) }}" alt="{{ produit.nomProduit }}">
                             </div>
                         {% else %}
                             <div class="swiper-slide">

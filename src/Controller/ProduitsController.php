@@ -7,6 +7,7 @@ use App\Form\ProduitsType;
 use Symfony\Component\Mime\Email;
 use App\Service\NotificationService;
 use App\Service\ProductImageProcessor;
+use App\Service\ProductImageStorage;
 use App\Service\InvalidProductImageException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -15,7 +16,10 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -73,10 +77,7 @@ final class ProduitsController extends AbstractController
                 $filename = null;
             } else {
                 try {
-                    $filename = $imageProcessor->processAndStore(
-                        $imageFile,
-                        $this->getParameter('images_directory'),
-                    );
+                    $filename = $imageProcessor->processAndStore($imageFile);
                 } catch (InvalidProductImageException $exception) {
                     $form->get('imageFile')->addError(new FormError($exception->getMessage()));
                     $filename = null;
@@ -84,7 +85,7 @@ final class ProduitsController extends AbstractController
             }
 
             if ($filename !== null) {
-                $produit->setImage('/uploads/images/'.$filename);
+                $produit->setImage($filename);
                 $entityManager->persist($produit);
                 $entityManager->flush();
 
@@ -117,6 +118,7 @@ public function edit(
     NotificationService $notificationService,
     Security $security,
     ProductImageProcessor $imageProcessor,
+    ProductImageStorage $imageStorage,
 ): Response
 {
     $this->denyAccessUnlessGranted('OWNER', $produit);
@@ -142,10 +144,7 @@ public function edit(
                 $form->get('imageFile')->addError(new FormError('Veuillez uploader une image valide.'));
             } else {
                 try {
-                    $filename = $imageProcessor->processAndStore(
-                        $imageFile,
-                        $this->getParameter('images_directory'),
-                    );
+                    $filename = $imageProcessor->processAndStore($imageFile);
                 } catch (InvalidProductImageException $exception) {
                     $form->get('imageFile')->addError(new FormError($exception->getMessage()));
                 }
@@ -159,7 +158,7 @@ public function edit(
             ]);
         }
 
-        $produit->setImage($filename === null ? $oldImage : '/uploads/images/'.$filename);
+        $produit->setImage($filename ?? $oldImage);
 
         // Vérifier si la quantité est épuisée
         if ($produit->getQuantiteProduit() <= 0 && $oldQuantite > 0) {
@@ -168,6 +167,14 @@ public function edit(
 
         // Enregistrer les modifications
         $entityManager->flush();
+
+        if (
+            $filename !== null
+            && $filename !== $oldImage
+            && $entityManager->getRepository(Produit::class)->count(['image' => $oldImage]) === 0
+        ) {
+            $imageStorage->remove($oldImage);
+        }
 
         // Rediriger avec un message de succès
         $this->addFlash('success', 'Le produit a été modifié avec succès.');
@@ -183,7 +190,13 @@ public function edit(
 
 
     #[Route('/produits/delete/{id}', name: 'app_produits_delete', methods: ['DELETE', 'POST'])]
-    public function delete(Request $request, int $id, ManagerRegistry $doctrine, NotificationService $notificationService): Response
+    public function delete(
+        Request $request,
+        int $id,
+        ManagerRegistry $doctrine,
+        NotificationService $notificationService,
+        ProductImageStorage $imageStorage,
+    ): Response
     {
         // Vérifier le token CSRF
         $submittedToken = $request->request->get('_token');
@@ -199,6 +212,7 @@ public function edit(
             throw $this->createNotFoundException('Produit non trouvé.');
         }
         $this->denyAccessUnlessGranted('OWNER', $produit);
+        $imageKey = $produit->getImage();
 
         // Vérifier si la quantité est épuisée avant de supprimer
     if ($produit->getQuantiteProduit() <= 0) {
@@ -208,6 +222,10 @@ public function edit(
         // Supprimer le produit
         $entityManager->remove($produit);
         $entityManager->flush();
+
+        if ($imageKey !== null && $entityManager->getRepository(Produit::class)->count(['image' => $imageKey]) === 0) {
+            $imageStorage->remove($imageKey);
+        }
 
         // Rediriger avec un message de succès
         $this->addFlash('success', 'Le produit a été supprimé avec succès.');
@@ -226,6 +244,36 @@ public function edit(
         return $this->render('FrontOffice/produits/produitdétails.html.twig', [
             'produit' => $produit,
         ]);
+    }
+
+    #[Route('/product-images/{id}', name: 'app_product_image', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function productImage(
+        #[MapEntity(id: 'id')] Produit $produit,
+        ProductImageStorage $imageStorage,
+    ): BinaryFileResponse
+    {
+        $path = $imageStorage->getExistingPath($produit->getImage());
+        if ($path === null) {
+            throw $this->createNotFoundException('Product image not found.');
+        }
+
+        $etag = hash_file('sha256', $path);
+        $lastModified = filemtime($path);
+        if ($etag === false || $lastModified === false) {
+            throw new \RuntimeException('Unable to read product image metadata.');
+        }
+
+        $response = new BinaryFileResponse($path);
+        $response->headers->set('Content-Type', 'image/png');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $produit->getImage());
+        $response->setPublic();
+        $response->setMaxAge(0);
+        $response->setSharedMaxAge(3600);
+        $response->setEtag($etag);
+        $response->setLastModified(new \DateTimeImmutable('@'.$lastModified));
+
+        return $response;
     }
 
     #[Route('/app_produits/card', name: 'app_produits_card')]

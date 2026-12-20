@@ -23,9 +23,11 @@ The edit form supplies no file constraints, while the product upload handler sto
 
 ### Remediation status
 
-Finding 1 was addressed on 2026-12-19. Product images are now constrained to JPEG, PNG, or GIF files up to 2 MB for both creation and editing; the field remains optional on edits. Accepted files are decoded and re-encoded as randomized PNG files, with dimensions limited before decoding. The GD PHP extension is now a required Composer platform dependency.
+Finding 1's upload-validation bypass was addressed on 2026-12-19. Product images are constrained to JPEG, PNG, or GIF files up to 2 MB for both creation and editing; the field remains optional on edits. Accepted files are decoded and re-encoded as randomized PNG files, with dimensions limited before decoding.
 
-Uploads are still stored under the public web root, so their public addressability remains a separate storage/deployment consideration.
+Product images are now stored outside the web root (default `var/product-images`) and served by the public `app_product_image` endpoint with a fixed PNG content type and `nosniff`. Legacy public files are retained for rollback, but direct Apache access is denied after successful migration. Nginx deployments must apply the location rule in [docs/product-images.md](docs/product-images.md).
+
+The migration command was run against the configured local database after taking database and image-directory backups. That database contained zero product records, so no image rows were migrated; the command created `public/uploads/images/.htaccess`. Deployment databases must be backed up and migrated in their own environment.
 
 ## Equipment upload observations
 

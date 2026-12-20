@@ -56,7 +56,7 @@
 
             <!-- Aperçu de l'image -->
             <div class="col-md-12">
-                <img id="previewImage" src="{{ produit.image ? asset(produit.image) : '#' }}" alt="Aperçu de l'image" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                <img id="previewImage" src="{{ produit.image matches '/^[a-f0-9]{32}\.png$/' ? path('app_product_image', {'id': produit.id}) : asset('assets/img/portfolio/default.jpg') }}" alt="Aperçu de l'image" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
             </div>
         </div>
 

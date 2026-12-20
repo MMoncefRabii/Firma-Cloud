@@ -4,6 +4,7 @@ namespace App\Tests\Service;
 
 use App\Service\InvalidProductImageException;
 use App\Service\ProductImageProcessor;
+use App\Service\ProductImageStorage;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -34,7 +35,8 @@ final class ProductImageProcessorTest extends TestCase
         file_put_contents($source, 'untrusted trailing content', FILE_APPEND);
         $upload = new UploadedFile($source, 'image.png', null, null, true);
 
-        $filename = (new ProductImageProcessor())->processAndStore($upload, $this->temporaryDirectory);
+        $storage = new ProductImageStorage($this->temporaryDirectory, sys_get_temp_dir().DIRECTORY_SEPARATOR.'public');
+        $filename = (new ProductImageProcessor($storage))->processAndStore($upload);
         $storedImage = $this->temporaryDirectory.DIRECTORY_SEPARATOR.$filename;
         $imageInfo = getimagesize($storedImage);
 
@@ -49,7 +51,8 @@ final class ProductImageProcessorTest extends TestCase
         $upload = new UploadedFile($source, 'image.png', null, null, true);
 
         $this->expectException(InvalidProductImageException::class);
-        (new ProductImageProcessor())->processAndStore($upload, $this->temporaryDirectory);
+        $storage = new ProductImageStorage($this->temporaryDirectory, sys_get_temp_dir().DIRECTORY_SEPARATOR.'public');
+        (new ProductImageProcessor($storage))->processAndStore($upload);
     }
 
     private function writeUpload(string $contents, string $filename): string

@@ -1,6 +1,6 @@
 parameters:
     uploads_directory: '%kernel.project_dir%/public/uploads'
-    images_directory: '%kernel.project_dir%/public/uploads/images'
+    default_product_images_directory: '%kernel.project_dir%/var/product-images'
 
 services:
     # default configuration for services in *this* file
@@ -25,6 +25,11 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Kernel.php'
             - '../src/Tests/'
+
+    App\Service\ProductImageStorage:
+        arguments:
+            $directory: '%env(default:default_product_images_directory:PRODUCT_IMAGES_DIRECTORY)%'
+            $publicDirectory: '%kernel.project_dir%/public'
 
     # App\EventListener\LoginListener:
     #         tags:

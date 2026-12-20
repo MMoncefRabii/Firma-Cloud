@@ -36,6 +36,7 @@ security:
 
     # Only the first matching access-control rule is applied.
     access_control:
+        - { path: '^/product-images/\d+$', roles: PUBLIC_ACCESS }
         - { path: '^/(?:user/login|user/register|loginPage|registerPage|forgotpasswordPage)$', roles: PUBLIC_ACCESS }
         - { path: '^/reset-password(?:/|$)', roles: PUBLIC_ACCESS }
         - { path: '^/account/restore(?:/|$)', roles: PUBLIC_ACCESS }

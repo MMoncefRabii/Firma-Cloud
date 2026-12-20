@@ -9,7 +9,8 @@ final class ArchivedAccountPurger
 {
     public function __construct(
         private Connection $connection,
-        private KernelInterface $kernel
+        private KernelInterface $kernel,
+        private ProductImageStorage $productImageStorage,
     ) {
     }
 
@@ -192,6 +193,9 @@ final class ArchivedAccountPurger
             if ($file !== null && is_file($file) && !unlink($file)) {
                 throw new \RuntimeException('Could not delete an archived account upload file.');
             }
+            if (str_starts_with((string) $path, 'product-images/')) {
+                $this->productImageStorage->remove(substr((string) $path, strlen('product-images/')));
+            }
 
             $this->connection->delete('archived_account_purge_file', ['relative_path' => $path]);
         }
@@ -232,6 +236,10 @@ final class ArchivedAccountPurger
             return null;
         }
 
+        if (preg_match('/\A[a-f0-9]{32}\.png\z/D', $path) === 1) {
+            return 'product-images/'.$path;
+        }
+
         foreach (['/public/uploads/', 'public/uploads/', '/uploads/', 'uploads/'] as $prefix) {
             if (str_starts_with($path, $prefix)) {
                 $path = substr($path, strlen($prefix));
@@ -252,6 +260,18 @@ final class ArchivedAccountPurger
 
     private function isStillReferenced(string $relativePath): bool
     {
+        if (str_starts_with($relativePath, 'product-images/')) {
+            $key = substr($relativePath, strlen('product-images/'));
+            if (!$this->productImageStorage->isValidKey($key)) {
+                throw new \RuntimeException('An archived account has an unsafe private product image key.');
+            }
+
+            return (int) $this->connection->fetchOne(
+                'SELECT COUNT(*) FROM produit WHERE image = ?',
+                [$key],
+            ) > 0;
+        }
+
         $variants = [
             $relativePath,
             '/uploads/' . $relativePath,
