@@ -32,9 +32,13 @@ class NotificationsController extends AbstractController
     }
 
     #[Route('/mark-as-read/{id}', name: 'app_notifications_mark_as_read', methods: ['POST'])]
-    public function markAsRead(Notification $notification, EntityManagerInterface $entityManager, Security $security): JsonResponse
+    public function markAsRead(Request $request, Notification $notification, EntityManagerInterface $entityManager, Security $security): JsonResponse
     {
         $this->denyAccessUnlessGranted('OWNER', $notification);
+
+        if (!$this->isCsrfTokenValid('notification_mark_as_read'.$notification->getId(), $request->getPayload()->getString('_token'))) {
+            return new JsonResponse(['success' => false, 'error' => 'Invalid CSRF token.'], Response::HTTP_FORBIDDEN);
+        }
 
         $notification->setViewed(true);
         $entityManager->flush();
@@ -43,9 +47,13 @@ class NotificationsController extends AbstractController
     }
 
     #[Route('/delete/{id}', name: 'app_notifications_delete', methods: ['POST'])]
-    public function delete(Notification $notification, EntityManagerInterface $entityManager, Security $security): JsonResponse
+    public function delete(Request $request, Notification $notification, EntityManagerInterface $entityManager, Security $security): JsonResponse
     {
         $this->denyAccessUnlessGranted('OWNER', $notification);
+
+        if (!$this->isCsrfTokenValid('notification_delete'.$notification->getId(), $request->getPayload()->getString('_token'))) {
+            return new JsonResponse(['success' => false, 'error' => 'Invalid CSRF token.'], Response::HTTP_FORBIDDEN);
+        }
 
         $entityManager->remove($notification);
         $entityManager->flush();

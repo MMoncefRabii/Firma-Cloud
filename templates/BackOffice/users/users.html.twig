@@ -112,6 +112,7 @@
 											{# <td>offline</td> #}
 											<td>
 												<form action="{{ path('user_ban', {'id': user.id}) }}" method="POST">
+													<input type="hidden" name="_token" value="{{ csrf_token('user_ban' ~ user.id) }}">
 													<button type="submit" class="btn  btn-warning btn-sm waves-effect waves-light" style="display: flex; align-items: center; ">
 														
 															<i class='bx bxs-hand' style="margin-left: 8px;"></i>
@@ -122,6 +123,7 @@
 
 											<td>
 												<form action="{{ path('user_unban', {'id': user.id}) }}" method="POST">
+													<input type="hidden" name="_token" value="{{ csrf_token('user_unban' ~ user.id) }}">
 													<button type="submit" class="btn btn-success btn-sm waves-effect waves-light" style="display: flex; align-items: center;">
 
 														
@@ -132,6 +134,7 @@
 											</td>
 											<td>
 												<form action="{{ path('user_archive', {'id': user.id}) }}" method="POST">
+													<input type="hidden" name="_token" value="{{ csrf_token('user_archive' ~ user.id) }}">
 													<button type="submit" class="btn btn-danger btn-sm waves-effect waves-light" style="display: flex; align-items: center;">
 
 
@@ -141,6 +144,7 @@
 											</td>
 											<td>
 												<form action="{{ path('user_unarchive', {'id': user.id}) }}" method="POST">
+													<input type="hidden" name="_token" value="{{ csrf_token('user_unarchive' ~ user.id) }}">
 													<button type="submit" class="btn btn-primary btn-sm waves-effect waves-light" style="display: flex; align-items: center;">
 
 														<i class='bx bxs-archive-out' style="margin-left: 8px;"></i>

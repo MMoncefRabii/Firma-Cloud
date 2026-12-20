@@ -100,8 +100,8 @@ public function editRevenus(Request $request, Revenus $revenu, EntityManagerInte
         'form' => $form->createView(),
     ]);
 }
-#[Route('/revenu/{id}/delete', name: 'revenu_delete')]
-public function deleteRevenu($id, EntityManagerInterface $entityManager): Response
+#[Route('/revenu/{id}/delete', name: 'revenu_delete', methods: ['DELETE'])]
+public function deleteRevenu(Request $request, $id, EntityManagerInterface $entityManager): Response
 {
     $revenu = $entityManager->getRepository(Revenus::class)->find($id);
 
@@ -109,6 +109,10 @@ public function deleteRevenu($id, EntityManagerInterface $entityManager): Respon
         throw $this->createNotFoundException('Le revenu demandé n\'existe pas.');
     }
     $this->denyAccessUnlessGranted('OWNER', $revenu);
+
+    if (!$this->isCsrfTokenValid('delete'.$revenu->getId(), $request->getPayload()->getString('_token'))) {
+        throw $this->createAccessDeniedException('Invalid CSRF token.');
+    }
 
     $entityManager->remove($revenu);
     $entityManager->flush();

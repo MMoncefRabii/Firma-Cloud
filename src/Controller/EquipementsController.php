@@ -250,10 +250,14 @@ private function handleImageUpload($imageFile, KernelInterface $kernel): ?string
 
 
 // suppresion d'une equipement
-#[Route('/{id}/delete', name: 'app_equipements_delete')]
+#[Route('/{id}/delete', name: 'app_equipements_delete', methods: ['DELETE'])]
 public function delete(Request $request, Equipements $equipement, EntityManagerInterface $entityManager, KernelInterface $kernel): Response
 {
     $this->denyAccessUnlessGranted('OWNER', $equipement);
+    if (!$this->isCsrfTokenValid('delete'.$equipement->getId(), $request->getPayload()->getString('_token'))) {
+        throw $this->createAccessDeniedException('Invalid CSRF token.');
+    }
+
     // Récupérer toutes les réservations associées à cet équipement
     $reservationRepository = $entityManager->getRepository(Reservations::class);
     $reservations = $reservationRepository->findBy(['equipement' => $equipement]);

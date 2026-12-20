@@ -137,8 +137,8 @@ final class RessourcesController extends AbstractController
             'form' => $form->createView(),
         ]);
     }
-    #[Route('/ressources/{id}/delete', name: 'delete_ressources')]
-    public function deleteRessources($id, EntityManagerInterface $entityManager): Response
+    #[Route('/ressources/{id}/delete', name: 'delete_ressources', methods: ['DELETE'])]
+    public function deleteRessources(Request $request, $id, EntityManagerInterface $entityManager): Response
     {
         $ressource = $entityManager->getRepository(Ressources::class)->find($id);
 
@@ -146,6 +146,10 @@ final class RessourcesController extends AbstractController
             throw $this->createNotFoundException('La ressource demandée n\'existe pas.');
         }
         $this->denyAccessUnlessGranted('OWNER', $ressource);
+
+        if (!$this->isCsrfTokenValid('delete'.$ressource->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
 
         // Stocker le typeRessource avant suppression pour la redirection aprés
         $typeRessource = $ressource->getTypeRessource();

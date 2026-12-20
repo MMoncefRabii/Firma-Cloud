@@ -315,7 +315,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Res
     }
 
     #[Route('/accept/{id}', name: 'reservation_accept', methods: ['POST'])]
-    public function acceptReservation($id, EntityManagerInterface $entityManager, ValidatorInterface $validator): Response
+    public function acceptReservation(Request $request, $id, EntityManagerInterface $entityManager, ValidatorInterface $validator): Response
     {
         $reservationRepository = $entityManager->getRepository(Reservations::class);
         // Récupérer la réservation et l'équipement associés
@@ -326,6 +326,10 @@ public function new(Request $request, EntityManagerInterface $entityManager, Res
             throw $this->createNotFoundException('Reservation not found.');
         }
         $this->denyAccessUnlessGranted('EQUIPMENT_OWNER', $reservation);
+
+        if (!$this->isCsrfTokenValid('reservation_accept'.$reservation->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
 
         // Récupérer l'équipement associé à la réservation
         $equipment = $reservation->getEquipement();
@@ -373,7 +377,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Res
         return $this->redirectToRoute('app_reservations_index');
     }
 #[Route('/reject/{id}', name: 'reservation_reject', methods: ['POST'])]
-public function rejectReservation($id, EntityManagerInterface $entityManager): Response
+public function rejectReservation(Request $request, $id, EntityManagerInterface $entityManager): Response
 {
     $reservationRepository = $entityManager->getRepository(Reservations::class);
     
@@ -384,6 +388,10 @@ public function rejectReservation($id, EntityManagerInterface $entityManager): R
         throw $this->createNotFoundException('Reservation not found.');
     }
     $this->denyAccessUnlessGranted('EQUIPMENT_OWNER', $reservation);
+
+    if (!$this->isCsrfTokenValid('reservation_reject'.$reservation->getId(), $request->getPayload()->getString('_token'))) {
+        throw $this->createAccessDeniedException('Invalid CSRF token.');
+    }
 
     // Récupérer l'équipement associé
     $equipment = $reservation->getEquipement();
@@ -410,7 +418,7 @@ public function rejectReservation($id, EntityManagerInterface $entityManager): R
     return $this->redirectToRoute('app_reservations_index');
 }
 #[Route('/cancel/{id}', name: 'reservation_cancel', methods: ['POST'])]
-public function cancelReservation($id, EntityManagerInterface $entityManager, Security $security): Response
+public function cancelReservation(Request $request, $id, EntityManagerInterface $entityManager, Security $security): Response
 {
     $reservationRepository = $entityManager->getRepository(Reservations::class);
     
@@ -427,6 +435,10 @@ public function cancelReservation($id, EntityManagerInterface $entityManager, Se
     if (!$user || $reservation->getUser() !== $user) {
         $this->addFlash('error', 'Vous ne pouvez annuler que vos propres réservations.');
         return $this->redirectToRoute('app_reservations_index');
+    }
+
+    if (!$this->isCsrfTokenValid('reservation_cancel'.$reservation->getId(), $request->getPayload()->getString('_token'))) {
+        throw $this->createAccessDeniedException('Invalid CSRF token.');
     }
 
     // Update the reservation status

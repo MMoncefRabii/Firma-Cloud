@@ -103,8 +103,8 @@
                               <a>
                                 <form action="{{ path('delete_ressources', { 'id': ressource.id }) }}" method="post" onsubmit="return confirm('Voulez-vous vraiment supprimer cette ressource ?');" style="display: inline;">
                                   <!--token pour sécurité-->
-                                  <input type="hidden" name="_method" value="DELETE"
-                                  {{ csrf_token('delete' ~ ressource.id)|raw }} >
+                                  <input type="hidden" name="_method" value="DELETE">
+                                  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ ressource.id) }}">
                                   <button type="submit" class="btn btn-outline-danger waves-effect waves-light">
                                       Supprimer
                                       <span class="btn-label-right">

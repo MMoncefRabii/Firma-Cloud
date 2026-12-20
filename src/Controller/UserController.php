@@ -222,8 +222,12 @@ final class UserController extends AbstractController
     
 
     #[Route('/user/admin/{id}/archive', name: 'user_archive', methods: ['POST'])]
-    public function archive(User $user, EntityManagerInterface $em): Response
+    public function archive(Request $request, User $user, EntityManagerInterface $em): Response
     {
+        if (!$this->isCsrfTokenValid('user_archive'.$user->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         // Cambiamos a una actualización en lugar de eliminación
         $user->setAccountStatus(AccountStatus::ARCHIVED);
         $user->setIsOnline(false);
@@ -233,8 +237,12 @@ final class UserController extends AbstractController
     }
 
     #[Route('/user/admin/{id}/unarchive', name: 'user_unarchive', methods: ['POST'])]
-    public function unArchive(User $user, EntityManagerInterface $em): Response
+    public function unArchive(Request $request, User $user, EntityManagerInterface $em): Response
     {
+        if (!$this->isCsrfTokenValid('user_unarchive'.$user->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
          // Verificar si el usuario existe
          if (!$user) {
             throw $this->createNotFoundException('Utilisateur introuvableo');
@@ -252,8 +260,12 @@ final class UserController extends AbstractController
     }
 
     #[Route('/user/admin/{id}/ban', name: 'user_ban', methods: ['POST'])]
-    public function bannUser(User $user, EntityManagerInterface $em): Response
+    public function bannUser(Request $request, User $user, EntityManagerInterface $em): Response
     {
+        if (!$this->isCsrfTokenValid('user_ban'.$user->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         // Asumimos que $user es un objeto de tipo User que ya has recuperado a través de la inyección de dependencias o un método.
 
         // Establecer el estado de baneo
@@ -269,8 +281,12 @@ final class UserController extends AbstractController
     }
 
     #[Route('/user/admin/{id}/unban', name: 'user_unban', methods: ['POST'])]
-    public function desbloquearCuenta(User $user, EntityManagerInterface $em): Response
+    public function desbloquearCuenta(Request $request, User $user, EntityManagerInterface $em): Response
     {
+        if (!$this->isCsrfTokenValid('user_unban'.$user->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         // Verificar si el usuario existe
         if (!$user) {
             throw $this->createNotFoundException('Usuario no encontrado');

@@ -67,7 +67,7 @@
 
   {% if reservation.status.value == 'en attente' or reservation.status.value == 'accepté' %}
     <form action="{{ path('reservation_cancel', { 'id': reservation.id }) }}" method="post" onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
-      <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
+      <input type="hidden" name="_token" value="{{ csrf_token('reservation_cancel' ~ reservation.id) }}">
       <button type="submit" class="btn btn-danger btn-sm">Annuler</button>
     </form>
   {% endif %}
