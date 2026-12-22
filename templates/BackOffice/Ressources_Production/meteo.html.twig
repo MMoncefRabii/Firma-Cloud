@@ -49,7 +49,11 @@
             </div>
 
             <!-- Weather Display Card -->
-            {% if weather is defined %}
+            {% if weatherUnavailable|default(false) %}
+                <div class="alert alert-warning mt-4" role="alert">
+                    Les données météo sont temporairement indisponibles. Veuillez réessayer plus tard.
+                </div>
+            {% elseif weather is defined %}
                 <div class="card shadow mt-4"> <!-- Add margin-top -->
                     <div class="card-body text-center">
                         <h4 class="header-title mb-4">Météo de {{ city }}</h4>

@@ -72,7 +72,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Ker
         $equipement->setIdUserP($user);
         // Handle image upload
         $imageFile = $form->get('imageFile')->getData();
-        $imagePath = $this->handleImageUpload($imageFile, $kernel);
+        $imagePath = $this->handleImageUpload($imageFile, $kernel, $logger);
 
         if ($imagePath) {
             $equipement->setImagePath($imagePath);
@@ -112,7 +112,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Ker
 
 // fonction d'upload d'un equipements
 
-private function handleImageUpload($imageFile, KernelInterface $kernel): ?string
+private function handleImageUpload($imageFile, KernelInterface $kernel, LoggerInterface $logger): ?string
 {
     if (!$imageFile) {
         return null; // No file provided
@@ -136,7 +136,7 @@ private function handleImageUpload($imageFile, KernelInterface $kernel): ?string
         // Return the relative path to the uploaded image
         return '/uploads/equipements/' . $newFilename;
     } catch (FileException $e) {
-        // Log the exception or handle the error
+        $logger->error('Equipment image upload failed.', ['exception' => $e]);
         return null;
     }
 }
@@ -181,7 +181,7 @@ private function handleImageUpload($imageFile, KernelInterface $kernel): ?string
                     $imageFile->move($uploadsDirectory, $newFilename);
                     $equipement->setImagePath('/uploads/equipements/' . $newFilename);
                 } catch (FileException $e) {
-                    $logger->error('Image upload failed: ' . $e->getMessage());
+                    $logger->error('Image upload failed.', ['exception' => $e]);
                     $this->addFlash('error', 'Image upload failed. Please try again.');
                     return $this->render('equipements/edit.html.twig', [
                         'equipement' => $equipement,

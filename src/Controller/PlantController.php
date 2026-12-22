@@ -5,15 +5,19 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Form\PlantImageType;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpClient\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[IsGranted('ROLE_USER')]
 class PlantController extends AbstractController
 {
     public function __construct(
+        private readonly HttpClientInterface $httpClient,
         #[Autowire('%env(PLANT_API_KEY)%')]
         private readonly string $plantApiKey,
     ) {
@@ -21,7 +25,7 @@ class PlantController extends AbstractController
 
     #[Route("/plant/disease-detection", name:"plant_disease_detection")]
      
-    public function diseaseDetection(Request $request): Response
+    public function diseaseDetection(Request $request, LoggerInterface $logger): Response
     {
         $form = $this->createForm(PlantImageType::class);
         $form->handleRequest($request);
@@ -31,7 +35,7 @@ class PlantController extends AbstractController
 
             if ($imageFile) {
                 // Call the Plant.id API
-                $apiResponse = $this->callPlantIdApi($imageFile);
+                $apiResponse = $this->callPlantIdApi($imageFile, $logger);
 
                 // Process the API response
                 return $this->render('BackOffice/Ressources_Production/Ressources/PlantAPI/result.html.twig', [
@@ -45,13 +49,24 @@ class PlantController extends AbstractController
         ]);
     }
 
-    private function callPlantIdApi($imageFile): array
+    private function callPlantIdApi($imageFile, LoggerInterface $logger): array
     {
-        $client = HttpClient::create();
-        $imageContent = base64_encode(file_get_contents($imageFile->getPathname()));
+        if (trim($this->plantApiKey) === '' || str_contains($this->plantApiKey, 'CHANGE_ME')) {
+            $logger->error('Plant identification API configuration is missing or invalid.');
+
+            return ['error' => 'Plant identification is temporarily unavailable. Please try again later.'];
+        }
+
+        $contents = file_get_contents($imageFile->getPathname());
+        if ($contents === false) {
+            $logger->error('Plant identification image could not be read.');
+
+            return ['error' => 'The uploaded image could not be processed.'];
+        }
+        $imageContent = base64_encode($contents);
 
         try {
-            $response = $client->request('POST', 'https://api.plant.id/v2/identify', [
+            $response = $this->httpClient->request('POST', 'https://api.plant.id/v2/identify', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                 ],
@@ -61,12 +76,17 @@ class PlantController extends AbstractController
                     'plant_details' => ['common_names', 'url', 'wiki_description', 'disease'],
                     "suggestions_count"=> 10,
                 ],
+                'timeout' => 10,
+                'max_duration' => 20,
             ]);
 
             return $response->toArray();
-        } catch (\Exception $e) {
+        } catch (HttpExceptionInterface|TransportExceptionInterface|\JsonException $exception) {
+            $logger->error('Plant detection service request failed.', [
+                'exception_class' => $exception::class,
+            ]);
             return [
-                'error' => 'Unable to connect to the plant detection service. Please try again later.',
+                'error' => 'Plant identification is temporarily unavailable. Please try again later.',
             ];
         }
     }

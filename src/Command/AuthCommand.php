@@ -22,11 +22,11 @@ class AuthCommand extends Command
     {
         unset($_input);
         try {
-            $data = $this->authService->fetchData();
-            $output->writeln("Respuesta: " . $data);
+            $this->authService->fetchData();
+            $output->writeln('OAuth provider request completed.');
             return Command::SUCCESS;
-        } catch (\Exception $e) {
-            $output->writeln("Error: " . $e->getMessage());
+        } catch (\Throwable) {
+            $output->writeln('<error>OAuth provider request failed.</error>');
             return Command::FAILURE;
         }
     }

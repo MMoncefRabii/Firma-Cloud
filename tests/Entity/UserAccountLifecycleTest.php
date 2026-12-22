@@ -65,15 +65,24 @@ final class UserAccountLifecycleTest extends TestCase
         $checker = new AccountStatusUserChecker();
         $activeUser = new User();
         $checker->checkPreAuth($activeUser);
+        $checker->checkPostAuth($activeUser);
 
-        foreach ([AccountStatus::BANNED, AccountStatus::ARCHIVED, AccountStatus::DELETED] as $status) {
+        $blockedStatuses = [
+            [AccountStatus::BANNED, 'Your account has been suspended.'],
+            [AccountStatus::ARCHIVED, 'Your account is archived. Request a restoration link to recover it.'],
+            [AccountStatus::DELETED, 'This account has been permanently deleted.'],
+        ];
+
+        foreach ($blockedStatuses as [$status, $expectedMessage]) {
             $user = (new User())->setAccountStatus($status);
 
-            try {
-                $checker->checkPreAuth($user);
-                self::fail(sprintf('Expected %s accounts to be blocked.', $status->value));
-            } catch (CustomUserMessageAuthenticationException $exception) {
-                self::assertNotSame('', $exception->getMessage());
+            foreach (['checkPreAuth', 'checkPostAuth'] as $check) {
+                try {
+                    $checker->$check($user);
+                    self::fail(sprintf('Expected %s accounts to be blocked by %s.', $status->value, $check));
+                } catch (CustomUserMessageAuthenticationException $exception) {
+                    self::assertSame($expectedMessage, $exception->getMessage());
+                }
             }
         }
     }

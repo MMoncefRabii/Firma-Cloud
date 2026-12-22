@@ -3,8 +3,11 @@
 namespace App\Tests\Security\Voter;
 
 use App\Entity\Depenses;
+use App\Entity\Commande;
+use App\Entity\CommandeProduit;
 use App\Entity\Equipements;
 use App\Entity\Productions;
+use App\Entity\Produit;
 use App\Entity\Project;
 use App\Entity\Reservations;
 use App\Entity\Ressources;
@@ -65,6 +68,23 @@ final class OwnerVoterTest extends TestCase
         $resource = (new Ressources())->setIdUser($this->user());
 
         self::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote($admin, $resource));
+    }
+
+    public function testProductAndOrderCrudFollowsSellerAndBuyerOwnership(): void
+    {
+        $buyer = $this->user();
+        $seller = $this->user();
+        $otherUser = $this->user();
+        $product = (new Produit())->setIdVendeur($seller);
+        $order = (new Commande())->setIdAcheteur($buyer);
+        $orderProduct = (new CommandeProduit())->setIdCommande($order);
+
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote($seller, $product));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote($buyer, $product));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote($buyer, $order));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote($otherUser, $order));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote($buyer, $orderProduct));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote($seller, $orderProduct));
     }
 
     private function user(array $roles = []): User

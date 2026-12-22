@@ -18,6 +18,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Mailer\MailerInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
+use Psr\Log\LoggerInterface;
 
 final class AccountLifecycleController extends AbstractController
 {
@@ -64,7 +65,8 @@ final class AccountLifecycleController extends AbstractController
         UserRepository $userRepository,
         ResetPasswordHelperInterface $resetPasswordHelper,
         MailerInterface $mailer,
-        CsrfTokenManagerInterface $csrfTokenManager
+        CsrfTokenManagerInterface $csrfTokenManager,
+        LoggerInterface $logger,
     ): Response {
         if ($request->isMethod('POST')) {
             $token = $request->request->get('_token');
@@ -84,7 +86,14 @@ final class AccountLifecycleController extends AbstractController
                             ->subject('Restore your Firma account')
                             ->htmlTemplate('account/restore_email.html.twig')
                             ->context(['resetToken' => $resetToken]);
-                        $mailer->send($emailMessage);
+                        try {
+                            $mailer->send($emailMessage);
+                        } catch (\Throwable $exception) {
+                            $logger->error('Account restoration email could not be queued.', [
+                                'user_id' => $user->getId(),
+                                'exception_class' => $exception::class,
+                            ]);
+                        }
                     } catch (ResetPasswordExceptionInterface) {
                         // Keep the response indistinguishable when a token cannot be issued.
                     }

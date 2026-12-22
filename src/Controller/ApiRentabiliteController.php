@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Psr\Log\LoggerInterface;
 
 #[IsGranted('ROLE_ADMIN')]
 final class ApiRentabiliteController extends AbstractController
@@ -24,7 +25,8 @@ final class ApiRentabiliteController extends AbstractController
     #[Route('/api/rentabilite/total', name: 'app_api_rentabilite_agri')]
     public function generateRentabilitePdf(
         RevenusRepository $revenusRepo,
-        DepensesRepository $depensesRepo
+        DepensesRepository $depensesRepo,
+        LoggerInterface $logger,
     ): Response {
         // Récupérer les revenus et les dépenses
         $revenus = $revenusRepo->findAll();
@@ -65,11 +67,14 @@ final class ApiRentabiliteController extends AbstractController
         // Encoder le logo en Base64
         $logoPath = $this->getParameter('kernel.project_dir') . '/public/assets/images/logo-dark.png';
     
-        if (!file_exists($logoPath)) {
-            throw new \Exception("Le fichier du logo est introuvable à l'emplacement : " . $logoPath);
+        $logoContents = @file_get_contents($logoPath);
+        if ($logoContents === false) {
+            $logger->error('Profitability PDF logo could not be read.');
+
+            return new Response('Unable to generate the PDF right now.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
-    
-        $logoData = base64_encode(file_get_contents($logoPath));
+
+        $logoData = base64_encode($logoContents);
         $logoSrc = 'data:image/png;base64,' . $logoData;
     
         // Générer le contenu du PDF avec Twig
@@ -82,15 +87,23 @@ final class ApiRentabiliteController extends AbstractController
         ]);
     
         // Générer le PDF avec Dompdf
-        $pdfOptions = new Options();
-        $pdfOptions->set('defaultFont', 'Arial');
-        $dompdf = new Dompdf($pdfOptions);
-        $dompdf->loadHtml($html);
-        $dompdf->setPaper('A4', 'portrait');
-        $dompdf->render();
+        try {
+            $pdfOptions = new Options();
+            $pdfOptions->set('defaultFont', 'Arial');
+            $pdfOptions->setIsRemoteEnabled(false);
+            $dompdf = new Dompdf($pdfOptions);
+            $dompdf->loadHtml($html);
+            $dompdf->setPaper('A4', 'portrait');
+            $dompdf->render();
+            $pdfOutput = $dompdf->output();
+        } catch (\Throwable $exception) {
+            $logger->error('Profitability PDF generation failed.', ['exception_class' => $exception::class]);
+
+            return new Response('Unable to generate the PDF right now.', Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     
         // Retourner la réponse PDF
-        return new Response($dompdf->output(), 200, [
+        return new Response($pdfOutput, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="rentabilite.pdf"',
         ]);

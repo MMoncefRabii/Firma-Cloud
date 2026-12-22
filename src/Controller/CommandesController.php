@@ -205,7 +205,7 @@ final class CommandesController extends AbstractController
                 $notificationService->notifyVendeurStockEpuise($produit);
             } catch (\Throwable $exception) {
                 $logger->error('Failed to send a product stock notification after checkout.', [
-                    'exception' => $exception,
+                    'exception_class' => $exception::class,
                     'productId' => $produit->getId(),
                 ]);
                 $notificationWarnings[] = sprintf(

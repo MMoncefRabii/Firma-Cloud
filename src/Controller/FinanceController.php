@@ -12,6 +12,7 @@ use App\Repository\DepensesRepository;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Psr\Log\LoggerInterface;
 
 
 
@@ -30,7 +31,8 @@ final class FinanceController extends AbstractController
     public function generatePdf(
         ProductionsRepository $productionRepo, 
         DepensesRepository $depenseRepo, 
-        RevenusRepository $revenuRepo
+        RevenusRepository $revenuRepo,
+        LoggerInterface $logger,
     ): Response 
     {
         // Récupérer toutes les productions
@@ -45,11 +47,14 @@ final class FinanceController extends AbstractController
         // Encoder le logo en Base64
         $logoPath = $this->getParameter('kernel.project_dir') . '/public/assets/images/logo-dark.png';
 
-        if (!file_exists($logoPath)) {
-            throw new \Exception("Le fichier du logo est introuvable à l'emplacement : " . $logoPath);
+        $logoContents = @file_get_contents($logoPath);
+        if ($logoContents === false) {
+            $logger->error('Finance PDF logo could not be read.');
+
+            return new Response('Unable to generate the PDF right now.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
-        
-        $logoData = base64_encode(file_get_contents($logoPath));
+
+        $logoData = base64_encode($logoContents);
         $logoSrc = 'data:image/png;base64,' . $logoData;
         
     
@@ -60,14 +65,22 @@ final class FinanceController extends AbstractController
         ]);
     
         // Générer le PDF avec Dompdf
-        $pdfOptions = new Options();
-        $pdfOptions->set('defaultFont', 'Arial');
-        $dompdf = new Dompdf($pdfOptions);
-        $dompdf->loadHtml($html);
-        $dompdf->setPaper('A4', 'portrait');
-        $dompdf->render();
-    
-        return new Response($dompdf->output(), 200, [
+        try {
+            $pdfOptions = new Options();
+            $pdfOptions->set('defaultFont', 'Arial');
+            $pdfOptions->setIsRemoteEnabled(false);
+            $dompdf = new Dompdf($pdfOptions);
+            $dompdf->loadHtml($html);
+            $dompdf->setPaper('A4', 'portrait');
+            $dompdf->render();
+            $pdfOutput = $dompdf->output();
+        } catch (\Throwable $exception) {
+            $logger->error('Finance PDF generation failed.', ['exception_class' => $exception::class]);
+
+            return new Response('Unable to generate the PDF right now.', Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        return new Response($pdfOutput, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="finance.pdf"',
         ]);

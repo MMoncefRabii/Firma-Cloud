@@ -6,13 +6,18 @@ use App\Entity\Produit;
 use Symfony\Component\Mime\Email;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use Psr\Log\LoggerInterface;
 
 class NotificationService
 {
     private $mailer;
     private $entityManager;
 
-    public function __construct(MailerInterface $mailer, EntityManagerInterface $entityManager)
+    public function __construct(
+        MailerInterface $mailer,
+        EntityManagerInterface $entityManager,
+        private readonly LoggerInterface $logger,
+    )
     {
         $this->mailer = $mailer;
         $this->entityManager = $entityManager;
@@ -29,21 +34,27 @@ class NotificationService
                 ->subject('Rupture de stock pour le produit ' . $produit->getNomProduit())
                 ->text('Le produit ' . $produit->getNomProduit() . ' est en rupture de stock. Veuillez mettre à jour la quantité.');
 
-            $this->mailer->send($email);
+            try {
+                $this->mailer->send($email);
+            } catch (\Throwable $exception) {
+                $this->logger->error('Product stock notification could not be queued.', [
+                    'product_id' => $produit->getId(),
+                    'exception_class' => $exception::class,
+                ]);
+
+                throw $exception;
+            }
         }
     }
-    // Exemple dans un contrôleur ou service
-public function updateProductQuantity(Produit $produit, int $newQuantity, EntityManagerInterface $entityManager, NotificationService $notificationService): void
-{
-    $produit->setQuantiteProduit($newQuantity);
+    public function updateProductQuantity(Produit $produit, int $newQuantity, EntityManagerInterface $entityManager): void
+    {
+        $produit->setQuantiteProduit($newQuantity);
+        $entityManager->flush();
 
-    // Vérifier si la quantité est épuisée
-    if ($newQuantity <= 0) {
-        $notificationService->notifyVendeurStockEpuise($produit);
+        if ($newQuantity <= 0) {
+            $this->notifyVendeurStockEpuise($produit);
+        }
     }
-
-    $entityManager->flush();
-}
 
     
 }

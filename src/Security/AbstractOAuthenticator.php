@@ -26,6 +26,8 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 abstract class AbstractOAuthenticator extends OAuth2Authenticator
 {
@@ -37,7 +39,12 @@ abstract class AbstractOAuthenticator extends OAuth2Authenticator
         private readonly ClientRegistry $clientRegistry,
         private readonly RouterInterface $router,
         private readonly UserRepository $repository,
-        private readonly OauthRegistrationService $registrationService
+        private readonly OauthRegistrationService $registrationService,
+        #[Autowire('%env(OAUTH_GOOGLE_CLIENT_ID)%')]
+        private readonly string $googleClientId,
+        #[Autowire('%env(OAUTH_GOOGLE_CLIENT_SECRET)%')]
+        private readonly string $googleClientSecret,
+        private readonly LoggerInterface $logger,
     ) {}
     public function supports(Request $request): ?bool
     {
@@ -63,6 +70,10 @@ abstract class AbstractOAuthenticator extends OAuth2Authenticator
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
         $errorMessage = $exception->getMessage();
+        $this->logger->warning('OAuth authentication failed.', [
+            'provider' => $this->serviceName,
+            'exception_class' => $exception::class,
+        ]);
         if ($request->hasSession()) {
             $request->getSession()->set(SecurityRequestAttributes::AUTHENTICATION_ERROR, $exception);
         }
@@ -87,8 +98,28 @@ abstract class AbstractOAuthenticator extends OAuth2Authenticator
 
 public function authenticate(Request $request): SelfValidatingPassport
 {
-    $credentials = $this->fetchAccessToken($this->getClient());
-    $resourceOwner = $this->getRessourcesOwnerFromCredentials($credentials);
+    if (
+        trim($this->googleClientId) === ''
+        || trim($this->googleClientSecret) === ''
+        || str_contains($this->googleClientId, 'CHANGE_ME')
+        || str_contains($this->googleClientSecret, 'CHANGE_ME')
+    ) {
+        $this->logger->error('OAuth provider configuration is missing or invalid.', ['provider' => $this->serviceName]);
+        throw new CustomUserMessageAuthenticationException('Sign-in is temporarily unavailable. Please try again later.');
+    }
+
+    try {
+        $credentials = $this->fetchAccessToken($this->getClient());
+        $resourceOwner = $this->getRessourcesOwnerFromCredentials($credentials);
+    } catch (\Throwable $exception) {
+        $this->logger->error('OAuth provider request failed.', [
+            'provider' => $this->serviceName,
+            'exception_class' => $exception::class,
+        ]);
+
+        throw new CustomUserMessageAuthenticationException('Sign-in is temporarily unavailable. Please try again later.');
+    }
+
     $user = $this->getUserFromRessourceOwner($resourceOwner, $this->repository);
 
     if (null === $user) {

@@ -42,6 +42,31 @@ final class AccessControlTest extends WebTestCase
         self::assertSame('ROLE_USER', $checkAuthAttributes[0]->newInstance()->attribute);
     }
 
+    public function testAdministrativeAndUserActionsKeepTheirRoleRestrictions(): void
+    {
+        $adminActions = [
+            [\App\Controller\UserController::class, 'userList'],
+            [\App\Controller\UserController::class, 'bannUser'],
+            [\App\Controller\DashboardPageController::class, 'commande'],
+        ];
+
+        foreach ($adminActions as [$controller, $method]) {
+            $attributes = (new \ReflectionMethod($controller, $method))->getAttributes(IsGranted::class);
+            self::assertCount(1, $attributes, sprintf('%s::%s must declare a role.', $controller, $method));
+            self::assertSame('ROLE_ADMIN', $attributes[0]->newInstance()->attribute);
+        }
+
+        $productAdd = new \ReflectionMethod(\App\Controller\ProduitsController::class, 'add');
+        $attributes = $productAdd->getAttributes(IsGranted::class);
+        self::assertCount(1, $attributes);
+        self::assertSame('ROLE_USER', $attributes[0]->newInstance()->attribute);
+
+        $reservationController = new \ReflectionClass(\App\Controller\ReservationsController::class);
+        $attributes = $reservationController->getAttributes(IsGranted::class);
+        self::assertCount(1, $attributes);
+        self::assertSame('ROLE_USER', $attributes[0]->newInstance()->attribute);
+    }
+
     public function testLoginAndErrorPagesArePublic(): void
     {
         $client = static::createClient();

@@ -75,3 +75,18 @@ services:
         arguments:
             $mailer: '@mailer'
             $entityManager: '@doctrine.orm.entity_manager'        
+
+    App\DependencyInjection\EnvVarProcessor\MailerDsnProcessor:
+        tags:
+            - { name: container.env_var_processor }
+
+    app.oauth_http_client:
+        class: GuzzleHttp\Client
+        factory: ['App\Service\OAuthHttpClientFactory', 'create']
+
+    App\Service\TimeoutSmtpTransportFactory:
+        arguments:
+            $smtpFactory: '@mailer.transport_factory.smtp'
+            $gmailFactory: '@mailer.transport_factory.gmail'
+        tags:
+            - { name: mailer.transport_factory, priority: 100 }

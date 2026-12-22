@@ -4,6 +4,7 @@ namespace App\Controller;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Service\WeatherService;
 use App\Service\OpenWeatherService;
+use App\Service\ExternalServiceException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,28 +27,30 @@ class WeatherController extends AbstractController
             throw $this->createAccessDeniedException('You must be logged in to view the forecast.');
         }
 
-        return $this->json($this->openWeatherService->getForecast('Tunis'));
+        try {
+            return $this->json($this->openWeatherService->getForecast('Tunis'));
+        } catch (ExternalServiceException) {
+            return $this->json(['error' => 'Weather data is temporarily unavailable.'], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
     }
 
     #[Route('/weather', name: 'weather_show')]
     public function showWeather(Request $request): Response
     {
-        // Get the selected city from the request
-        $city = $request->query->get('city', 'Tunis');
-        $weatherData = $this->weatherService->getWeather($city);
-    
-        // Log the API response for debugging
-        error_log(print_r($weatherData, true));
-    
-        // Check if the API response contains the expected data
-        if (!isset($weatherData['weather']) || !is_array($weatherData['weather']) || empty($weatherData['weather'])) {
-            $weatherCondition = 'Unknown'; // Default to unknown if data is missing
-        } else {
-            $weatherCondition = $weatherData['weather'][0]['main']; // Example: "Rain"
+        $cityValue = $request->query->get('city', 'Tunis');
+        $city = is_string($cityValue) && trim($cityValue) !== '' ? trim($cityValue) : 'Tunis';
+
+        try {
+            $weatherData = $this->weatherService->getWeather($city);
+        } catch (ExternalServiceException) {
+            return $this->render(
+                'BackOffice/Ressources_Production/meteo.html.twig',
+                ['city' => $city, 'weatherUnavailable' => true],
+                new Response(status: Response::HTTP_SERVICE_UNAVAILABLE),
+            );
         }
-    
-        // Log the weather condition for debugging
-        error_log("Weather Condition: " . $weatherCondition);
+
+        $weatherCondition = $weatherData['current']['condition']['text'] ?? 'Unknown';
     
         // Mapping weather conditions to images
         $weatherImages = [
@@ -101,11 +104,8 @@ class WeatherController extends AbstractController
             'Unknown' => 'Clear.jpg', // Fallback for unknown conditions
         ];
     
-        // Get corresponding image, or default if not found
-        $weatherImage = $weatherImages[$weatherCondition] ?? 'Clear.jpg';
-    
-        // Log the selected image for debugging
-        error_log("Selected Image: " . $weatherImage);
+        $weatherImagesByCondition = array_change_key_case($weatherImages, CASE_LOWER);
+        $weatherImage = $weatherImagesByCondition[strtolower($weatherCondition)] ?? 'Clear.jpg';
     
         return $this->render('BackOffice/Ressources_Production/meteo.html.twig', [
             'city' => $city,

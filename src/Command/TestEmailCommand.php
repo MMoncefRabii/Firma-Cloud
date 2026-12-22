@@ -8,6 +8,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Psr\Log\LoggerInterface;
 
 #[AsCommand(
     name: 'app:test-email',
@@ -17,7 +18,7 @@ class TestEmailCommand extends Command
 {
     private $mailer;
 
-    public function __construct(MailerInterface $mailer)
+    public function __construct(MailerInterface $mailer, private readonly LoggerInterface $logger)
     {
         $this->mailer = $mailer;
 
@@ -33,7 +34,14 @@ class TestEmailCommand extends Command
             ->subject('Test Email')
             ->text('This is a test email.');
 
-        $this->mailer->send($email);
+        try {
+            $this->mailer->send($email);
+        } catch (\Throwable $exception) {
+            $this->logger->error('Test email could not be queued.', ['exception_class' => $exception::class]);
+            $output->writeln('<error>Test email could not be queued.</error>');
+
+            return Command::FAILURE;
+        }
 
         $output->writeln('Test email sent.');
 

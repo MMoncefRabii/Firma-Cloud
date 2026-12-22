@@ -15,6 +15,7 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Psr\Log\LoggerInterface;
 
 final class LoginController extends AbstractController
 {
@@ -69,14 +70,23 @@ final class LoginController extends AbstractController
     }
 
     #[Route("/user/oauth/connect/{service}", name: "auth_oauth_connect", methods: ['GET'])]
-    public function connectGoogle(string $service, ClientRegistry $clientRegistry): RedirectResponse
+    public function connectGoogle(string $service, ClientRegistry $clientRegistry, LoggerInterface $logger): Response
     {
         if (! in_array($service, array_keys(self::SCOPES), true)) {
             throw $this->createNotFoundException();
         }
-        return $clientRegistry
-            ->getClient('google')
-            ->redirect(self::SCOPES['google'], []);
+        try {
+            return $clientRegistry
+                ->getClient('google')
+                ->redirect(self::SCOPES['google'], []);
+        } catch (\Throwable $exception) {
+            $logger->error('OAuth authorization redirect could not be created.', [
+                'provider' => 'google',
+                'exception_class' => $exception::class,
+            ]);
+
+            return new Response('Sign-in is temporarily unavailable. Please try again later.', Response::HTTP_SERVICE_UNAVAILABLE);
+        }
     }
 
 

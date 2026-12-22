@@ -13,6 +13,7 @@ use App\Repository\CollaborateurRepository;
 use App\Repository\InfrastructuresRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\TaskRepository;
+use App\Service\ProjectService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -65,11 +66,14 @@ final class ProjectController extends AbstractController
 
         // Prepare data for Chart.js: count projects per date
         $completionData = [];
-        $completedProjects = 0;
 
         foreach ($projects as $project) {
-            // Get the completion date
-            $completionDate = $project->getEndDate()->format('Y-m-d');
+            $endDate = $project->getEndDate();
+            if ($endDate === null) {
+                continue;
+            }
+
+            $completionDate = $endDate->format('Y-m-d');
 
             // Count completed projects for each date
             if (!isset($completionData[$completionDate])) {
@@ -93,7 +97,7 @@ final class ProjectController extends AbstractController
     }
     
     #[Route("/project-completion", name:"project_completion")]
-    public function getProjectCompletion(EntityManagerInterface $em)
+    public function getProjectCompletion(EntityManagerInterface $em, ProjectService $projectService)
     {
         $criteria = [];
         if (!$this->isGranted('ROLE_ADMIN')) {
@@ -108,9 +112,14 @@ final class ProjectController extends AbstractController
         // Prepare data for Chart.js
         $completionData = [];
         foreach ($projects as $project) {
+            $endDate = $project->getEndDate();
+            if ($endDate === null) {
+                continue;
+            }
+
             $completionData[] = [
-                'date' => $project->getCompletionDate()->format('Y-m-d'), // Format as needed
-                'completion' => $project->getCompletionPercentage(), // 0 - 100% completion
+                'date' => $endDate->format('Y-m-d'),
+                'completion' => $projectService->calculateCompletionPercentage($project),
             ];
         }
 
@@ -126,6 +135,10 @@ final class ProjectController extends AbstractController
 
         $progressData = [];
         $totalTasks = count($tasks);
+        if ($totalTasks === 0) {
+            return new JsonResponse($progressData);
+        }
+
         $completedCount = 0;
 
         foreach ($tasks as $task) {

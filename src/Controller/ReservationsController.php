@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Stripe\StripeClient;
 use App\Entity\Equipements;
 use App\Entity\Notification;
 use App\Entity\Reservations;
@@ -21,18 +20,18 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use App\Service\ExternalServiceException;
+use App\Service\StripeCheckoutService;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 
 #[Route('/reservations')]
 #[IsGranted('ROLE_USER')]
 final class ReservationsController extends AbstractController
 {
-    private $gateway;
-    private $manager;
-    public function __construct(EntityManagerInterface $manager)
+    public function __construct(private readonly StripeCheckoutService $stripeCheckoutService)
     {
-        $this->manager = $manager;
-        $this->gateway = new StripeClient($_ENV['STRIPE_SECRETKEY']);
     }
     // doit trouver les reservation de son propre equipement implementation dans show details de ceci  selon le status de reservation 
     #[Route(name: 'app_reservations_index', methods: ['GET'])]
@@ -78,25 +77,17 @@ final class ReservationsController extends AbstractController
         }
         $this->denyAccessUnlessGranted('OWNER', $reservation);
     
-        $prixTotal = $reservation->getPrixTotal() * 100; // Stripe attend le montant en centimes
-    
-        $checkout = $this->gateway->checkout->sessions->create([
-            'line_items' => [[
-                "price_data" => [
-                    'currency' => $_ENV['STRIPE_CURRENCY'], // Assure-toi que c'est bien défini (ex: 'eur', 'usd')
-                    'product_data' => [
-                        'name' => 'Réservation #' . $reservation->getId(),
-                    ],
-                    'unit_amount' => $prixTotal, // ✅ Correction: Utiliser `unit_amount` au lieu de `amount_total`
-                ],
-                'quantity' => 1, // ✅ Correction: Mettre 1 comme quantité en entier
-            ]],
-            'mode' => 'payment',
-            'success_url' => 'http://127.0.0.1:8000/reservations/success/' . $id,  // Pass the reservation id
-            'cancel_url' => 'http://127.0.0.1:8000/reservations/cancelp?id=' . $id, 
-        ]);
-    
-        return $this->redirect($checkout->url); // ✅ Rediriger directement vers la page de paiement Stripe
+        try {
+            $checkoutUrl = $this->stripeCheckoutService->createCheckoutSession(
+                $reservation,
+                $this->generateUrl('app_reservations_success', ['id' => $id], UrlGeneratorInterface::ABSOLUTE_URL),
+                $this->generateUrl('app_reservations_cancel', ['id' => $id], UrlGeneratorInterface::ABSOLUTE_URL),
+            );
+        } catch (ExternalServiceException) {
+            return new Response('Payment is temporarily unavailable. Please try again later.', Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        return $this->redirect($checkoutUrl);
     }
 
    
@@ -129,7 +120,7 @@ public function cancel(): Response
 
 
 #[Route('/recu/{id}', name: 'app_reservations_recu')]
-public function generateRecuPdf(ReservationsRepository $reservationsRepository, int $id): Response
+public function generateRecuPdf(ReservationsRepository $reservationsRepository, int $id, LoggerInterface $logger): Response
 {
     $reservation = $reservationsRepository->find($id);
 
@@ -142,19 +133,25 @@ public function generateRecuPdf(ReservationsRepository $reservationsRepository, 
     $pdfOptions = new Options();
     $pdfOptions->set('defaultFont', 'Arial');
 
-    $dompdf = new Dompdf($pdfOptions);
+    $pdfOptions->setIsRemoteEnabled(false);
 
-    // Génération du contenu du reçu avec Twig
-    $html = $this->renderView('reservations/recu.html.twig', [
-        'reservation' => $reservation,
-    ]);
+    try {
+        $dompdf = new Dompdf($pdfOptions);
+        $html = $this->renderView('reservations/recu.html.twig', [
+            'reservation' => $reservation,
+        ]);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+        $pdfOutput = $dompdf->output();
+    } catch (\Throwable $exception) {
+        $logger->error('Reservation receipt PDF generation failed.', [
+            'reservation_id' => $reservation->getId(),
+            'exception_class' => $exception::class,
+        ]);
 
-    $dompdf->loadHtml($html);
-    $dompdf->setPaper('A4', 'portrait');
-    $dompdf->render();
-
-    // Capture le contenu du PDF
-    $pdfOutput = $dompdf->output();
+        return new Response('Unable to generate the PDF right now.', Response::HTTP_INTERNAL_SERVER_ERROR);
+    }
 
     // Retourner le PDF en réponse Symfony
     return new Response($pdfOutput, 200, [

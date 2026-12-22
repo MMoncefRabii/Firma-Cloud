@@ -9,6 +9,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Psr\Log\LoggerInterface;
 
 #[AsCommand(
     name: 'app:check-stock',
@@ -19,7 +20,11 @@ class CheckStockCommand extends Command
     private $entityManager;
     private $notificationService;
 
-    public function __construct(EntityManagerInterface $entityManager, NotificationService $notificationService)
+    public function __construct(
+        EntityManagerInterface $entityManager,
+        NotificationService $notificationService,
+        private readonly LoggerInterface $logger,
+    )
     {
         $this->entityManager = $entityManager;
         $this->notificationService = $notificationService;
@@ -34,8 +39,16 @@ class CheckStockCommand extends Command
 
         foreach ($produits as $produit) {
             if ($produit->getQuantiteProduit() <= 0) {
-                $this->notificationService->notifyVendeurStockEpuise($produit);
-                $output->writeln('Notification envoyée pour le produit : ' . $produit->getNomProduit());
+                try {
+                    $this->notificationService->notifyVendeurStockEpuise($produit);
+                    $output->writeln('Notification queued for product: ' . $produit->getId());
+                } catch (\Throwable $exception) {
+                    $this->logger->error('Stock notification could not be queued by the stock check command.', [
+                        'product_id' => $produit->getId(),
+                        'exception_class' => $exception::class,
+                    ]);
+                    $output->writeln('<error>Could not queue a stock notification for product ' . $produit->getId() . '.</error>');
+                }
             }
         }
 

@@ -7,6 +7,7 @@ use App\Entity\Collaborateur;
 use App\Form\CollaborateurType;
 use App\Repository\CollaborateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -56,7 +57,7 @@ final class CollaborateurController extends AbstractController
     }
 
 #[Route('/new', name: 'app_collaborateur_new', methods: ['GET', 'POST'])]
-public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
+public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger, LoggerInterface $logger): Response
 {
     $collaborateur = new Collaborateur();
     $form = $this->createForm(CollaborateurType::class, $collaborateur);
@@ -77,7 +78,7 @@ public function new(Request $request, EntityManagerInterface $entityManager, Slu
                 );
                 $collaborateur->setImage($newFilename);
             } catch (FileException $e) {
-                // Handle error
+                $logger->error('Collaborator image upload failed.', ['exception' => $e]);
                 $this->addFlash('error', 'Error uploading image');
                 return $this->redirectToRoute('app_collaborateur_new');
             }

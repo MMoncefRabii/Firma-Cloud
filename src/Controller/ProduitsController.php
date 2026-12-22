@@ -164,13 +164,17 @@ public function edit(
 
         $produit->setImage($filename ?? $oldImage);
 
-        // Vérifier si la quantité est épuisée
-        if ($produit->getQuantiteProduit() <= 0 && $oldQuantite > 0) {
-            $notificationService->notifyVendeurStockEpuise($produit);
-        }
+        $stockJustReachedZero = $produit->getQuantiteProduit() <= 0 && $oldQuantite > 0;
 
-        // Enregistrer les modifications
         $entityManager->flush();
+
+        if ($stockJustReachedZero) {
+            try {
+                $notificationService->notifyVendeurStockEpuise($produit);
+            } catch (\Throwable) {
+                $this->addFlash('warning', 'Le produit a été modifié, mais la notification de stock n’a pas pu être envoyée.');
+            }
+        }
 
         if (
             $filename !== null
@@ -219,14 +223,18 @@ public function edit(
         $this->denyAccessUnlessGranted('OWNER', $produit);
         $imageKey = $produit->getImage();
 
-        // Vérifier si la quantité est épuisée avant de supprimer
-    if ($produit->getQuantiteProduit() <= 0) {
-        $notificationService->notifyVendeurStockEpuise($produit);
-    }
-
+        $stockIsEmpty = $produit->getQuantiteProduit() <= 0;
         // Supprimer le produit
         $entityManager->remove($produit);
         $entityManager->flush();
+
+        if ($stockIsEmpty) {
+            try {
+                $notificationService->notifyVendeurStockEpuise($produit);
+            } catch (\Throwable) {
+                $this->addFlash('warning', 'Le produit a été supprimé, mais la notification de stock n’a pas pu être envoyée.');
+            }
+        }
 
         if ($imageKey !== null && $entityManager->getRepository(Produit::class)->count(['image' => $imageKey]) === 0) {
             $imageStorage->remove($imageKey);
@@ -518,7 +526,7 @@ public function edit(
 
     #[Route('/test-email', name: 'test_email')]
     #[IsGranted('ROLE_USER')]
-    public function testEmail(MailerInterface $mailer): Response
+    public function testEmail(MailerInterface $mailer, \Psr\Log\LoggerInterface $logger): Response
     {
         $email = (new Email())
             ->from('no-reply@yourstore.com')
@@ -526,7 +534,13 @@ public function edit(
             ->subject('Test Email')
             ->text('Ceci est un test d\'envoi d\'e-mail.');
 
-        $mailer->send($email);
+        try {
+            $mailer->send($email);
+        } catch (\Throwable $exception) {
+            $logger->error('Test email could not be queued.', ['exception_class' => $exception::class]);
+
+            return new Response('Email is temporarily unavailable.', Response::HTTP_SERVICE_UNAVAILABLE);
+        }
 
         return new Response('E-mail envoyé !');
     }

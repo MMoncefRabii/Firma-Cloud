@@ -1,4 +1,5 @@
 framework:
       mailer:
-        dsn: '%env(MAILER_DSN)%'
+        dsn: '%env(mailer_dsn:MAILER_DSN)%'
+        # Messenger retries queued email delivery; SMTP transport timeout defaults to 10 seconds.
         #message_bus: "messenger.default_bus"

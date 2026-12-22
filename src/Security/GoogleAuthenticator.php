@@ -26,7 +26,7 @@ class GoogleAuthenticator extends AbstractOAuthenticator
         if (!$ressourceOwner instanceof GoogleUser) {
             throw new \RuntimeException('Expected a GoogleUser instance');
         }
-        if (true !== $ressourceOwner->toArray()['email_verified'] ?? null) {
+        if (($ressourceOwner->toArray()['email_verified'] ?? false) !== true) {
             throw new AuthenticationException('Email not verified');
         }
         return $userRepository->findOneBy([

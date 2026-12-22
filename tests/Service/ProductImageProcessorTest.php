@@ -14,6 +14,10 @@ final class ProductImageProcessorTest extends TestCase
 
     protected function setUp(): void
     {
+        if (!extension_loaded('gd')) {
+            self::markTestSkipped('The GD extension is required for product image processing tests.');
+        }
+
         $this->temporaryDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'product-image-'.bin2hex(random_bytes(8));
         self::assertTrue(mkdir($this->temporaryDirectory));
     }
@@ -53,6 +57,25 @@ final class ProductImageProcessorTest extends TestCase
         $this->expectException(InvalidProductImageException::class);
         $storage = new ProductImageStorage($this->temporaryDirectory, sys_get_temp_dir().DIRECTORY_SEPARATOR.'public');
         (new ProductImageProcessor($storage))->processAndStore($upload);
+    }
+
+    public function testItRejectsUploadsLargerThanTheConfiguredLimit(): void
+    {
+        $source = $this->writeUpload(str_repeat('x', 2_000_001), 'large.png');
+        $upload = new UploadedFile($source, 'large.png', null, null, true);
+        $storage = new ProductImageStorage($this->temporaryDirectory, sys_get_temp_dir().DIRECTORY_SEPARATOR.'public');
+
+        try {
+            (new ProductImageProcessor($storage))->processAndStore($upload);
+            self::fail('Oversized image uploads must be rejected.');
+        } catch (InvalidProductImageException $exception) {
+            self::assertSame('The image must not exceed 1 MB.', $exception->getMessage());
+        }
+
+        self::assertCount(1, array_filter(
+            iterator_to_array(new \FilesystemIterator($this->temporaryDirectory)),
+            static fn(\SplFileInfo $file): bool => $file->getFilename() === 'large.png',
+        ));
     }
 
     private function writeUpload(string $contents, string $filename): string

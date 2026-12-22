@@ -21,6 +21,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Psr\Log\LoggerInterface;
 
 
 
@@ -42,7 +43,8 @@ final class UserController extends AbstractController
         EntityManagerInterface $entityManager,
         CsrfTokenManagerInterface $csrfTokenManager,
         TokenStorageInterface $tokenStorage,  // Para guardar el token de autenticación
-        UserCheckerInterface $userChecker     // Para verificar el usuario antes de loguearlo
+        UserCheckerInterface $userChecker,    // Para verificar el usuario antes de loguearlo
+        LoggerInterface $logger
     ): Response {
         // Para solicitudes GET, mostrar el formulario con valores iniciales
         if ($request->isMethod('GET')) {
@@ -156,7 +158,8 @@ final class UserController extends AbstractController
 
                     return $this->redirectToRoute('HomePage');  // Redirigir después del login
                 } catch (\Exception $e) {
-                    $errors['database'] = 'Erreur lors de l\'enregistrement: ' . $e->getMessage();
+                    $logger->error('User registration failed.', ['exception' => $e]);
+                    $errors['database'] = 'Une erreur est survenue. Veuillez réessayer.';
                 }
             }
 
@@ -317,7 +320,8 @@ final class UserController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         CsrfTokenManagerInterface $csrfTokenManager,
-        UserPasswordHasherInterface $passwordHasher
+        UserPasswordHasherInterface $passwordHasher,
+        LoggerInterface $logger
     ): Response {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -395,7 +399,8 @@ final class UserController extends AbstractController
             $entityManager->flush();
             $this->addFlash('success', 'Profil mis à jour avec succès!');
         } catch (\Exception $e) {
-            $errors['database'] = 'Erreur lors de la mise à jour: ' . $e->getMessage();
+            $logger->error('User profile update failed.', ['exception' => $e]);
+            $errors['database'] = 'Une erreur est survenue. Veuillez réessayer.';
             if ($request->isXmlHttpRequest()) {
                 return new JsonResponse(['success' => false, 'errors' => $errors], 500);
             }
