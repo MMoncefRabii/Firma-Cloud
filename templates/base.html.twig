@@ -124,24 +124,17 @@
             <li><a href="{{path('app_produits_card')}}" class="{% if app.request.attributes.get('_route') == 'app_produits_card' %}active{% endif %}">Panier</a></li>
         {% endif %}
 
+        {% set notificationData = notification_data(notifications|default(null)) %}
         {% if app.user %}
             <li class="dropdown">
                 <button class="btn dropdown-toggle" type="button" id="notificationsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-bell"></i> 
+                    <i class="bi bi-bell"></i>
+                    {% if notificationData.unreadCount > 0 %}
+                        <span class="badge bg-danger">{{ notificationData.unreadCount }}</span>
+                    {% endif %}
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="notificationsDropdown">
-                    {% for notification in notifications %}
-                        <li class="dropdown-item d-flex justify-content-between">
-                            <div>
-                                <p class="mb-1">{{ notification.message }}</p>
-                                {% if notification.viewed %}
-                                    <small class="text-muted">Viewed</small>
-                                {% else %}
-                                    <small class="text-danger">Unread</small>
-                                {% endif %}
-                            </div>
-                        </li>
-                    {% endfor %}
+                    {% include 'components/_notification_items.html.twig' with {notifications: notificationData.notifications} %}
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item text-center" href="{{ path('app_notifications_index') }}">See All</a></li>
                 </ul>

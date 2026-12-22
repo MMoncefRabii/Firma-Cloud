@@ -6,6 +6,7 @@ use App\Entity\Produit;
 use App\Form\ProduitsType;
 use Symfony\Component\Mime\Email;
 use App\Service\NotificationService;
+use App\Service\CartTrackingService;
 use App\Service\ProductImageProcessor;
 use App\Service\ProductImageStorage;
 use App\Service\InvalidProductImageException;
@@ -292,9 +293,19 @@ public function edit(
 
     #[Route('/app_produits/card', name: 'app_produits_card')]
     #[IsGranted('ROLE_USER')]
-    public function card(SessionInterface $session, EntityManagerInterface $entityManager): Response
+    public function card(
+        SessionInterface $session,
+        EntityManagerInterface $entityManager,
+        Security $security,
+        CartTrackingService $cartTrackingService
+    ): Response
     {
         $panier = $session->get('panier', []);
+        $user = $security->getUser();
+        if ($user instanceof User && is_array($panier)) {
+            $cartTrackingService->synchronize($user, $panier);
+        }
+
         $stockAvailability = is_array($panier)
             ? $this->getCartStockAvailability($panier, $entityManager)
             : [];
@@ -319,7 +330,13 @@ public function edit(
 
     #[Route('/ajouter-au-panier', name: 'app_ajouter_au_panier', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function ajouterAuPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
+    public function ajouterAuPanier(
+        Request $request,
+        SessionInterface $session,
+        EntityManagerInterface $entityManager,
+        Security $security,
+        CartTrackingService $cartTrackingService
+    ): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
@@ -387,6 +404,11 @@ public function edit(
         ];
 
         $session->set('panier', $panier);
+        $user = $security->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to update a cart.');
+        }
+        $cartTrackingService->synchronize($user, $panier);
 
         return new JsonResponse([
             'success' => true,
@@ -397,7 +419,13 @@ public function edit(
 
     #[Route('/mettre-a-jour-panier', name: 'app_mettre_a_jour_panier', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function mettreAJourPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
+    public function mettreAJourPanier(
+        Request $request,
+        SessionInterface $session,
+        EntityManagerInterface $entityManager,
+        Security $security,
+        CartTrackingService $cartTrackingService
+    ): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
@@ -453,6 +481,11 @@ public function edit(
         }
 
         $session->set('panier', $panier);
+        $user = $security->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to update a cart.');
+        }
+        $cartTrackingService->synchronize($user, $panier);
 
         return new JsonResponse([
             'success' => true,
@@ -487,7 +520,13 @@ public function edit(
 
     #[Route('/supprimer-du-panier', name: 'app_supprimer_du_panier', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function supprimerDuPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
+    public function supprimerDuPanier(
+        Request $request,
+        SessionInterface $session,
+        EntityManagerInterface $entityManager,
+        Security $security,
+        CartTrackingService $cartTrackingService
+    ): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
 
@@ -500,6 +539,11 @@ public function edit(
         }
 
         $session->set('panier', $panier);
+        $user = $security->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to update a cart.');
+        }
+        $cartTrackingService->synchronize($user, is_array($panier) ? $panier : []);
 
         return new JsonResponse([
             'success' => true,

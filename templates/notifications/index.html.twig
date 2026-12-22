@@ -17,6 +17,9 @@
                         {% endif %}
                     </span>
                     {{ notification.message }} 
+                    <span class="badge {% if notification.severity == 'critical' %}bg-danger{% elseif notification.severity == 'medium' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                        {{ notification.severity|capitalize }}
+                    </span>
                     <small class="text-muted d-block">{{ notification.createdAt|date('d/m/Y H:i') }}</small>
                     
                    

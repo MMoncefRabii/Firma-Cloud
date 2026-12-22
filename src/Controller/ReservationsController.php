@@ -224,6 +224,9 @@ public function new(Request $request, EntityManagerInterface $entityManager, Res
             $notification->setMessage("Une nouvelle réservation a été effectuée pour votre équipement : " . $equipement->getName());
             $notification->setCreatedAt(new \DateTimeImmutable());
             $notification->setViewed(false);
+            $notification->setEventType(Notification::EVENT_RESERVATION_CREATED);
+            $notification->setCategory(Notification::CATEGORY_RESERVATION);
+            $notification->setSeverity(Notification::SEVERITY_MEDIUM);
             $notification->setReservation($reservation);
 
             $entityManager->persist($notification);
@@ -358,6 +361,9 @@ public function new(Request $request, EntityManagerInterface $entityManager, Res
                 ->setUser($reservation->getUser())
                 ->setCreatedAt(new \DateTimeImmutable())
                 ->setViewed(false)
+                ->setEventType(Notification::EVENT_RESERVATION_ACCEPTED)
+                ->setCategory(Notification::CATEGORY_RESERVATION)
+                ->setSeverity(Notification::SEVERITY_MEDIUM)
                 ->setReservation($reservation);
 
             $entityManager->persist($notification);
@@ -405,6 +411,9 @@ public function rejectReservation(Request $request, $id, EntityManagerInterface 
                  ->setUser($reservation->getUser()) // Associer la notification au bon utilisateur
                  ->setCreatedAt(new \DateTimeImmutable()) // Date actuelle
                  ->setViewed(false) // Notification non lue
+                 ->setEventType(Notification::EVENT_RESERVATION_REJECTED)
+                 ->setCategory(Notification::CATEGORY_RESERVATION)
+                 ->setSeverity(Notification::SEVERITY_MEDIUM)
                  ->setReservation($reservation);
                
 
@@ -457,6 +466,9 @@ public function cancelReservation(Request $request, $id, EntityManagerInterface 
         );
         $notification->setCreatedAt(new \DateTimeImmutable());
         $notification->setViewed(false);
+        $notification->setEventType(Notification::EVENT_RESERVATION_CANCELLED);
+        $notification->setCategory(Notification::CATEGORY_RESERVATION);
+        $notification->setSeverity(Notification::SEVERITY_MEDIUM);
         $notification->setReservation($reservation);
      
         $entityManager->persist($notification);

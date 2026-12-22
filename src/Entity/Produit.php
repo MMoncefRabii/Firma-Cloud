@@ -31,6 +31,9 @@ class Produit
     #[ORM\Column]
     private ?int $quantiteProduit = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $stockZeroNotified = false;
+
     #[ORM\Column(length: 10)]
 
     private ?string $uniteQuantiteCommande = null;
@@ -119,6 +122,18 @@ class Produit
     public function setQuantiteProduit(int $quantiteProduit): static
     {
         $this->quantiteProduit = $quantiteProduit;
+
+        return $this;
+    }
+
+    public function isStockZeroNotified(): bool
+    {
+        return $this->stockZeroNotified;
+    }
+
+    public function setStockZeroNotified(bool $stockZeroNotified): static
+    {
+        $this->stockZeroNotified = $stockZeroNotified;
 
         return $this;
     }

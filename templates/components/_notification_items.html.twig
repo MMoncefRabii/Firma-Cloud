@@ -1,0 +1,34 @@
+{% for notification in notifications|default([]) %}
+    {% if backoffice|default(false) %}
+        <a href="{{ path('app_notifications_index') }}" class="dropdown-item p-0 notify-item card shadow-none mb-1">
+            <div class="card-body">
+                <p class="mb-1">{{ notification.message }}</p>
+                <span class="badge {% if notification.severity == 'critical' %}bg-danger{% elseif notification.severity == 'medium' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                    {{ notification.severity|capitalize }}
+                </span>
+                <small class="text-muted d-block">{{ notification.createdAt|date('d/m/Y H:i') }}</small>
+            </div>
+        </a>
+    {% else %}
+        <li class="dropdown-item d-flex justify-content-between">
+            <div>
+                <p class="mb-1">{{ notification.message }}</p>
+                <span class="badge {% if notification.severity == 'critical' %}bg-danger{% elseif notification.severity == 'medium' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                    {{ notification.severity|capitalize }}
+                </span>
+                {% if notification.viewed %}
+                    <small class="text-muted">Viewed</small>
+                {% else %}
+                    <small class="text-danger">Unread</small>
+                {% endif %}
+                <small class="text-muted d-block">{{ notification.createdAt|date('d/m/Y H:i') }}</small>
+            </div>
+        </li>
+    {% endif %}
+{% else %}
+    {% if backoffice|default(false) %}
+        <p class="text-center text-muted py-3 mb-0">No notifications</p>
+    {% else %}
+        <li class="dropdown-item text-center text-muted">No notifications</li>
+    {% endif %}
+{% endfor %}

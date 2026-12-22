@@ -6,6 +6,8 @@ use App\Controller\CommandesController;
 use App\Controller\ProduitsController;
 use App\Entity\Produit;
 use App\Entity\User;
+use App\Entity\Notification;
+use App\Service\CartTrackingService;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,6 +20,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 
 final class OrderCartStockTest extends TestCase
 {
@@ -30,10 +33,17 @@ final class OrderCartStockTest extends TestCase
         ]);
         $session->expects(self::never())->method('set');
 
+        $security = $this->createMock(Security::class);
+        $security->method('getUser')->willReturn(new User());
+        $cartTrackingService = $this->createMock(CartTrackingService::class);
+        $cartTrackingService->expects(self::never())->method('synchronize');
+
         $response = (new ProduitsController())->ajouterAuPanier(
             $this->jsonRequest(['id' => 1, 'quantite' => 3]),
             $session,
-            $this->entityManagerReturning($product)
+            $this->entityManagerReturning($product),
+            $security,
+            $cartTrackingService
         );
 
         self::assertSame(400, $response->getStatusCode());
@@ -57,10 +67,24 @@ final class OrderCartStockTest extends TestCase
                 ],
             ]);
 
+        $user = new User();
+        $security = $this->createMock(Security::class);
+        $security->method('getUser')->willReturn($user);
+        $cartTrackingService = $this->createMock(CartTrackingService::class);
+        $cartTrackingService->expects(self::once())->method('synchronize')->with($user, [
+            1 => [
+                'nom' => 'Tomato',
+                'prix' => 3.5,
+                'quantite' => 4,
+            ],
+        ]);
+
         $response = (new ProduitsController())->ajouterAuPanier(
             $this->jsonRequest(['id' => 1, 'quantite' => 2]),
             $session,
-            $this->entityManagerReturning($product)
+            $this->entityManagerReturning($product),
+            $security,
+            $cartTrackingService
         );
 
         self::assertSame(200, $response->getStatusCode());
@@ -75,10 +99,17 @@ final class OrderCartStockTest extends TestCase
         $session = $this->createMock(SessionInterface::class);
         $session->expects(self::never())->method('set');
 
+        $security = $this->createMock(Security::class);
+        $security->method('getUser')->willReturn(new User());
+        $cartTrackingService = $this->createMock(CartTrackingService::class);
+        $cartTrackingService->expects(self::never())->method('synchronize');
+
         $response = (new ProduitsController())->mettreAJourPanier(
             $this->jsonRequest(['id' => 1, 'quantite' => 4]),
             $session,
-            $this->entityManagerReturning($product)
+            $this->entityManagerReturning($product),
+            $security,
+            $cartTrackingService
         );
 
         self::assertSame(409, $response->getStatusCode());
@@ -135,6 +166,7 @@ final class OrderCartStockTest extends TestCase
             $session,
             $entityManager,
             $this->createMock(NotificationService::class),
+            $this->createMock(CartTrackingService::class),
             $this->createMock(LoggerInterface::class)
         );
 
@@ -146,12 +178,15 @@ final class OrderCartStockTest extends TestCase
 
     public function testSuccessfulCheckoutCommitsBeforeSendingStockNotifications(): void
     {
-        $product = $this->product(2);
+        $seller = new User();
+        $product = $this->product(2)->setIdVendeur($seller);
         $committed = false;
+        $purchaseNotificationPersisted = false;
         $connection = $this->createMock(Connection::class);
         $connection->expects(self::once())->method('beginTransaction');
         $connection->expects(self::once())->method('commit')->willReturnCallback(
-            static function () use (&$committed): void {
+            static function () use (&$committed, &$purchaseNotificationPersisted): void {
+                self::assertTrue($purchaseNotificationPersisted);
                 $committed = true;
             }
         );
@@ -162,7 +197,20 @@ final class OrderCartStockTest extends TestCase
             ->method('find')
             ->with(Produit::class, 1, LockMode::PESSIMISTIC_WRITE)
             ->willReturn($product);
-        $entityManager->expects(self::exactly(3))->method('persist');
+        $entityManager->expects(self::exactly(4))
+            ->method('persist')
+            ->willReturnCallback(static function (object $entity) use (&$purchaseNotificationPersisted, $seller): void {
+                if (!$entity instanceof Notification) {
+                    return;
+                }
+
+                self::assertSame($seller, $entity->getUser());
+                self::assertSame(Notification::EVENT_PURCHASE_CREATED, $entity->getEventType());
+                self::assertSame(Notification::CATEGORY_MARKETPLACE, $entity->getCategory());
+                self::assertSame(Notification::SEVERITY_MEDIUM, $entity->getSeverity());
+                self::assertStringContainsString('Tomato', $entity->getMessage());
+                $purchaseNotificationPersisted = true;
+            });
         $entityManager->expects(self::once())->method('flush');
 
         $session = $this->createMock(SessionInterface::class);
@@ -172,6 +220,10 @@ final class OrderCartStockTest extends TestCase
         $session->expects(self::once())->method('set')->with('panier', []);
 
         $notificationService = $this->createMock(NotificationService::class);
+        $cartTrackingService = $this->createMock(CartTrackingService::class);
+        $cartTrackingService->expects(self::once())
+            ->method('synchronize')
+            ->with(self::isInstanceOf(User::class), [], false);
         $notificationService->expects(self::once())
             ->method('notifyVendeurStockEpuise')
             ->with($product)
@@ -184,6 +236,7 @@ final class OrderCartStockTest extends TestCase
             $session,
             $entityManager,
             $notificationService,
+            $cartTrackingService,
             $this->createMock(LoggerInterface::class)
         );
 
@@ -223,6 +276,7 @@ final class OrderCartStockTest extends TestCase
             $session,
             $entityManager,
             $notificationService,
+            $this->createMock(CartTrackingService::class),
             $logger
         );
 
@@ -243,6 +297,7 @@ final class OrderCartStockTest extends TestCase
             $session,
             $this->createMock(EntityManagerInterface::class),
             $this->createMock(NotificationService::class),
+            $this->createMock(CartTrackingService::class),
             $this->createMock(LoggerInterface::class)
         );
 

@@ -282,7 +282,10 @@ public function delete(Request $request, Equipements $equipement, EntityManagerI
         $notification->setMessage('L\'équipement "' . $equipement->getName() . '" que vous avez réservé n\'est plus disponible.')
             ->setUser($reservation->getUser())
             ->setCreatedAt(new \DateTimeImmutable())
-            ->setViewed(false);
+            ->setViewed(false)
+            ->setEventType(Notification::EVENT_EQUIPMENT_UNAVAILABLE)
+            ->setCategory(Notification::CATEGORY_EQUIPMENT)
+            ->setSeverity(Notification::SEVERITY_MEDIUM);
 
         $entityManager->persist($notification);
     }

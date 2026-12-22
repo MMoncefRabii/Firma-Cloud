@@ -8,6 +8,28 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: NotificationRepository::class)]
 class Notification
 {
+    public const EVENT_LEGACY = 'legacy';
+    public const EVENT_RESERVATION_CREATED = 'reservation.created';
+    public const EVENT_RESERVATION_ACCEPTED = 'reservation.accepted';
+    public const EVENT_RESERVATION_REJECTED = 'reservation.rejected';
+    public const EVENT_RESERVATION_CANCELLED = 'reservation.cancelled';
+    public const EVENT_EQUIPMENT_UNAVAILABLE = 'equipment.unavailable';
+    public const EVENT_PURCHASE_CREATED = 'purchase.created';
+    public const EVENT_RECORD_CREATED = 'record.created';
+    public const EVENT_RECORD_UPDATED = 'record.updated';
+    public const EVENT_RECORD_DELETED = 'record.deleted';
+    public const EVENT_STOCK_EXHAUSTED = 'stock.exhausted';
+    public const EVENT_STOCK_CART_THRESHOLD = 'stock.cart_threshold';
+
+    public const CATEGORY_GENERAL = 'general';
+    public const CATEGORY_RESERVATION = 'reservation';
+    public const CATEGORY_EQUIPMENT = 'equipment';
+    public const CATEGORY_MARKETPLACE = 'marketplace';
+
+    public const SEVERITY_LOW = 'low';
+    public const SEVERITY_MEDIUM = 'medium';
+    public const SEVERITY_CRITICAL = 'critical';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -26,8 +48,21 @@ class Notification
     #[ORM\Column]
     private ?bool $viewed = null;
 
+    #[ORM\Column(length: 80)]
+    private string $eventType = self::EVENT_LEGACY;
+
+    #[ORM\Column(length: 40)]
+    private string $category = self::CATEGORY_GENERAL;
+
+    #[ORM\Column(length: 16)]
+    private string $severity = self::SEVERITY_MEDIUM;
+
     #[ORM\ManyToOne(inversedBy: 'notifications')]
     private ?Reservations $reservation = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Produit $product = null;
 
     public function getId(): ?int
     {
@@ -82,6 +117,42 @@ class Notification
         return $this;
     }
 
+    public function getEventType(): string
+    {
+        return $this->eventType;
+    }
+
+    public function setEventType(string $eventType): static
+    {
+        $this->eventType = $eventType;
+
+        return $this;
+    }
+
+    public function getCategory(): string
+    {
+        return $this->category;
+    }
+
+    public function setCategory(string $category): static
+    {
+        $this->category = $category;
+
+        return $this;
+    }
+
+    public function getSeverity(): string
+    {
+        return $this->severity;
+    }
+
+    public function setSeverity(string $severity): static
+    {
+        $this->severity = $severity;
+
+        return $this;
+    }
+
     public function getReservation(): ?Reservations
     {
         return $this->reservation;
@@ -90,6 +161,18 @@ class Notification
     public function setReservation(?Reservations $reservation): static
     {
         $this->reservation = $reservation;
+
+        return $this;
+    }
+
+    public function getProduct(): ?Produit
+    {
+        return $this->product;
+    }
+
+    public function setProduct(?Produit $product): static
+    {
+        $this->product = $product;
 
         return $this;
     }

@@ -5,9 +5,11 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Entity\Produit;
 use App\Entity\Commande;
+use App\Entity\Notification;
 use App\Form\CommandesType;
 use App\Entity\CommandeProduit;
 use App\Service\NotificationService;
+use App\Service\CartTrackingService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\DBAL\LockMode;
 use Psr\Log\LoggerInterface;
@@ -27,6 +29,7 @@ final class CommandesController extends AbstractController
         SessionInterface $session,
         EntityManagerInterface $entityManager,
         NotificationService $notificationService,
+        CartTrackingService $cartTrackingService,
         LoggerInterface $logger
     ): Response
     {
@@ -178,8 +181,28 @@ final class CommandesController extends AbstractController
                 if ($produit->getQuantiteProduit() === 0) {
                     $outOfStockProducts[] = $produit;
                 }
+
+                $vendeur = $produit->getIdVendeur();
+                if ($vendeur !== null) {
+                    $notification = new Notification();
+                    $notification->setUser($vendeur)
+                        ->setMessage(sprintf(
+                            'Nouvelle commande reçue pour « %s » (quantité : %d).',
+                            $produit->getNomProduit(),
+                            $quantite
+                        ))
+                        ->setCreatedAt(new \DateTimeImmutable())
+                        ->setViewed(false)
+                        ->setEventType(Notification::EVENT_PURCHASE_CREATED)
+                        ->setCategory(Notification::CATEGORY_MARKETPLACE)
+                        ->setSeverity(Notification::SEVERITY_MEDIUM)
+                        ->setProduct($produit);
+
+                    $entityManager->persist($notification);
+                }
             }
 
+            $cartTrackingService->synchronize($user, [], false);
             $entityManager->persist($commande);
             $entityManager->flush();
             $connection->commit();
