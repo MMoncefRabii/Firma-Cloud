@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Investment;
 use App\Form\InvestmentType;
 use App\Repository\InvestmentRepository;
@@ -12,6 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/investments')]
+#[IsGranted('ROLE_ADMIN')]
 final class InvestmentController extends AbstractController
 {
     #[Route('', name: 'app_investment_index', methods: ['GET'])]

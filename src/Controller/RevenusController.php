@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Revenus;
 use App\Entity\User;
 use App\Form\RevenuType;
@@ -19,6 +20,7 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 
 
 
+#[IsGranted('ROLE_ADMIN')]
 final class RevenusController extends AbstractController
 {
     #[Route('/revenus', name: 'app_revenus')]

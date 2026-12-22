@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Project;
 use App\Entity\Task;
 use App\Entity\User;
@@ -30,6 +31,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Psr\Log\LoggerInterface;
 
 #[Route('/task')]
+#[IsGranted('ROLE_USER')]
 final class TaskController extends AbstractController
 {
 

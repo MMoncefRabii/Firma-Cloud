@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Enum\State;
 use App\Entity\Collaborateur;
 use App\Entity\Project;
@@ -29,6 +30,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 
 
 #[Route('/project')]
+#[IsGranted('ROLE_USER')]
 final class ProjectController extends AbstractController
 {
     #[Route(name: 'app_project_index', methods: ['GET'])]

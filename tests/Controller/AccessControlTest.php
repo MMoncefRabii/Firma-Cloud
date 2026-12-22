@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class AccessControlTest extends WebTestCase
 {
@@ -23,6 +24,22 @@ final class AccessControlTest extends WebTestCase
         $client->request('GET', '/create-admin');
 
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testUserAndAdminRoutesRequireTheirDeclaredRoles(): void
+    {
+        $adminController = new \ReflectionClass(\App\Controller\DashboardPageAdminController::class);
+        $adminAttributes = $adminController->getAttributes(IsGranted::class);
+        self::assertCount(1, $adminAttributes);
+        self::assertSame('ROLE_ADMIN', $adminAttributes[0]->newInstance()->attribute);
+
+        $checkAuth = new \ReflectionMethod(
+            \App\Controller\CommandesController::class,
+            'checkAuth'
+        );
+        $checkAuthAttributes = $checkAuth->getAttributes(IsGranted::class);
+        self::assertCount(1, $checkAuthAttributes);
+        self::assertSame('ROLE_USER', $checkAuthAttributes[0]->newInstance()->attribute);
     }
 
     public function testLoginAndErrorPagesArePublic(): void

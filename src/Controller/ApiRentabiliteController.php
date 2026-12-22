@@ -1,6 +1,7 @@
 <?php
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Repository\RevenusRepository;
 use App\Repository\DepensesRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -9,6 +10,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
+#[IsGranted('ROLE_ADMIN')]
 final class ApiRentabiliteController extends AbstractController
 {
     #[Route('/api/rentabilite', name: 'app_api_rentabilite')]

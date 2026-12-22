@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Equipements;
 use App\Entity\User;
 use App\Form\EquipementsType;
@@ -22,6 +23,7 @@ use App\Entity\Reservations;
 
 
 #[Route('/equipements')]
+#[IsGranted('ROLE_USER')]
 final class EquipementsController extends AbstractController
 {
 

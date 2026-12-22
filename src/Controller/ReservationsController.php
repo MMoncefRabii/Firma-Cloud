@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Controller;
+
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Stripe\StripeClient;
 use App\Entity\Equipements;
 use App\Entity\Notification;
@@ -22,6 +24,7 @@ use Dompdf\Options;
 
 
 #[Route('/reservations')]
+#[IsGranted('ROLE_USER')]
 final class ReservationsController extends AbstractController
 {
     private $gateway;

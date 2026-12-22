@@ -17,6 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class CommandesController extends AbstractController
 {
@@ -226,12 +227,14 @@ final class CommandesController extends AbstractController
 
 
     #[Route('/check-auth', name: 'app_check_auth', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
     public function checkAuth(): JsonResponse
     {
         return new JsonResponse(['authenticated' => true]); // Toujours retourner true pour les tests
     }
 
     #[Route('/commandes/delete/{id}', name: 'app_commandes_delete', methods: ['DELETE'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function delete(Request $request, $id, EntityManagerInterface $entityManager): Response
     {
         $commande = $entityManager->getRepository(Commande::class)->find($id);
@@ -260,6 +263,7 @@ final class CommandesController extends AbstractController
     }
 
     #[Route('/commandes/edit/{id}', name: 'app_commandes_edit', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function edit(Request $request, Commande $commande, EntityManagerInterface $entityManager): Response
     {
         $this->denyAccessUnlessGranted('OWNER', $commande);

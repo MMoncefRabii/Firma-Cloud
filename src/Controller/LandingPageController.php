@@ -12,8 +12,9 @@ use App\Entity\Enum\AccountStatus;
 
 final class LandingPageController extends AbstractController
 {
-    #[IsGranted('ACCESS_PAGE', subject: 'user')]
     #[Route('/homepage', name: 'HomePage')]
+    #[IsGranted('ROLE_USER')]
+    #[IsGranted('ACCESS_PAGE', subject: 'user')]
     public function index(User $user): Response
     {
         if ($user->getAccountStatus() === AccountStatus::BANNED) {

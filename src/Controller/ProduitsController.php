@@ -25,6 +25,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 
 //lina***********************************************************
@@ -37,6 +38,7 @@ use App\Repository\ProductionsRepository;
 final class ProduitsController extends AbstractController
 {
     #[Route('/app_produits', name: 'app_produits')]
+    #[IsGranted('ROLE_USER')]
     public function index(EntityManagerInterface $entityManager): Response
     {
         // Récupérer tous les produits depuis la base de données
@@ -49,6 +51,7 @@ final class ProduitsController extends AbstractController
     }
 
     #[Route('/produits/add', name: 'app_produits_add', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
     public function add(
         Request $request,
         EntityManagerInterface $entityManager,
@@ -110,6 +113,7 @@ final class ProduitsController extends AbstractController
     
 
     #[Route('/produits/edit/{id}', name: 'app_produits_edit', methods: ['GET', 'POST'])]
+#[IsGranted('ROLE_USER')]
 public function edit(
     Request $request,
     Produit $produit,
@@ -190,6 +194,7 @@ public function edit(
 
 
     #[Route('/produits/delete/{id}', name: 'app_produits_delete', methods: ['DELETE', 'POST'])]
+    #[IsGranted('ROLE_USER')]
     public function delete(
         Request $request,
         int $id,
@@ -233,6 +238,7 @@ public function edit(
     }
 
     #[Route('/app_produits/details/{id}', name: 'app_produits_details')]
+    #[IsGranted('ROLE_USER')]
     public function details(int $id, EntityManagerInterface $entityManager): Response
     {
         $produit = $entityManager->getRepository(Produit::class)->find($id);
@@ -277,6 +283,7 @@ public function edit(
     }
 
     #[Route('/app_produits/card', name: 'app_produits_card')]
+    #[IsGranted('ROLE_USER')]
     public function card(SessionInterface $session, EntityManagerInterface $entityManager): Response
     {
         $panier = $session->get('panier', []);
@@ -290,6 +297,7 @@ public function edit(
     }
 
     #[Route('/app_produits/{categorie}', name: 'app_produits_by_categorie')]
+    #[IsGranted('ROLE_USER')]
     public function indexByCategorie(EntityManagerInterface $entityManager, string $categorie = null): Response
     {
         // Récupérer les produits par catégorie
@@ -302,6 +310,7 @@ public function edit(
     }
 
     #[Route('/ajouter-au-panier', name: 'app_ajouter_au_panier', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
     public function ajouterAuPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -379,6 +388,7 @@ public function edit(
     }
 
     #[Route('/mettre-a-jour-panier', name: 'app_mettre_a_jour_panier', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
     public function mettreAJourPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -468,6 +478,7 @@ public function edit(
     }
 
     #[Route('/supprimer-du-panier', name: 'app_supprimer_du_panier', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
     public function supprimerDuPanier(Request $request, SessionInterface $session, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -490,6 +501,7 @@ public function edit(
     }
 
     #[Route('/verifier-quantite/{id}', name: 'app_verifier_quantite', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
     public function verifierQuantite(int $id, EntityManagerInterface $entityManager): JsonResponse
     {
         $produit = $entityManager->getRepository(Produit::class)->find($id);
@@ -505,6 +517,7 @@ public function edit(
     }
 
     #[Route('/test-email', name: 'test_email')]
+    #[IsGranted('ROLE_USER')]
     public function testEmail(MailerInterface $mailer): Response
     {
         $email = (new Email())
@@ -518,6 +531,7 @@ public function edit(
         return new Response('E-mail envoyé !');
     }
     #[Route('/produits/addProduction/{id}', name: 'app_produits_addProduction', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
     public function addProduction(int $id, Request $request, EntityManagerInterface $entityManager, ProductionsRepository $ProdRepo): Response
     {
         // Récupérer la production

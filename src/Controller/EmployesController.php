@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Employes;
 use App\Entity\Enum\TaskType;
 use App\Entity\User;
@@ -19,6 +20,7 @@ use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 
+#[IsGranted('ROLE_ADMIN')]
 final class EmployesController extends AbstractController
 {
     private $efficiencyService;

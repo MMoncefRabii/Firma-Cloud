@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -15,6 +16,7 @@ use Dompdf\Options;
 
 
 
+#[IsGranted('ROLE_ADMIN')]
 final class FinanceController extends AbstractController
 {
     #[Route('/finance', name: 'app_finance')]

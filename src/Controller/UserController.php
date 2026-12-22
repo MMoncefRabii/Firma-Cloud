@@ -28,6 +28,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class UserController extends AbstractController
 {
     #[Route('/user', name: 'app_user')]
+    #[IsGranted('ROLE_USER')]
     public function index(): Response
     {
         return $this->redirectToRoute('app_error');
@@ -179,6 +180,7 @@ final class UserController extends AbstractController
 
     // #[IsGranted("ROLE_ADMIN")]
     #[Route('user/admin', name: 'app_admin')]
+    #[IsGranted('ROLE_ADMIN')]
     public function userList(EntityManagerInterface $em): Response
     {
         $users = $em->getRepository(User::class)->findAll();
@@ -195,6 +197,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/user/admin/{type?}', name: 'app_admin_type')]
+    #[IsGranted('ROLE_ADMIN')]
     public function userListType(EntityManagerInterface $em, Request $request, string $type = null): Response
     {
     $users = $em->getRepository(User::class)->findAll();
@@ -222,6 +225,7 @@ final class UserController extends AbstractController
     
 
     #[Route('/user/admin/{id}/archive', name: 'user_archive', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function archive(Request $request, User $user, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('user_archive'.$user->getId(), $request->getPayload()->getString('_token'))) {
@@ -237,6 +241,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/user/admin/{id}/unarchive', name: 'user_unarchive', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function unArchive(Request $request, User $user, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('user_unarchive'.$user->getId(), $request->getPayload()->getString('_token'))) {
@@ -260,6 +265,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/user/admin/{id}/ban', name: 'user_ban', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function bannUser(Request $request, User $user, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('user_ban'.$user->getId(), $request->getPayload()->getString('_token'))) {
@@ -281,6 +287,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/user/admin/{id}/unban', name: 'user_unban', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function desbloquearCuenta(Request $request, User $user, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('user_unban'.$user->getId(), $request->getPayload()->getString('_token'))) {
@@ -305,6 +312,7 @@ final class UserController extends AbstractController
 
 
     #[Route('/homepage/update', name: 'app_update_user', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
     public function update_user(
         Request $request,
         EntityManagerInterface $entityManager,
@@ -405,6 +413,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/homepage/delete', name: 'app_delete_user', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
     public function delete_user(
         Request $request,
         EntityManagerInterface $entityManager,

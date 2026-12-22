@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Depenses;
 use App\Entity\User;
 use App\Form\DepensesType;
@@ -13,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/depenses')]
+#[IsGranted('ROLE_ADMIN')]
 final class DepensesController extends AbstractController
 {
    #[Route(name: 'app_depenses_index', methods: ['GET'])]

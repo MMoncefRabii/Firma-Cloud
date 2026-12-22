@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Operation;
 use App\Entity\User;
 
@@ -15,6 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 #[Route('/operation')]
+#[IsGranted('ROLE_USER')]
 final class OperationController extends AbstractController
 {
     #[Route(name: 'app_operation_index', methods: ['GET'])]

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Notification;
 use App\Repository\NotificationRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\SecurityBundle\Security;
 
 #[Route('/notifications')]
+#[IsGranted('ROLE_USER')]
 class NotificationsController extends AbstractController
 {
     #[Route('/', name: 'app_notifications_index', methods: ['GET'])]

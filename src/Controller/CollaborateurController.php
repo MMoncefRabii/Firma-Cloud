@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Collaborateur;
 use App\Form\CollaborateurType;
 use App\Repository\CollaborateurRepository;
@@ -14,6 +15,7 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 
 
 #[Route('/collaborateur')]
+#[IsGranted('ROLE_USER')]
 final class CollaborateurController extends AbstractController
 {
     #[Route(name: 'app_collaborateur_index', methods: ['GET'])]

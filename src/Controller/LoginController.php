@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -92,6 +93,7 @@ final class LoginController extends AbstractController
 
 
     #[Route('/', name: 'app_home')]
+    #[IsGranted('ROLE_USER')]
     public function home(EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
@@ -133,6 +135,7 @@ final class LoginController extends AbstractController
     
 
     #[Route('/user/logout', name: 'app_logout')]
+    #[IsGranted('ROLE_USER')]
     public function logout(EntityManagerInterface $entityManager): never
     {
         $user = $this->getUser();

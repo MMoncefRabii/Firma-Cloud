@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -12,6 +13,7 @@ use App\Repository\EmployesRepository;
 use App\Repository\ProjectRepository;
 //
 
+#[IsGranted('ROLE_ADMIN')]
 final class DashboardPageAdminController extends AbstractController
 {
     #[Route('/dashboardAdmin', name: 'DashboardAdminPage')]

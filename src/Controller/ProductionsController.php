@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Productions;
 use App\Entity\User;
 use App\Form\ProductionsType;
@@ -13,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 use Symfony\Bundle\SecurityBundle\Security;
+#[IsGranted('ROLE_USER')]
 final class ProductionsController extends AbstractController
 {
     #[Route('/productions/animales', name: 'list_productions_animales')]

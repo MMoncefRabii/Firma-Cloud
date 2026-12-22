@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Infrastructures;
 use App\Entity\Enum\TaskType;
 use App\Entity\User;
@@ -16,6 +17,7 @@ use App\Repository\InfrastructuresRepository;
 
 
 #[Route('/infrastructures')]
+#[IsGranted('ROLE_USER')]
 final class InfrastructuresController extends AbstractController
 {
     #[Route( name: 'app_infrastructures')]

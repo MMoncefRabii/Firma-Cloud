@@ -1,104 +1,66 @@
 # User Roles and Access (V2)
 
-This document describes the role and route policy currently implemented in
-[`security.yaml`](../config/packages/security.yaml), along with object-level
-ownership checks in [`OwnerVoter.php`](../src/Security/Voter/OwnerVoter.php).
-Route access is not a guarantee that every record or action on that route is
-available: controller checks and ownership rules still apply.
+Protected routes declare authorization with Symfony `#[IsGranted]` attributes
+on their controller or action in `src/Controller/`. Public endpoint exceptions
+are listed in [`security.yaml`](../config/packages/security.yaml); it does not
+grant application access by path prefix or deny otherwise unmatched paths.
+Unknown paths are handled by routing as 404s.
 
 ## Role summary
 
-| User role | Effective roles | Access currently granted |
+| User role | Effective roles | Access |
 |---|---|---|
-| `ROLE_AGRICULTEUR` | `ROLE_AGRICULTEUR`, `ROLE_USER` | The ordinary authenticated-user route groups below. No separate farmer-only route permissions were found. |
-| `ROLE_FOURNISSEUR` | `ROLE_FOURNISSEUR`, `ROLE_USER` | The same ordinary authenticated-user route groups. No separate supplier-only route permissions were found. |
-| `ROLE_CLIENT` | `ROLE_CLIENT`, `ROLE_USER` | The same ordinary authenticated-user route groups. No separate client-only route permissions were found. |
-| `ROLE_ADMIN` | `ROLE_ADMIN`, `ROLE_USER` | Admin-only route groups and ordinary authenticated-user route groups. The ownership voter grants administrators access to supported owned entities across users. |
+| `ROLE_AGRICULTEUR` | `ROLE_AGRICULTEUR`, `ROLE_USER` | Authenticated-user controller/actions and applicable ownership checks. |
+| `ROLE_FOURNISSEUR` | `ROLE_FOURNISSEUR`, `ROLE_USER` | Same ordinary-user access as `ROLE_AGRICULTEUR`. |
+| `ROLE_CLIENT` | `ROLE_CLIENT`, `ROLE_USER` | Same ordinary-user access as `ROLE_AGRICULTEUR`. |
+| `ROLE_ADMIN` | `ROLE_ADMIN`, `ROLE_USER` | Admin-only and ordinary-user controller/actions; the ownership voter grants administrators access to supported owned entities. |
 
-[`User::getRoles()`](../src/Entity/User.php) adds `ROLE_USER` to every
-authenticated account's stored roles. Registration accepts only the three
-non-admin roles above; administrators are created through the trusted
-`app:create-admin` command in [`CreateAdminCommand.php`](../src/Command/CreateAdminCommand.php).
+[`User::getRoles()`](../src/Entity/User.php) adds `ROLE_USER` to authenticated
+accounts. Registration accepts only the three non-admin roles; administrators
+are created through the trusted
+[`app:create-admin`](../src/Command/CreateAdminCommand.php) command.
 
 ## Ordinary authenticated-user routes
 
-The `ROLE_USER` access-control rule grants these route groups to all four roles
-above:
+`ROLE_USER` is required for the activity, collaborator, checkout status,
+dashboard, equipment, infrastructure, homepage/profile, login home/logout,
+notifications, operation, plant, production, products/cart, projects,
+reservations, resources, security, tasks, weather, and user routes. Most of
+these controllers apply the role at class scope; mixed controllers declare
+requirements on each protected action.
 
-| Route group / path pattern | Typical area |
-|---|---|
-| `/`, `/dashboard` | Main and user dashboards |
-| `/activity` | Projects and tasks activity |
-| `/collaborateur` | Collaborator pages |
-| `/commander`, `/check-auth` | Checkout and authentication status |
-| `/equipements` | Equipment |
-| `/infrastructures`, `/maintenances` | Infrastructure and maintenance |
-| `/homepage` | User homepage and profile actions |
-| `/notifications` | Notifications |
-| `/operation` | Operations |
-| `/plant` | Plants |
-| `/productions` | Production |
-| `/app_produits`, `/produits` | Products |
-| `/ajouter-au-panier`, `/mettre-a-jour-panier`, `/supprimer-du-panier`, `/verifier-quantite` | Cart and product quantity |
-| `/project` | Projects |
-| `/reservations` | Equipment reservations |
-| `/ressources` | Resources |
-| `/security`, `/task`, `/weather` | Security, tasks, and weather |
-| `/user` | User routes |
-| `/test-email` | Test email endpoint |
+## Administrator routes
 
-These are the configured path prefixes and patterns, not a statement that
-every URL beneath a prefix has the same behavior. Some routes also use
-controller-level checks; for example, the homepage voter rejects banned users.
+`ROLE_ADMIN` is required for user administration, admin dashboards and
+statistics, employee/human-resources pages, profitability APIs, finance,
+expenses, revenues, order administration, sales dashboards, and investments.
+Some controllers contain both user and admin endpoints; their actions carry
+separate requirements so a similarly named route cannot inherit the wrong
+role.
 
-## Administrator-only routes
+## Object-level access
 
-The `ROLE_ADMIN` access-control rule grants the following route groups only
-to administrators:
+[`OwnerVoter`](../src/Security/Voter/OwnerVoter.php) enforces ownership for
+users, projects and tasks, resources and production-related records,
+employees, equipment, infrastructure, products, orders, notifications, and
+password-reset requests. Existing controller checks apply the voter to
+operations where a record is read or changed. Reservations additionally
+distinguish the renter (`OWNER`), equipment owner (`EQUIPMENT_OWNER`), and
+either participant (`RESERVATION_PARTICIPANT`). Administrators are allowed by
+the voter for supported subjects.
 
-| Route group / path pattern | Typical area |
-|---|---|
-| `/user/admin` | User administration |
-| `/dashboardAdmin`, `/dashboard/users`, `/dashboard/stat` | Admin dashboard and user statistics |
-| `/employee/efficiency` | Employee efficiency data |
-| `/investisseurs`, `/agents` | Investor and agent pages |
-| `/ressources/humaines` | Human resources |
-| `/api/rentabilite` | Profitability API |
-| `/finance`, `/depenses`, `/revenu`, `/revenus` | Finance, expenses, and revenue |
-| `/commandes` | Order administration |
-| `/dashboards` | Dashboards |
+Marketplace reads, purchasing, and reservation requests can involve another
+user's listing; those actions do not grant permission to edit or delete the
+listing itself.
 
-Administrators can also access the ordinary `ROLE_USER` routes. In addition,
-the owner voter accepts `ROLE_ADMIN` for the entity types it supports, so
-ownership restrictions on those objects do not limit an administrator. This
-does not override unrelated route rules or other controller-specific
-validation.
+## Public endpoints
 
-## Object-level access for ordinary users
+Login and registration, password reset and account restoration, OAuth
+connection/check endpoints, account status/error pages, product images, and
+the checkout submission endpoint remain public. Checkout itself returns an
+unauthorized response to anonymous callers. The homepage, profile archive
+action, and logout require `ROLE_USER`.
 
-Where the owner voter is applied, non-admin users are limited to records they
-own or records under an entity they own. This includes projects and their
-tasks; resources, productions and associated expenses, revenues and
-operations; employees; equipment and infrastructure and their maintenance;
-products; orders; notifications; and password-reset requests.
-
-Reservations distinguish their participants: the renter may use the renter
-actions, the equipment owner may manage incoming reservations, and either
-participant may view a reservation where the participant check is used.
-Marketplace reads and actions such as purchasing or requesting a reservation
-can involve another user's listing; they do not grant permission to edit or
-delete that user's listing.
-
-## Public routes and unmatched paths
-
-Login, registration, password reset, OAuth connection/check endpoints, and
-the configured banned, archived, error, and access-denied pages are public.
-The final access-control rule denies paths that do not match an earlier
-public, admin, or authenticated-user rule.
-
-## Policy note
-
-`ROLE_AGRICULTEUR`, `ROLE_FOURNISSEUR`, and `ROLE_CLIENT` currently identify
-account types but do not grant different route permissions from one another.
-If those roles should have distinct capabilities, define explicit
-role-specific access rules and controller checks, and cover them with tests.
+The three registration roles remain equivalent for authorization purposes.
+If they need distinct capabilities, define separate action requirements and
+cover them with tests.
