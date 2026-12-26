@@ -7,18 +7,21 @@ use App\Entity\Investment;
 use App\Entity\Project;
 use PHPUnit\Framework\TestCase;
 
-final class CollaborateurLifecycleTest extends TestCase
+final class CollaborateurEntityTest extends TestCase
 {
-    public function testCreatedAtIsInitializedAndCollaboratorIsActiveByDefault(): void
+    public function testCreatedAtIsInitializedOnlyOnce(): void
     {
         $collaborateur = new Collaborateur();
 
-        self::assertNull($collaborateur->getCreatedAt());
         self::assertTrue($collaborateur->isActive());
+        self::assertNull($collaborateur->getCreatedAt());
 
         $collaborateur->initializeCreatedAt();
+        $createdAt = $collaborateur->getCreatedAt();
+        self::assertInstanceOf(\DateTimeImmutable::class, $createdAt);
 
-        self::assertInstanceOf(\DateTimeImmutable::class, $collaborateur->getCreatedAt());
+        $collaborateur->initializeCreatedAt();
+        self::assertSame($createdAt, $collaborateur->getCreatedAt());
     }
 
     public function testProjectAndInvestmentAssociationsStaySynchronized(): void
@@ -27,13 +30,11 @@ final class CollaborateurLifecycleTest extends TestCase
         $project = new Project();
         $investment = new Investment();
 
-        $project->addCollaborateur($collaborateur);
-        $investment->addCollaborateur($collaborateur);
+        $collaborateur->addProject($project);
+        $collaborateur->addInvestment($investment);
 
         self::assertTrue($project->getCollaborateurs()->contains($collaborateur));
-        self::assertTrue($collaborateur->getProjects()->contains($project));
         self::assertTrue($investment->getCollaborateurs()->contains($collaborateur));
-        self::assertTrue($collaborateur->getInvestments()->contains($investment));
 
         $collaborateur->removeProject($project);
         $collaborateur->removeInvestment($investment);

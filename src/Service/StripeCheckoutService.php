@@ -6,6 +6,7 @@ use App\Entity\Reservations;
 use Psr\Log\LoggerInterface;
 use Stripe\ApiRequestor;
 use Stripe\Exception\ApiErrorException;
+use Stripe\HttpClient\ClientInterface;
 use Stripe\HttpClient\CurlClient;
 use Stripe\StripeClient;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -18,6 +19,7 @@ final class StripeCheckoutService
         #[Autowire('%env(STRIPE_CURRENCY)%')]
         private readonly string $currency,
         private readonly LoggerInterface $logger,
+        private readonly ?ClientInterface $httpClient = null,
     ) {
     }
 
@@ -28,39 +30,46 @@ final class StripeCheckoutService
         try {
             $this->validateConfiguration();
 
-            $httpClient = new CurlClient();
-            $httpClient->setConnectTimeout(5);
-            $httpClient->setTimeout(10);
-            ApiRequestor::setHttpClient($httpClient);
+            $previousHttpClient = ApiRequestor::httpClient();
+            try {
+                $httpClient = $this->httpClient ?? new CurlClient();
+                if ($this->httpClient === null) {
+                    $httpClient->setConnectTimeout(5);
+                    $httpClient->setTimeout(10);
+                }
+                ApiRequestor::setHttpClient($httpClient);
 
-            $stripe = new StripeClient([
-                'api_key' => $this->secretKey,
-                'max_network_retries' => 2,
-            ]);
+                $stripe = new StripeClient([
+                    'api_key' => $this->secretKey,
+                    'max_network_retries' => 2,
+                ]);
 
-            $checkout = $stripe->checkout->sessions->create([
-                'line_items' => [[
-                    'price_data' => [
-                        'currency' => strtolower($this->currency),
-                        'product_data' => [
-                            'name' => 'Réservation #' . $reservationId,
+                $checkout = $stripe->checkout->sessions->create([
+                    'line_items' => [[
+                        'price_data' => [
+                            'currency' => strtolower($this->currency),
+                            'product_data' => [
+                                'name' => 'Réservation #' . $reservationId,
+                            ],
+                            'unit_amount' => (int) round($reservation->getPrixTotal() * 100),
                         ],
-                        'unit_amount' => (int) round($reservation->getPrixTotal() * 100),
-                    ],
-                    'quantity' => 1,
-                ]],
-                'mode' => 'payment',
-                'success_url' => $successUrl,
-                'cancel_url' => $cancelUrl,
-            ], [
-                'idempotency_key' => sprintf('reservation-%s-%s', $reservationId, bin2hex(random_bytes(16))),
-            ]);
+                        'quantity' => 1,
+                    ]],
+                    'mode' => 'payment',
+                    'success_url' => $successUrl,
+                    'cancel_url' => $cancelUrl,
+                ], [
+                    'idempotency_key' => sprintf('reservation-%s-%s', $reservationId, bin2hex(random_bytes(16))),
+                ]);
 
-            if (!is_string($checkout->url) || $checkout->url === '') {
-                throw new \UnexpectedValueException('Stripe returned an invalid checkout URL.');
+                if (!is_string($checkout->url) || $checkout->url === '') {
+                    throw new \UnexpectedValueException('Stripe returned an invalid checkout URL.');
+                }
+
+                return $checkout->url;
+            } finally {
+                ApiRequestor::setHttpClient($previousHttpClient);
             }
-
-            return $checkout->url;
         } catch (\Throwable $exception) {
             $this->logger->error('Stripe checkout session creation failed.', [
                 'reservation_id' => $reservationId,

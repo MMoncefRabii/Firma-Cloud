@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 //ajoute
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: EmployesRepository::class)]
 class Employes
@@ -224,7 +225,8 @@ class Employes
     }
 
     // Fonction pour valider la date d'embauche
-    public function validateEmbaucheDate(ExecutionContextInterface $context)
+    #[Assert\Callback]
+    public function validateEmbaucheDate(ExecutionContextInterface $context): void
     {
         if ($this->dateNaissanceEmploye && $this->dateEmbauche) {
             $dateNaissancePlus18 = (clone $this->dateNaissanceEmploye)->modify('+18 years');
